@@ -12,6 +12,7 @@ const { locale, domain: d } = Astro.props;
 const isEn = locale === 'en';
 const pick = (zh: string, en?: string) => (isEn ? en || zh : zh);
 const demo = d.demo;
+const sandboxHref = `https://demo.finddatatech.cloud/chat?domain=${encodeURIComponent(d.id)}&prompt=${encodeURIComponent(demo?.prompt ?? '')}`;
 const account = demo?.account;
 const screens = demo?.screens ?? [];
 const sample = demo?.sample;
@@ -20,14 +21,14 @@ const L = isEn
   ? {
       kicker: 'LIVE DEMO', title: 'See it with real data',
       request: 'The request', copy: 'Copy', copied: 'Copied',
-      open: 'Open the demo workspace', account: 'Demo account',
+      open: 'Open the demo workspace', sandbox: 'Try in the sandbox (no login)', account: 'Demo account',
       source: 'Source', asOf: 'as of', shot: 'Captured', sample: 'Real output',
       note: 'The request above is prefilled after sign-in. The demo account is public and resettable.',
     }
   : {
       kicker: '现场试', title: '用真实数据看一眼',
       request: '现场请求', copy: '复制', copied: '已复制',
-      open: '进入演示工作区', account: '演示账号',
+      open: '进入演示工作区', sandbox: '免登录沙箱试', account: '演示账号',
       source: '来源', asOf: '截于', shot: '截图于', sample: '真实产物',
       note: '登录后会自动预填上面的请求；演示账号是公开的，可复位。',
     };
@@ -47,6 +48,7 @@ const L = isEn
       </div>
       <div class="ddemo-actions">
         <a class="ddemo-primary" href={demo.entry.url}>{demo.entry.label || L.open} ↗</a>
+        <a class="ddemo-secondary" href={sandboxHref}>{L.sandbox} ↗</a>
       </div>
       {account ? (
         <p class="ddemo-account">
@@ -103,6 +105,8 @@ const L = isEn
   .ddemo-actions { margin-top: 14px; }
   .ddemo-primary { display: inline-flex; align-items: center; border-radius: 10px; background: var(--accent); color: var(--accent-ink); padding: 10px 16px; font-weight: 600; font-size: 0.9rem; }
   .ddemo-primary:hover { text-decoration: none; filter: brightness(1.05); }
+  .ddemo-secondary { display: inline-flex; align-items: center; margin-left: 12px; border: 1px solid var(--border-strong); border-radius: 10px; padding: 9px 14px; font-size: 0.86rem; color: var(--text); }
+  .ddemo-secondary:hover { text-decoration: none; border-color: var(--accent); }
   .ddemo-account { margin: 14px 0 0; font-size: 0.82rem; color: var(--muted); }
   .ddemo-account code { font-family: var(--mono); color: var(--text); }
   .ddemo-note { margin: 10px 0 0; font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
