@@ -90,10 +90,19 @@ docker run --rm \
   sh -c 'npm ci --no-audit --no-fund --registry=https://registry.npmmirror.com && npm run build'
 
 echo "== deploy: rsync -> $DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH =="
-sshpass -p "$FD_WEB_DEPLOY_PASS" ssh -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_HOST" \
-  'rm -rf '"$(dirname "$DEPLOY_PATH")"'/dist.prev && cp -r '"$DEPLOY_PATH"' '"$(dirname "$DEPLOY_PATH")"'/dist.prev'
-sshpass -p "$FD_WEB_DEPLOY_PASS" rsync -a --delete -e "ssh -o StrictHostKeyChecking=no" \
-  "$WORK/dist/" "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
+# When the build box IS the web box, the deploy host name does not resolve on
+# the box itself (it has no ~/.ssh/config entry for its own role name). Detect
+# locally and swap files in place instead of ssh-ing to a name that isn't there.
+if [ "$DEPLOY_HOST" = "127.0.0.1" ] || [ "$DEPLOY_HOST" = "localhost" ] || [ "$DEPLOY_HOST" = "$(hostname)" ] || [ "$DEPLOY_HOST" = "$(hostname -s)" ]; then
+  DEPLOY_DIR="$(dirname "$DEPLOY_PATH")"
+  rm -rf "$DEPLOY_DIR/dist.prev" && cp -r "$DEPLOY_PATH" "$DEPLOY_DIR/dist.prev"
+  rsync -a --delete "$WORK/dist/" "$DEPLOY_PATH/"
+else
+  sshpass -p "$FD_WEB_DEPLOY_PASS" ssh -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_HOST" \
+    'rm -rf '"$(dirname "$DEPLOY_PATH")"'/dist.prev && cp -r '"$DEPLOY_PATH"' '"$(dirname "$DEPLOY_PATH")"'/dist.prev'
+  sshpass -p "$FD_WEB_DEPLOY_PASS" rsync -a --delete -e "ssh -o StrictHostKeyChecking=no" \
+    "$WORK/dist/" "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
+fi
 echo "== $(date -u +%FT%TZ) deploy done: $(git -C "$WORK" rev-parse --short=8 HEAD) =="
 # 裸域 finddatatech.cloud 打不开是另一个独立问题（证书不含裸域），与发版无关：
 # 见 finddata/docs/runbooks/official-site-apex-domain.md
