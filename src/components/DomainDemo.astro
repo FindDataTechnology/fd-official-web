@@ -1,7 +1,6 @@
 ---
-// A domain demo block: one real product artifact (screenshot or dated sample)
-// plus the one-line request and the way in. Content comes from the committed
-// domain payload; this component never invents a domain.
+// A domain demo: a five-step guided tutorial, not a card. Content comes from the
+// committed domain payload; this component never invents a domain or an agent.
 import { getRelativeLocaleUrl } from 'astro:i18n';
 
 interface Props {
@@ -12,68 +11,123 @@ const { locale, domain: d } = Astro.props;
 const isEn = locale === 'en';
 const pick = (zh: string, en?: string) => (isEn ? en || zh : zh);
 const demo = d.demo;
-const sandboxHref = `https://demo.finddatatech.cloud/chat?domain=${encodeURIComponent(d.id)}&prompt=${encodeURIComponent(demo?.prompt ?? '')}`;
+const channels: string[] = demo?.channels ?? [];
 const account = demo?.account;
 const screens = demo?.screens ?? [];
 const sample = demo?.sample;
+const steps = demo?.steps ?? [];
+const expected = demo?.expected;
+const cold = demo?.cold_start;
+const agent = demo?.agent;
+const sandboxHref = `https://demo.finddatatech.cloud/chat?domain=${encodeURIComponent(d.id)}&prompt=${encodeURIComponent(demo?.prompt ?? '')}`;
+const marketHref = 'https://facet.finddatatech.cloud/';
 const back = getRelativeLocaleUrl(locale, 'domains');
 const L = isEn
   ? {
-      kicker: 'LIVE DEMO', title: 'See it with real data',
-      request: 'The request', copy: 'Copy', copied: 'Copied',
-      open: 'Open the demo workspace', sandbox: 'Try in the sandbox (no login)', account: 'Demo account',
-      source: 'Source', asOf: 'as of', shot: 'Captured', sample: 'Real output',
-      note: 'The request above is prefilled after sign-in. The demo account is public and resettable.',
+      kicker: 'GUIDED DEMO', title: 'Follow three steps, see a real result',
+      who: 'Who helps you', request: 'The request', copy: 'Copy', copied: 'Copied',
+      see: 'What you should see', stuck: 'If it takes a while', next: 'Next',
+      workspace: 'Open the demo workspace', product: 'Open the product', sandbox: 'Try in the sandbox (no login)',
+      account: 'Demo account', source: 'Source', asOf: 'as of', shot: 'Captured', sample: 'Real output',
+      cold: 'First visit takes about', minutes: 'min', market: 'Find the bundle in the Facet market',
+      fallback: 'No public demo for this domain yet — it needs sign-in or is internal.',
     }
   : {
-      kicker: '现场试', title: '用真实数据看一眼',
-      request: '现场请求', copy: '复制', copied: '已复制',
-      open: '进入演示工作区', sandbox: '免登录沙箱试', account: '演示账号',
-      source: '来源', asOf: '截于', shot: '截图于', sample: '真实产物',
-      note: '登录后会自动预填上面的请求；演示账号是公开的，可复位。',
+      kicker: '跟着走', title: '三步看到真实结果',
+      who: '谁在帮你', request: '发这句话', copy: '复制', copied: '已复制',
+      see: '你应该看到', stuck: '如果慢', next: '下一步',
+      workspace: '进入演示工作区', product: '打开产品页', sandbox: '免登录沙箱试',
+      account: '演示账号', source: '来源', asOf: '截至', shot: '截图于', sample: '真实产物',
+      cold: '首次进入约', minutes: '分钟', market: '去谦面市场找套装',
+      fallback: '这个领域暂不提供公开 demo——需要登录或属于内部能力。',
     };
+const channelLabel = (c: string) => (c === 'workspace' ? L.workspace : c === 'sandbox' ? L.sandbox : L.product);
 ---
 
-<section class="ddemo" data-domain={d.id}>
-  <div class="ddemo-head">
-    <p class="ddemo-kicker">{L.kicker}</p>
-    <h2>{L.title}</h2>
-  </div>
-  <div class="ddemo-grid">
-    <div class="ddemo-try">
-      <p class="ddemo-label">{L.request}</p>
-      <div class="ddemo-request">
-        <code>{demo.prompt}</code>
-        <button type="button" class="ddemo-copy" data-copy={demo.prompt} data-label={L.copy} data-copied={L.copied}>{L.copy}</button>
-      </div>
-      <div class="ddemo-actions">
-        <a class="ddemo-primary" href={demo.entry.url}>{demo.entry.label || L.open} ↗</a>
-        <a class="ddemo-secondary" href={sandboxHref}>{L.sandbox} ↗</a>
-      </div>
-      {account ? (
-        <p class="ddemo-account">
-          {L.account}：<code>{account.email}</code> · <code>{account.password}</code>
-        </p>
-      ) : null}
-      <p class="ddemo-note">{L.note}</p>
+{channels.length ? (
+  <section class="ddemo" data-domain={d.id}>
+    <div class="ddemo-head">
+      <p class="ddemo-kicker">{L.kicker}</p>
+      <h2>{L.title}</h2>
     </div>
 
-    <div class="ddemo-visual">
-      {screens.length ? (
-        <figure>
-          <img src={screens[0].src} alt={screens[0].alt} loading="lazy" />
-          <figcaption>{L.shot} {screens[0].captured_at} · {screens[0].alt}</figcaption>
-        </figure>
-      ) : sample ? (
-        <div class="ddemo-sample">
-          <p class="ddemo-label">{L.sample} · {pick(sample.title, sample.title_en)}</p>
-          <pre>{sample.body}</pre>
-          <p class="ddemo-source">{L.source}：{sample.source} · {L.asOf} {sample.as_of}</p>
+    {agent ? (
+      <div class="ddemo-agent">
+        <span class="ddemo-badge" aria-hidden="true">{pick(agent.name, agent.name_en).slice(0, 2)}</span>
+        <div>
+          <p class="ddemo-label">{L.who}</p>
+          <p class="ddemo-agent-name">{pick(agent.name, agent.name_en)}</p>
+          <p class="ddemo-agent-blurb">{pick(agent.blurb, agent.blurb_en)}</p>
         </div>
-      ) : null}
+      </div>
+    ) : null}
+
+    <ol class="ddemo-steps">
+      {steps.map((s: any, i: number) => (
+        <li>
+          <span class="ddemo-num">{i + 1}</span>
+          <span>{pick(s.zh, s.en)}</span>
+        </li>
+      ))}
+    </ol>
+
+    <div class="ddemo-body">
+      <div class="ddemo-try">
+        <p class="ddemo-label">{L.request}</p>
+        <div class="ddemo-request">
+          <code>{pick(demo.prompt, demo.prompt_en)}</code>
+          <button type="button" class="ddemo-copy" data-copy={demo.prompt} data-label={L.copy} data-copied={L.copied}>{L.copy}</button>
+        </div>
+        <div class="ddemo-actions">
+          {channels.map((c) => (
+            <a class={c === 'sandbox' ? 'ddemo-secondary' : 'ddemo-primary'} href={c === 'sandbox' ? sandboxHref : demo.entry.url}>
+              {channelLabel(c)} ↗
+            </a>
+          ))}
+        </div>
+        {account ? (
+          <p class="ddemo-account">
+            {L.account}：<code>{account.email}</code> · <code>{account.password}</code>
+          </p>
+        ) : null}
+        {cold ? (
+          <p class="ddemo-note">
+            {L.stuck}：{L.cold} {Math.round((cold.typical_sec ?? 120) / 60)} {L.minutes}。{pick(cold.message_zh, cold.message_en)}
+          </p>
+        ) : null}
+      </div>
+
+      <div class="ddemo-visual">
+        <p class="ddemo-label ddemo-see">{L.see}</p>
+        {sample ? (
+          <div class="ddemo-sample">
+            <p class="ddemo-sample-title">{pick(sample.title, sample.title_en)}</p>
+            <pre>{pick(sample.body, sample.body_en)}</pre>
+            <p class="ddemo-source">{L.source}：{sample.source} · {L.asOf} {sample.as_of}</p>
+          </div>
+        ) : screens.length ? (
+          <figure>
+            <img src={screens[0].src} alt={pick(screens[0].alt, screens[0].alt_en)} loading="lazy" />
+            <figcaption>{L.shot} {screens[0].captured_at} · {pick(screens[0].alt, screens[0].alt_en)}</figcaption>
+          </figure>
+        ) : expected ? (
+          <p class="ddemo-note">{pick(expected.zh, expected.en)}</p>
+        ) : null}
+      </div>
     </div>
-  </div>
-</section>
+
+    <div class="ddemo-next">
+      <p class="ddemo-label">{L.next}</p>
+      <p>
+        {d.backing?.packs?.length ? (
+          <>{isEn ? 'Installable bundle: ' : '可装套装：'}<strong>{d.backing.packs.join(' · ')}</strong> · <a href={marketHref} target="_blank" rel="noopener noreferrer">{L.market} ↗</a></>
+        ) : (
+          <a href={demo.entry.url}>{channelLabel(channels[0])} ↗</a>
+        )}
+      </p>
+    </div>
+  </section>
+) : null}
 
 <script is:inline>
   document.querySelectorAll('[data-copy]').forEach(function (btn) {
@@ -83,9 +137,8 @@ const L = isEn
         btn.textContent = btn.getAttribute('data-copied') || 'Copied';
         setTimeout(function () { btn.textContent = btn.getAttribute('data-label') || 'Copy'; }, 1600);
       };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done, done);
-      } else done();
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, done);
+      else done();
     });
   });
 </script>
@@ -95,30 +148,40 @@ const L = isEn
   .ddemo-head { padding: 20px 22px 0; }
   .ddemo-kicker { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.12em; color: var(--accent); margin: 0 0 6px; }
   .ddemo-head h2 { margin: 0 0 14px; font-size: 1.25rem; }
-  .ddemo-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; border-top: 1px solid var(--border); }
+  .ddemo-agent { display: flex; gap: 12px; align-items: flex-start; padding: 14px 22px; border-top: 1px solid var(--border); background: var(--surface); }
+  .ddemo-badge { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-family: var(--mono); font-weight: 700; font-size: 0.8rem; flex: none; }
+  .ddemo-agent-name { margin: 2px 0 0; font-weight: 700; }
+  .ddemo-agent-blurb { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+  .ddemo-steps { list-style: none; padding: 14px 22px; margin: 0; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border); }
+  .ddemo-steps li { display: flex; gap: 10px; align-items: baseline; font-size: 0.9rem; line-height: 1.6; }
+  .ddemo-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 999px; border: 1px solid var(--border-strong); font-family: var(--mono); font-size: 0.7rem; flex: none; }
+  .ddemo-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--border); }
   .ddemo-try { padding: 20px 22px 22px; border-right: 1px solid var(--border); }
   .ddemo-label { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 8px; }
   .ddemo-request { display: flex; gap: 8px; align-items: stretch; }
   .ddemo-request code { flex: 1; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: 12px 14px; font-family: var(--mono); font-size: 0.86rem; line-height: 1.6; }
   .ddemo-copy { border: 1px solid var(--border-strong); background: transparent; color: var(--text); border-radius: 10px; padding: 0 14px; cursor: pointer; font-family: var(--mono); font-size: 0.78rem; }
   .ddemo-copy:hover { border-color: var(--accent); }
-  .ddemo-actions { margin-top: 14px; }
+  .ddemo-actions { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
   .ddemo-primary { display: inline-flex; align-items: center; border-radius: 10px; background: var(--accent); color: var(--accent-ink); padding: 10px 16px; font-weight: 600; font-size: 0.9rem; }
   .ddemo-primary:hover { text-decoration: none; filter: brightness(1.05); }
-  .ddemo-secondary { display: inline-flex; align-items: center; margin-left: 12px; border: 1px solid var(--border-strong); border-radius: 10px; padding: 9px 14px; font-size: 0.86rem; color: var(--text); }
+  .ddemo-secondary { display: inline-flex; align-items: center; border: 1px solid var(--border-strong); border-radius: 10px; padding: 9px 14px; font-size: 0.86rem; color: var(--text); }
   .ddemo-secondary:hover { text-decoration: none; border-color: var(--accent); }
   .ddemo-account { margin: 14px 0 0; font-size: 0.82rem; color: var(--muted); }
   .ddemo-account code { font-family: var(--mono); color: var(--text); }
   .ddemo-note { margin: 10px 0 0; font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
-  .ddemo-visual { min-height: 260px; background: var(--surface); display: flex; }
+  .ddemo-visual { min-height: 260px; background: var(--surface); display: flex; flex-direction: column; }
+  .ddemo-see { padding: 18px 18px 0; }
   .ddemo-visual figure { margin: 0; display: flex; flex-direction: column; width: 100%; }
   .ddemo-visual img { width: 100%; height: 100%; max-height: 420px; object-fit: cover; object-position: top; display: block; }
   .ddemo-visual figcaption { padding: 10px 14px; font-family: var(--mono); font-size: 0.7rem; color: var(--muted); border-top: 1px solid var(--border); }
-  .ddemo-sample { padding: 18px; width: 100%; }
-  .ddemo-sample pre { margin: 0; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-soft); font-family: var(--mono); font-size: 0.76rem; line-height: 1.6; white-space: pre-wrap; word-break: break-word; color: var(--text); max-height: 260px; overflow: auto; }
+  .ddemo-sample { padding: 12px 18px 18px; width: 100%; }
+  .ddemo-sample-title { margin: 0 0 8px; font-weight: 600; font-size: 0.9rem; }
+  .ddemo-sample pre { margin: 0; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-soft); font-family: var(--mono); font-size: 0.76rem; line-height: 1.6; white-space: pre-wrap; word-break: break-word; color: var(--text); max-height: 300px; overflow: auto; }
   .ddemo-source { margin: 10px 0 0; font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+  .ddemo-next { padding: 16px 22px 20px; border-top: 1px solid var(--border); }
   @media (max-width: 760px) {
-    .ddemo-grid { grid-template-columns: 1fr; }
+    .ddemo-body { grid-template-columns: 1fr; }
     .ddemo-try { border-right: 0; border-bottom: 1px solid var(--border); }
   }
 </style>

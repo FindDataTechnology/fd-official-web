@@ -67,7 +67,11 @@ const seenAt = checkedAt
   <h1 class="page">{pick(d.label, d.label_en)}</h1>
   <p class="page-sub">{pick(d.tagline, d.tagline_en)}</p>
 
-  {d.demo ? <DomainDemo locale={locale} domain={d} /> : null}
+  {d.demo ? (
+    <DomainDemo locale={locale} domain={d} />
+  ) : (
+    <p class="dd-nodemo">{isEn ? 'No public demo for this domain yet — it needs sign-in or is internal. The details below are still the honest entry.' : '这个领域暂不提供公开 demo——需要登录或属于内部能力；下面的介绍与入口仍然如实。'}</p>
+  )}
 
   {dossier ? (
     <>
@@ -156,6 +160,7 @@ const seenAt = checkedAt
 
 <style>
   .domain-detail { max-width: 820px; }
+  .dd-nodemo { margin: 0 0 28px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-soft); color: var(--muted); font-size: 0.86rem; }
   .dd-back { font-family: var(--mono); font-size: 0.82rem; color: var(--muted); margin: 0 0 18px; }
   .dd-block { margin: 0 0 30px; }
   .dd-block h2 { font-size: 1rem; letter-spacing: 0.02em; color: var(--muted); text-transform: uppercase; font-family: var(--mono); margin: 0 0 10px; }
