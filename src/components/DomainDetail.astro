@@ -56,6 +56,9 @@ const resetText = evidence?.reset_ok === null || evidence?.reset_ok === undefine
 const quickstart = pick(dossier?.quickstart ?? '', dossier?.quickstart_en);
 const outcomes = (dossier?.outcomes ?? []).map((o: any) => pick(o.zh, o.en));
 const checkedAt = evidence?.checked_at ?? '';
+const seenAt = checkedAt
+  ? new Date(checkedAt).toLocaleString(isEn ? 'en-US' : 'zh-CN', { dateStyle: 'medium', timeStyle: 'short' })
+  : '';
 ---
 
 <article class="domain-detail">
@@ -90,7 +93,7 @@ const checkedAt = evidence?.checked_at ?? '';
     <h2>{L.evidence}</h2>
     {evidence?.present ? (
       <p class="dd-evidence" data-checked-at={checkedAt} data-stale-label={L.stale}>
-        <span class="dd-seen">{checkedAt}</span> · {L.publicOk} {mark(evidence.public_ok)} · {L.click} {mark(evidence.click_ok)} · {L.reset} {resetText}
+        <span class="dd-seen">{seenAt}</span> · {L.publicOk} {mark(evidence.public_ok)} · {L.click} {mark(evidence.click_ok)} · {L.reset} {resetText}
         <span class="dd-stale" data-stale hidden> — {L.stale}</span>
       </p>
     ) : (
