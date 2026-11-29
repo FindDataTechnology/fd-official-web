@@ -3,6 +3,7 @@
 // src/data/domains.json (derived at workspace level); this file only renders.
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { evidenceState, backingKind } from '../../scripts/domains-render.mjs';
+import DomainDemo from './DomainDemo.astro';
 
 interface Props {
   locale: 'en' | 'zh';
@@ -65,6 +66,8 @@ const seenAt = checkedAt
   <p class="dd-back"><a href={home}>← {L.back}</a> · {lineLabel}</p>
   <h1 class="page">{pick(d.label, d.label_en)}</h1>
   <p class="page-sub">{pick(d.tagline, d.tagline_en)}</p>
+
+  {d.demo ? <DomainDemo locale={locale} domain={d} /> : null}
 
   {dossier ? (
     <>
