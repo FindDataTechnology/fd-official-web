@@ -10,6 +10,10 @@ interface Props {
 const { locale, domain: d } = Astro.props;
 const isEn = locale === 'en';
 const pick = (zh: string, en?: string) => (isEn ? en || zh : zh);
+const pretty = (v: unknown) => {
+  const t = String(v ?? '');
+  try { return JSON.stringify(JSON.parse(t), null, 2); } catch { return t; }
+};
 const demo = d.demo;
 const channels: string[] = demo?.channels ?? [];
 const account = demo?.account;
@@ -24,7 +28,7 @@ const marketHref = 'https://facet.finddatatech.cloud/';
 const back = getRelativeLocaleUrl(locale, 'domains');
 const L = isEn
   ? {
-      kicker: 'GUIDED DEMO', title: 'Follow three steps, see a real result',
+      kicker: 'TRY IT · GUIDED DEMO', title: 'Follow three steps, see a real result',
       who: 'Who helps you', request: 'The request', copy: 'Copy', copied: 'Copied',
       see: 'What you should see', stuck: 'If it takes a while', next: 'Next',
       workspace: 'Open the demo workspace', product: 'Open the product', sandbox: 'Try in the sandbox (no login)',
@@ -33,7 +37,7 @@ const L = isEn
       fallback: 'No public demo for this domain yet — it needs sign-in or is internal.',
     }
   : {
-      kicker: '跟着走', title: '三步看到真实结果',
+      kicker: '现场试 · 跟着走', title: '三步看到真实结果',
       who: '谁在帮你', request: '发这句话', copy: '复制', copied: '已复制',
       see: '你应该看到', stuck: '如果慢', next: '下一步',
       workspace: '进入演示工作区', product: '打开产品页', sandbox: '免登录沙箱试',
@@ -46,21 +50,22 @@ const channelLabel = (c: string) => (c === 'workspace' ? L.workspace : c === 'sa
 
 {channels.length ? (
   <section class="ddemo" data-domain={d.id}>
-    <div class="ddemo-head">
-      <p class="ddemo-kicker">{L.kicker}</p>
-      <h2>{L.title}</h2>
-    </div>
-
-    {agent ? (
-      <div class="ddemo-agent">
-        <span class="ddemo-badge" aria-hidden="true">{pick(agent.name, agent.name_en).slice(0, 2)}</span>
-        <div>
-          <p class="ddemo-label">{L.who}</p>
-          <p class="ddemo-agent-name">{pick(agent.name, agent.name_en)}</p>
-          <p class="ddemo-agent-blurb">{pick(agent.blurb, agent.blurb_en)}</p>
-        </div>
+    <header class="ddemo-head">
+      <div class="ddemo-head-copy">
+        <p class="ddemo-kicker">{L.kicker}</p>
+        <h2>{L.title}</h2>
       </div>
-    ) : null}
+      {agent ? (
+        <div class="ddemo-agent">
+          <span class="ddemo-badge" aria-hidden="true">{pick(agent.name, agent.name_en).slice(0, 2)}</span>
+          <div>
+            <p class="ddemo-label">{L.who}</p>
+            <p class="ddemo-agent-name">{pick(agent.name, agent.name_en)}</p>
+            <p class="ddemo-agent-blurb">{pick(agent.blurb, agent.blurb_en)}</p>
+          </div>
+        </div>
+      ) : null}
+    </header>
 
     <ol class="ddemo-steps">
       {steps.map((s: any, i: number) => (
@@ -98,15 +103,18 @@ const channelLabel = (c: string) => (c === 'workspace' ? L.workspace : c === 'sa
       </div>
 
       <div class="ddemo-visual">
-        <p class="ddemo-label ddemo-see">{L.see}</p>
+        <p class="ddemo-label">{L.see}</p>
         {sample ? (
           <div class="ddemo-sample">
             <p class="ddemo-sample-title">{pick(sample.title, sample.title_en)}</p>
-            <pre>{pick(sample.body, sample.body_en)}</pre>
-            <p class="ddemo-source">{L.source}: {sample.source} · {L.asOf} {sample.as_of}</p>
+            <pre>{pretty(pick(sample.body, sample.body_en))}</pre>
+            <p class="ddemo-source">
+              {L.source}: {sample.source} · {L.asOf} {sample.as_of}
+              {screens.length ? <> · <a class="ddemo-shotlink" href={screens[0].src} target="_blank" rel="noopener noreferrer">{isEn ? 'Screenshot' : '现场截图'} ↗</a></> : null}
+            </p>
           </div>
         ) : screens.length ? (
-          <figure>
+          <figure class="ddemo-shot">
             <img src={screens[0].src} alt={pick(screens[0].alt, screens[0].alt_en)} loading="lazy" />
             <figcaption>{L.shot} {screens[0].captured_at} · {pick(screens[0].alt, screens[0].alt_en)}</figcaption>
           </figure>
@@ -116,7 +124,7 @@ const channelLabel = (c: string) => (c === 'workspace' ? L.workspace : c === 'sa
       </div>
     </div>
 
-    <div class="ddemo-next">
+    <footer class="ddemo-next">
       <p class="ddemo-label">{L.next}</p>
       <p>
         {d.backing?.packs?.length ? (
@@ -125,7 +133,7 @@ const channelLabel = (c: string) => (c === 'workspace' ? L.workspace : c === 'sa
           <a href={demo.entry.url}>{channelLabel(channels[0])} ↗</a>
         )}
       </p>
-    </div>
+    </footer>
   </section>
 ) : null}
 
@@ -144,44 +152,51 @@ const channelLabel = (c: string) => (c === 'workspace' ? L.workspace : c === 'sa
 </script>
 
 <style>
-  .ddemo { margin: 0 0 38px; border: 1px solid var(--border); border-radius: 16px; background: var(--bg-soft); overflow: hidden; }
-  .ddemo-head { padding: 20px 22px 0; }
-  .ddemo-kicker { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.12em; color: var(--accent); margin: 0 0 6px; }
-  .ddemo-head h2 { margin: 0 0 14px; font-size: 1.25rem; }
-  .ddemo-agent { display: flex; gap: 12px; align-items: flex-start; padding: 14px 22px; border-top: 1px solid var(--border); background: var(--surface); }
-  .ddemo-badge { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-family: var(--mono); font-weight: 700; font-size: 0.8rem; flex: none; }
-  .ddemo-agent-name { margin: 2px 0 0; font-weight: 700; }
-  .ddemo-agent-blurb { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
-  .ddemo-steps { list-style: none; padding: 14px 22px; margin: 0; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border); }
-  .ddemo-steps li { display: flex; gap: 10px; align-items: baseline; font-size: 0.9rem; line-height: 1.6; }
-  .ddemo-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 999px; border: 1px solid var(--border-strong); font-family: var(--mono); font-size: 0.7rem; flex: none; }
-  .ddemo-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--border); }
-  .ddemo-try { padding: 20px 22px 22px; border-right: 1px solid var(--border); }
-  .ddemo-label { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 8px; }
-  .ddemo-request { display: flex; gap: 8px; align-items: stretch; }
-  .ddemo-request code { flex: 1; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: 12px 14px; font-family: var(--mono); font-size: 0.86rem; line-height: 1.6; }
-  .ddemo-copy { border: 1px solid var(--border-strong); background: transparent; color: var(--text); border-radius: 10px; padding: 0 14px; cursor: pointer; font-family: var(--mono); font-size: 0.78rem; }
-  .ddemo-copy:hover { border-color: var(--accent); }
+  /* The demo is a walkthrough band, not a card inside a card. Rules carry the
+     structure; one panel holds the ask and one holds the real return. */
+  .ddemo { margin: 0; font-family: var(--font); }
+  .ddemo-head { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 40px; align-items: end; padding: 0 0 20px; }
+  .ddemo-kicker { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.14em; color: var(--accent); margin: 0 0 8px; }
+  .ddemo-head h2 { margin: 0; font-size: 1.35rem; line-height: 1.3; letter-spacing: -0.01em; }
+  .ddemo-agent { display: flex; gap: 12px; align-items: flex-start; }
+  .ddemo-badge { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-family: var(--mono); font-weight: 700; font-size: 0.78rem; flex: none; }
+  .ddemo-agent-name { margin: 2px 0 0; font-weight: 600; font-size: 0.95rem; }
+  .ddemo-agent-blurb { margin: 3px 0 0; color: var(--muted); font-size: 0.86rem; line-height: 1.6; }
+  .ddemo-steps { list-style: none; padding: 20px 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .ddemo-steps li { display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem; line-height: 1.6; }
+  .ddemo-num { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); font-family: var(--mono); font-size: 0.68rem; flex: none; }
+  .ddemo-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ddemo-try { padding: 24px 36px 28px 0; border-right: 1px solid var(--border); }
+  .ddemo-visual { padding: 24px 0 28px 36px; display: flex; flex-direction: column; }
+  .ddemo-label { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0 0 9px; }
+  .ddemo-request { display: flex; align-items: stretch; border: 1px solid var(--border); border-radius: 10px; background: var(--readout-void); overflow: hidden; }
+  .ddemo-request code { flex: 1; padding: 13px 14px; font-family: var(--mono); font-size: 0.82rem; line-height: 1.65; color: var(--text); }
+  .ddemo-copy { border: 0; border-left: 1px solid var(--border); background: var(--panel); color: var(--text); padding: 0 14px; cursor: pointer; font-family: var(--mono); font-size: 0.72rem; }
+  .ddemo-copy:hover { color: var(--accent); }
   .ddemo-actions { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
-  .ddemo-primary { display: inline-flex; align-items: center; border-radius: 10px; background: var(--accent); color: var(--accent-ink); padding: 10px 16px; font-weight: 600; font-size: 0.9rem; }
+  .ddemo-primary { display: inline-flex; align-items: center; border-radius: 10px; background: var(--accent); color: var(--accent-ink); padding: 10px 16px; font-weight: 600; font-size: 0.88rem; }
   .ddemo-primary:hover { text-decoration: none; filter: brightness(1.05); }
   .ddemo-secondary { display: inline-flex; align-items: center; border: 1px solid var(--border-strong); border-radius: 10px; padding: 9px 14px; font-size: 0.86rem; color: var(--text); }
   .ddemo-secondary:hover { text-decoration: none; border-color: var(--accent); }
-  .ddemo-account { margin: 14px 0 0; font-size: 0.82rem; color: var(--muted); }
+  .ddemo-account { margin: 14px 0 0; font-size: 0.8rem; color: var(--muted); }
   .ddemo-account code { font-family: var(--mono); color: var(--text); }
-  .ddemo-note { margin: 10px 0 0; font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
-  .ddemo-visual { min-height: 260px; background: var(--surface); display: flex; flex-direction: column; }
-  .ddemo-see { padding: 18px 18px 0; }
-  .ddemo-visual figure { margin: 0; display: flex; flex-direction: column; width: 100%; }
-  .ddemo-visual img { width: 100%; height: 100%; max-height: 420px; object-fit: cover; object-position: top; display: block; }
-  .ddemo-visual figcaption { padding: 10px 14px; font-family: var(--mono); font-size: 0.7rem; color: var(--muted); border-top: 1px solid var(--border); }
-  .ddemo-sample { padding: 14px 18px 18px; width: 100%; }
-  .ddemo-sample summary { cursor: pointer; font-weight: 600; font-size: 0.9rem; }
-  .ddemo-sample pre { margin: 0; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-soft); font-family: var(--mono); font-size: 0.76rem; line-height: 1.6; white-space: pre-wrap; word-break: break-word; color: var(--text); max-height: 300px; overflow: auto; }
-  .ddemo-source { margin: 10px 0 0; font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
-  .ddemo-next { padding: 16px 22px 20px; border-top: 1px solid var(--border); }
-  @media (max-width: 760px) {
+  .ddemo-note { margin: 10px 0 0; font-size: 0.8rem; color: var(--muted); line-height: 1.65; }
+  .ddemo-sample-title { margin: 0 0 8px; font-size: 0.9rem; font-weight: 600; }
+  .ddemo-sample pre { margin: 0; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--readout-void); font-family: var(--mono); font-size: 0.73rem; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: var(--text); max-height: 260px; overflow: auto; }
+  .ddemo-source { margin: 9px 0 0; font-family: var(--mono); font-size: 0.66rem; color: var(--muted); }
+  .ddemo-shot { margin: 14px 0 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--panel); }
+  .ddemo-shot img { display: block; width: 100%; max-height: 360px; object-fit: cover; object-position: top; }
+  .ddemo-shotlink { color: var(--accent); }
+  .ddemo-shot figcaption { padding: 8px 12px; border-top: 1px solid var(--border); font-family: var(--mono); font-size: 0.64rem; color: var(--muted); }
+  .ddemo-next { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 18px; padding: 16px 0 0; border-top: 1px solid var(--border); }
+  .ddemo-next .ddemo-label { margin: 0; }
+  .ddemo-next p { margin: 0; font-size: 0.88rem; }
+  @media (max-width: 820px) {
+    .ddemo-head { grid-template-columns: 1fr; gap: 18px; align-items: start; }
+    .ddemo-steps { grid-template-columns: 1fr; gap: 14px; }
+    .ddemo-steps li { flex-direction: row; align-items: baseline; }
     .ddemo-body { grid-template-columns: 1fr; }
-    .ddemo-try { border-right: 0; border-bottom: 1px solid var(--border); }
+    .ddemo-try { padding: 22px 0; border-right: 0; border-bottom: 1px solid var(--border); }
+    .ddemo-visual { padding: 22px 0 26px; }
   }
 </style>

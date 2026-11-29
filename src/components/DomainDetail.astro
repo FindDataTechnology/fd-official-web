@@ -12,6 +12,10 @@ interface Props {
 const { locale, domain: d } = Astro.props;
 const isEn = locale === 'en';
 const pick = (zh?: string, en?: string) => (isEn ? en || zh || '' : zh || '');
+const pretty = (v: unknown) => {
+  const t = String(v ?? '');
+  try { return JSON.stringify(JSON.parse(t), null, 2); } catch { return t; }
+};
 const lineLabel = pick(d.lineLabel, d.lineLabel_en);
 const dossier = d.dossier ?? null;
 const status = d.status ?? { kind: 'internal', last_verified: null, time_to_try_sec: null };
@@ -34,6 +38,7 @@ const L = isEn
       source: 'Source', entry: 'Entry', open: 'Open', internalEntry: 'Internal trial — no public entry is offered yet.',
       staleEntry: 'Re-verification pending — no entry is offered until then.',
       toolHint: 'This is an agent-callable tool face; the one-line request above is the fastest check.',
+      ask: 'Send this', run: 'A real run', seeTutorial: 'See the walkthrough', noRun: 'Capability summary',
     }
   : {
       back: '全部领域方案', problem: '要解决的问题', audience: '适合谁',
@@ -46,14 +51,22 @@ const L = isEn
       source: '来源', entry: '入口', open: '打开', internalEntry: '内部试用，暂不提供对外入口。',
       staleEntry: '待复测，暂不提供入口。',
       toolHint: '这是给 agent 调用的工具面；上面那句请求是最快的验证。',
+      ask: '发这句话', run: '一次真实运行', seeTutorial: '看完整走法', noRun: '能力摘要',
     };
 const statusLabel = status.kind === 'available' ? L.available : status.kind === 'stale' ? L.stale : L.internal;
-const heroShot = (d.demo?.screens ?? [])[0] ?? null;
 const heroFallback = pick(d.dossier?.outcomes?.[0]?.zh, d.dossier?.outcomes?.[0]?.en)
   || (d.demo?.sample ? pick(d.demo.sample.body, d.demo.sample.body_en).slice(0, 180) : '')
   || pick(d.tagline, d.tagline_en);
 const isInternal = d.visibility === 'internal';
 const isStale = status.kind === 'stale';
+const heroAgent = d.demo?.agent ?? null;
+const heroPrompt = d.demo?.prompt ? pick(d.demo.prompt, d.demo.prompt_en) : '';
+const heroSample = d.demo?.sample ?? null;
+const heroOutput = heroSample
+  ? pretty(pick(heroSample.body, heroSample.body_en))
+  : pick(d.demo?.expected?.zh, d.demo?.expected?.en) || heroFallback;
+const heroOutputShort = String(heroOutput).replace(/\n{2,}/g, '\n').trim().slice(0, 320);
+const heroSource = heroSample ? `${heroSample.source} · ${heroSample.as_of}` : lineLabel;
 const canLink = status.kind === 'available' && (d.access === 'public' || d.access === 'login');
 ---
 
@@ -71,24 +84,35 @@ const canLink = status.kind === 'available' && (d.access === 'public' || d.acces
       </div>
       <div class="dd-hero-cta">
         {canLink ? <a class="dd-cta" href={d.entry.url} target="_blank" rel="noopener noreferrer">{L.open} ↗</a> : null}
-        <a class="dd-ghost" href="#demo">{L.demo}</a>
+        {d.demo ? <a class="dd-ghost" href="#demo">{L.demo} ↓</a> : null}
       </div>
     </div>
-    <div class="dd-hero-visual">
-      {heroShot ? (
-        <>
-          <img src={heroShot.src} alt={pick(heroShot.alt, heroShot.alt_en)} loading="eager"
-               onerror="this.style.display='none';this.nextElementSibling.removeAttribute('hidden')" />
-          <div class="dd-hero-fallback" hidden>{heroFallback}</div>
-        </>
-      ) : (
-        <div class="dd-hero-fallback">{heroFallback}</div>
-      )}
-    </div>
+    <aside class="dd-hero-visual dd-console" data-kind={status.kind}>
+      <div class="dd-console-bar">
+        <span class="dd-console-dot" aria-hidden="true"></span>
+        <span class="dd-console-agent">{heroAgent ? pick(heroAgent.name, heroAgent.name_en) : pick(d.label, d.label_en)}</span>
+        <span class="dd-console-state">{statusLabel}</span>
+      </div>
+      {heroPrompt ? (
+        <div class="dd-console-row dd-console-ask">
+          <span class="dd-console-label">{L.ask}</span>
+          <code>{heroPrompt}</code>
+        </div>
+      ) : null}
+      <div class="dd-console-row dd-console-out">
+        <span class="dd-console-label">{heroSample ? L.run : L.noRun}</span>
+        <p>{heroOutputShort}</p>
+      </div>
+      <div class="dd-console-foot">
+        <span>{heroSource}</span>
+        {d.demo ? <a href="#demo">{L.seeTutorial} →</a> : null}
+      </div>
+    </aside>
   </section>
 
   {dossier?.problem ? <p class="dd-lead">{pick(dossier.problem, dossier.problem_en)}</p> : null}
 
+  <div class="dd-core">
   {dossier?.audience ? (
     <section class="dd-block dd-audience">
       <h2>{L.audience}</h2>
@@ -100,7 +124,7 @@ const canLink = status.kind === 'available' && (d.access === 'public' || d.acces
   ) : null}
 
   {dossier?.outcomes?.length ? (
-    <section class="dd-block">
+    <section class="dd-block dd-outcomes-block">
       <h2>{L.outcomes}</h2>
       <ul class="dd-outcomes">
         {dossier.outcomes.map((o: any) => <li>{pick(o.zh, o.en)}</li>)}
@@ -109,7 +133,7 @@ const canLink = status.kind === 'available' && (d.access === 'public' || d.acces
   ) : null}
 
   {dossier?.how_it_works?.length ? (
-    <section class="dd-block">
+    <section class="dd-block dd-how-block">
       <h2>{L.how}</h2>
       <ol class="dd-how">
         {dossier.how_it_works.map((s: any, i: number) => (
@@ -119,7 +143,7 @@ const canLink = status.kind === 'available' && (d.access === 'public' || d.acces
     </section>
   ) : null}
 
-  <section class="dd-block">
+  <section class="dd-block dd-included-block">
     <h2>{L.included}</h2>
     <div class="dd-included">
       {included.packs?.length ? <p><b>{L.packs}：</b>{included.packs.join(' · ')}</p> : null}
@@ -129,8 +153,9 @@ const canLink = status.kind === 'available' && (d.access === 'public' || d.acces
     </div>
   </section>
 
+  </div>
+
   <section class="dd-block dd-demo" id="demo">
-    <h2>{L.demo}</h2>
     {d.demo ? (
       <DomainDemo locale={locale} domain={d} />
     ) : (
@@ -138,8 +163,9 @@ const canLink = status.kind === 'available' && (d.access === 'public' || d.acces
     )}
   </section>
 
+  <div class="dd-support">
   {dossier?.boundaries?.length ? (
-    <section class="dd-block">
+    <section class="dd-block dd-boundaries">
       <h2>{L.boundaries}</h2>
       <ul class="dd-bounds">
         {dossier.boundaries.map((b: any) => <li>{pick(b.zh, b.en)}</li>)}
@@ -148,7 +174,7 @@ const canLink = status.kind === 'available' && (d.access === 'public' || d.acces
   ) : null}
 
   {faq.length ? (
-    <section class="dd-block">
+    <section class="dd-block dd-faq-block">
       <h2>{L.faq}</h2>
       <div class="dd-faq">
         {faq.map((f: any) => (
@@ -162,7 +188,7 @@ const canLink = status.kind === 'available' && (d.access === 'public' || d.acces
   ) : null}
 
   {ex?.turns?.length ? (
-    <section class="dd-block">
+    <section class="dd-block dd-exchange">
       <h2>{L.exchange}</h2>
       <div class="dd-chat">
         {ex.turns.map((t: any) => (
@@ -176,7 +202,7 @@ const canLink = status.kind === 'available' && (d.access === 'public' || d.acces
     </section>
   ) : null}
 
-  <section class="dd-block">
+  <section class="dd-block dd-entry">
     <h2>{L.entry}</h2>
     {canLink ? (
       <p><a class="dd-open" href={d.entry.url} target="_blank" rel="noopener noreferrer">{pick(d.entry.name, d.entry.name_en)} ↗</a></p>
@@ -192,13 +218,14 @@ const canLink = status.kind === 'available' && (d.access === 'public' || d.acces
   </section>
 
   {siblings.length ? (
-    <section class="dd-block">
+    <section class="dd-block dd-related-block">
       <h2>{L.related}</h2>
       <p class="dd-related">
         {siblings.map((s: any) => <a href={getRelativeLocaleUrl(locale, `domains/${s.id}`)}>{pick(s.label, s.label_en)}</a>)}
       </p>
     </section>
   ) : null}
+  </div>
 </article>
 
 <script is:inline>
@@ -216,49 +243,110 @@ const canLink = status.kind === 'available' && (d.access === 'public' || d.acces
 </script>
 
 <style>
-  .domain-detail { max-width: 1060px; }
-  .dd-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 34px; align-items: start; margin: 0 0 26px; }
-  .dd-hero-copy h1 { margin-bottom: 6px; }
-  .dd-hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
-  .dd-cta { display: inline-flex; background: var(--accent); color: var(--accent-ink); border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 0.9rem; }
+  .domain-detail { max-width: none; }
+  .dd-back { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); margin: 0 0 26px; }
+
+  /* Hero: editorial copy left, one live-run console right. The console is real
+     product content (agent + prompt + last output), not decorative chrome. */
+  .dd-hero { display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.84fr); gap: 48px; align-items: center; margin: 0 0 8px; padding: 0 0 40px; border-bottom: 1px solid var(--border); }
+  .dd-hero-copy h1 { margin: 0 0 12px; font-size: clamp(2.2rem, 3.1vw, 2.6rem); line-height: 1.14; letter-spacing: -0.03em; }
+  .dd-hero-copy .page-sub { color: var(--muted); font-size: 1.06rem; line-height: 1.7; max-width: 46ch; margin: 0; }
+  .dd-hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .dd-cta { display: inline-flex; align-items: center; background: var(--accent); color: var(--accent-ink); border-radius: 10px; padding: 11px 20px; font-weight: 600; font-size: 0.92rem; }
   .dd-cta:hover { text-decoration: none; filter: brightness(1.05); }
-  .dd-ghost { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 10px; padding: 9px 14px; font-size: 0.86rem; color: var(--text); }
+  .dd-ghost { display: inline-flex; align-items: center; border: 1px solid var(--border-strong); border-radius: 10px; padding: 10px 18px; font-size: 0.9rem; color: var(--text); }
   .dd-ghost:hover { text-decoration: none; border-color: var(--accent); }
-  .dd-hero-visual { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--surface); min-height: 240px; }
-  .dd-hero-visual img { width: 100%; height: 100%; max-height: 420px; object-fit: cover; object-position: top; display: block; }
-  .dd-hero-fallback { padding: 22px; font-size: 0.9rem; line-height: 1.7; color: var(--muted); }
-  .dd-back { font-family: var(--mono); font-size: 0.82rem; color: var(--muted); margin: 0 0 18px; }
-  .dd-status { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 0 0 22px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); font-family: var(--mono); font-size: 0.78rem; color: var(--muted); }
+
+  .dd-status { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin: 22px 0 0; font-family: var(--mono); font-size: 0.74rem; color: var(--muted); }
+  .dd-status > span + span::before { content: "·"; margin-right: 16px; color: var(--border-strong); }
   .dd-pill { border: 1px solid var(--border-strong); border-radius: 999px; padding: 2px 10px; color: var(--text); }
+  .dd-pill::before { content: none !important; }
   .dd-status[data-kind="available"] .dd-pill { border-color: var(--accent); color: var(--accent); }
   .dd-status[data-kind="stale"] .dd-pill { color: var(--muted); }
-  .dd-lead { font-size: 1.02rem; line-height: 1.8; margin: 0 0 30px; color: var(--text); }
-  .dd-block { margin: 0 0 34px; }
-  .dd-block h2 { font-size: 0.8rem; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; font-family: var(--mono); margin: 0 0 12px; }
+
+  .dd-console { border: 1px solid var(--border-strong); border-radius: 14px; background: var(--readout-void); overflow: hidden; font-family: var(--mono); }
+  .dd-console-bar { display: flex; align-items: center; gap: 9px; padding: 11px 16px; background: var(--panel); border-bottom: 1px solid var(--border); font-size: 0.74rem; color: var(--muted); }
+  .dd-console-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--accent); flex: none; }
+  .dd-console[data-kind="stale"] .dd-console-dot, .dd-console[data-kind="internal"] .dd-console-dot { background: var(--border-strong); }
+  .dd-console-agent { color: var(--text); font-weight: 600; }
+  .dd-console-state { margin-left: auto; color: var(--accent); font-size: 0.68rem; letter-spacing: 0.08em; }
+  .dd-console[data-kind="stale"] .dd-console-state, .dd-console[data-kind="internal"] .dd-console-state { color: var(--muted); }
+  .dd-console-row { padding: 16px 18px; border-bottom: 1px solid var(--border); }
+  .dd-console-label { display: block; font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .dd-console-ask code { display: block; color: var(--text); font-size: 0.82rem; line-height: 1.6; }
+  .dd-console-out p { margin: 0; color: var(--text); font-family: var(--font); font-size: 0.84rem; line-height: 1.6; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+  .dd-console-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 18px; font-size: 0.66rem; color: var(--muted); }
+  .dd-console-foot span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 78%; }
+  .dd-console-foot a { color: var(--accent); }
+
+  .dd-lead { max-width: 68ch; font-size: 1.08rem; line-height: 1.8; margin: 34px 0 6px; color: var(--text); }
+
+  /* Core: asymmetric 5/7 and 7/5 pairs; rules instead of card stacks. */
+  .dd-core, .dd-support { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 48px; }
+  .dd-core { margin: 34px 0 10px; }
+  .dd-core .dd-audience { grid-column: span 5; }
+  .dd-core .dd-outcomes-block { grid-column: span 7; }
+  .dd-core .dd-how-block { grid-column: span 7; }
+  .dd-core .dd-included-block { grid-column: span 5; }
+  .dd-support { margin-top: 8px; }
+  .dd-support .dd-boundaries { grid-column: span 5; }
+  .dd-support .dd-faq-block { grid-column: span 7; }
+  .dd-support .dd-exchange { grid-column: span 7; }
+  .dd-support .dd-entry { grid-column: span 5; }
+  .dd-support .dd-related-block { grid-column: span 12; }
+
+  .dd-block { border-top: 1px solid var(--border); padding-top: 18px; margin: 0 0 38px; }
+  .dd-block h2 { font-family: var(--font); font-size: 1.02rem; font-weight: 600; letter-spacing: -0.01em; color: var(--text); margin: 0 0 16px; }
   .dd-block p { line-height: 1.75; margin: 0 0 8px; }
-  .dd-label { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); margin: 0 0 6px; }
-  .dd-two { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .dd-label { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+
+  .dd-two { display: grid; grid-template-columns: 1fr; gap: 16px; }
   .dd-two ul, .dd-bounds { margin: 0; padding-left: 18px; line-height: 1.7; }
-  .dd-outcomes { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
-  .dd-outcomes li { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: var(--bg-soft); }
-  .dd-how { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
-  .dd-how li { display: flex; gap: 12px; align-items: baseline; line-height: 1.7; }
-  .dd-num { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 999px; border: 1px solid var(--border-strong); font-family: var(--mono); font-size: 0.7rem; flex: none; }
-  .dd-included p { font-size: 0.9rem; color: var(--muted); }
-  .dd-included b { color: var(--text); font-weight: 600; }
-  .dd-bounds li { color: var(--muted); }
-  .dd-faq details { border-top: 1px solid var(--border); padding: 12px 0; }
-  .dd-faq summary { cursor: pointer; font-weight: 600; }
-  .dd-faq p { margin: 8px 0 0; color: var(--muted); }
+  .dd-audience li, .dd-bounds li { color: var(--muted); margin: 3px 0; }
+
+  .dd-outcomes { list-style: none; padding: 0; margin: 0; counter-reset: outcome; }
+  .dd-outcomes li { counter-increment: outcome; position: relative; padding: 13px 0 13px 40px; border-top: 1px solid var(--border); line-height: 1.65; }
+  .dd-outcomes li:first-child { border-top: 0; padding-top: 0; }
+  .dd-outcomes li::before { content: "0" counter(outcome); position: absolute; left: 0; top: 13px; font-family: var(--mono); font-size: 0.7rem; color: var(--accent); }
+  .dd-outcomes li:first-child::before { top: 0; }
+
+  .dd-how { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0; }
+  .dd-how li { display: flex; gap: 14px; align-items: baseline; line-height: 1.7; padding: 13px 0; border-top: 1px solid var(--border); }
+  .dd-how li:first-child { border-top: 0; padding-top: 0; }
+  .dd-num { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); font-family: var(--mono); font-size: 0.68rem; flex: none; }
+
+  .dd-included p { font-size: 0.88rem; color: var(--muted); line-height: 1.7; margin: 0; padding: 8px 0; border-top: 1px solid var(--border); }
+  .dd-included p:first-child { border-top: 0; padding-top: 0; }
+  .dd-included b { display: block; font-family: var(--mono); font-size: 0.66rem; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+
+  .dd-faq details { border-top: 1px solid var(--border); padding: 13px 0; }
+  .dd-faq details:first-child { border-top: 0; padding-top: 0; }
+  .dd-faq summary { cursor: pointer; font-weight: 600; font-size: 0.94rem; }
+  .dd-faq p { margin: 8px 0 0; color: var(--muted); font-size: 0.92rem; }
+
   .dd-chat { display: flex; flex-direction: column; gap: 10px; }
-  .dd-bubble { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; background: var(--surface); }
-  .dd-user { border-color: var(--border-strong); background: var(--bg-soft); }
-  .dd-who { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); }
-  .dd-bubble p { margin: 4px 0 0; line-height: 1.7; }
-  .dd-source { margin-top: 8px; font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
-  .dd-related { display: flex; flex-wrap: wrap; gap: 8px 18px; }
-  .dd-related a { font-family: var(--mono); font-size: 0.84rem; }
-  .dd-nodemo { padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-soft); color: var(--muted); font-size: 0.86rem; }
-  @media (max-width: 820px) { .dd-hero { grid-template-columns: 1fr; } .dd-hero-visual { order: -1; } }
-  @media (max-width: 720px) { .dd-two { grid-template-columns: 1fr; } }
+  .dd-bubble { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; background: var(--panel); max-width: 92%; }
+  .dd-user { align-self: flex-end; border-color: var(--border-strong); background: var(--bg-soft); }
+  .dd-who { font-family: var(--mono); font-size: 0.66rem; color: var(--muted); letter-spacing: 0.06em; }
+  .dd-bubble p { margin: 4px 0 0; line-height: 1.7; font-size: 0.92rem; }
+  .dd-source { margin-top: 10px; font-family: var(--mono); font-size: 0.68rem; color: var(--muted); }
+
+  .dd-related { display: flex; flex-wrap: wrap; gap: 10px 22px; }
+  .dd-related a { font-family: var(--mono); font-size: 0.82rem; }
+  .dd-open { display: inline-flex; border: 1px solid var(--accent); border-radius: 10px; padding: 10px 16px; color: var(--accent); font-size: 0.9rem; }
+  .dd-open:hover { text-decoration: none; background: rgba(56, 225, 200, 0.08); }
+  .dd-nodemo { color: var(--muted); font-size: 0.9rem; }
+
+  .dd-demo { border-top: 1px solid var(--border); padding-top: 24px; margin: 0 0 44px; }
+
+  @media (max-width: 900px) {
+    .dd-hero { grid-template-columns: 1fr; gap: 30px; }
+    .dd-console { order: 2; }
+    .dd-core, .dd-support { grid-template-columns: 1fr; gap: 0; }
+    .dd-core > *, .dd-support > * { grid-column: 1 / -1; }
+  }
+  @media (max-width: 640px) {
+    .dd-hero-copy h1 { font-size: 1.85rem; }
+    .dd-bubble { max-width: 100%; }
+  }
 </style>
