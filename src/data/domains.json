@@ -297,7 +297,7 @@
         "prompt": "对这三条评论做批量情感评分，并给每条标出来源。",
         "screens": [
           {
-            "src": "/domain-demo/serious-social/page.png",
+            "src": "/domain-demo/serious-social/page.webp",
             "alt": "智语 Zhiyu 官网",
             "captured_at": "2026-11-29",
             "alt_en": "Zhiyu homepage"
@@ -619,7 +619,7 @@
         },
         "screens": [
           {
-            "src": "/domain-demo/securities-trading/paper.png",
+            "src": "/domain-demo/securities-trading/paper.webp",
             "alt": "模拟盘交易台：账户、持仓与订单票",
             "captured_at": "2026-11-29",
             "alt_en": "Paper-trading desk: account, positions and order ticket"
@@ -731,7 +731,7 @@
         "prompt": "列出最近的政务信息流来源，并指出哪个来源当前水位异常。",
         "screens": [
           {
-            "src": "/domain-demo/gov-politics/page.png",
+            "src": "/domain-demo/gov-politics/page.webp",
             "alt": "政心 Zhengxin 官网",
             "captured_at": "2026-11-29",
             "alt_en": "Zhengxin homepage"
@@ -840,7 +840,7 @@
         "prompt": "从营销信号里找出最近的境外采购信号，列出来源与时间。",
         "screens": [
           {
-            "src": "/domain-demo/marketing/page.png",
+            "src": "/domain-demo/marketing/page.webp",
             "alt": "寻数·营销官网（营业历书）",
             "captured_at": "2026-11-29",
             "alt_en": "FindData Marketing homepage (almanac)"
@@ -981,7 +981,7 @@
         },
         "screens": [
           {
-            "src": "/domain-demo/education/page.png",
+            "src": "/domain-demo/education/page.webp",
             "alt": "启材 · 判过许可的教育素材目录",
             "alt_en": "Qicai — licensed education material catalog",
             "captured_at": "2026-11-30"
@@ -1061,7 +1061,7 @@
         },
         "screens": [
           {
-            "src": "/domain-demo/facet/page.png",
+            "src": "/domain-demo/facet/page.webp",
             "alt": "谦面 Facet 官网",
             "captured_at": "2026-11-29",
             "alt_en": "Facet homepage"
@@ -1169,7 +1169,7 @@
         "prompt": "生成一张赛博朋克风格的城市图，再把它做成 5 秒视频并取回产物地址。",
         "screens": [
           {
-            "src": "/domain-demo/video-creation/page.png",
+            "src": "/domain-demo/video-creation/page.webp",
             "alt": "剧创 Juchuang 官网",
             "captured_at": "2026-11-29",
             "alt_en": "Juchuang homepage"
@@ -1277,7 +1277,7 @@
         "prompt": "列出萬星可用的语音模型，并说明其中一个服务的调用方式。",
         "screens": [
           {
-            "src": "/domain-demo/wanxing/page.png",
+            "src": "/domain-demo/wanxing/page.webp",
             "alt": "萬星 Agent 服务目录官网",
             "captured_at": "2026-11-29",
             "alt_en": "Wanxing agent service catalog"
@@ -1442,7 +1442,7 @@
         "prompt": "查一下演示租户的科目余额，并解释订单、收款、库存三方如何对上。",
         "screens": [
           {
-            "src": "/domain-demo/erp/board.png",
+            "src": "/domain-demo/erp/board.webp",
             "alt": "ERP 板块的能力与集成说明页",
             "captured_at": "2026-11-29",
             "alt_en": "ERP board: capabilities and integration notes"
