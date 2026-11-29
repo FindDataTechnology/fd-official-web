@@ -87,7 +87,7 @@ docker run --rm \
   -e STRAPI_URL="${STRAPI_URL:-}" \
   -e STRAPI_READ_TOKEN="${STRAPI_READ_TOKEN:-}" \
   -v "$WORK":/app -w /app "$NODE_IMAGE" \
-  sh -c 'npm ci --no-audit --no-fund && npm run build'
+  sh -c 'npm ci --no-audit --no-fund --registry=https://registry.npmmirror.com && npm run build'
 
 echo "== deploy: rsync -> $DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH =="
 sshpass -p "$FD_WEB_DEPLOY_PASS" ssh -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_HOST" \
