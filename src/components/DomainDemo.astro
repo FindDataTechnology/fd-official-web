@@ -18,6 +18,9 @@ const demo = d.demo;
 const channels: string[] = demo?.channels ?? [];
 const account = demo?.account;
 const screens = demo?.screens ?? [];
+// EdgeOne cached some pre-rename asset URLs as 403; a non-empty query key
+// bypasses that stale cache without renaming committed catalog paths.
+const shotSrc = screens[0]?.src ? `${screens[0].src}?v=20261130` : '';
 const sample = demo?.sample;
 const steps = demo?.steps ?? [];
 const expected = demo?.expected;
@@ -110,12 +113,12 @@ const channelLabel = (c: string) => (c === 'workspace' ? L.workspace : c === 'sa
             <pre>{pretty(pick(sample.body, sample.body_en))}</pre>
             <p class="ddemo-source">
               {L.source}: {sample.source}{String(sample.source).includes(sample.as_of) ? null : <> · {L.asOf} {sample.as_of}</>}
-              {screens.length ? <> · <a class="ddemo-shotlink" href={screens[0].src} target="_blank" rel="noopener noreferrer">{isEn ? 'Screenshot' : '现场截图'} ↗</a></> : null}
+              {screens.length ? <> · <a class="ddemo-shotlink" href={shotSrc} target="_blank" rel="noopener noreferrer">{isEn ? 'Screenshot' : '现场截图'} ↗</a></> : null}
             </p>
           </div>
         ) : screens.length ? (
           <figure class="ddemo-shot">
-            <img src={screens[0].src} alt={pick(screens[0].alt, screens[0].alt_en)} loading="lazy" />
+            <img src={shotSrc} alt={pick(screens[0].alt, screens[0].alt_en)} loading="lazy" />
             <figcaption>{L.shot} {screens[0].captured_at} · {pick(screens[0].alt, screens[0].alt_en)}</figcaption>
           </figure>
         ) : expected ? (
