@@ -423,7 +423,8 @@
           "source": "柏讯投研 e2e 报告 · 2026-10-17",
           "as_of": "2026-10-17",
           "body": "通道 A（柏讯服务端 · 财务与披露）已连接：get_financials 返回 2018–2025 完整三表科目；get_indicator（computed）取得计算型比率。通道 Q（fd-quant）全部调用成功，报告中的估值、增速与敏感性数字均由算子返回，正文未自算。",
-          "body_en": "Channel A (Wire server: financials and filings) connected: get_financials returned complete 2018–2025 statements; get_indicator (computed) returned computed ratios. Channel Q (fd-quant) succeeded for every call; all valuation, growth and sensitivity figures came from quant operators, none were computed in the report body."
+          "body_en": "Channel A (Wire server: financials and filings) connected: get_financials returned complete 2018–2025 statements; get_indicator (computed) returned computed ratios. Channel Q (fd-quant) succeeded for every call; all valuation, growth and sensitivity figures came from quant operators, none were computed in the report body.",
+          "title_en": "Equity research report (excerpt)"
         },
         "entry": {
           "kind": "workspace",
@@ -536,7 +537,8 @@
           "source": "paper.finddatatech.cloud · 演示账户 pt-trial",
           "as_of": "2026-10-26",
           "body": "{\"symbol\":\"007355\",\"side\":\"BUY\",\"order_type\":\"MARKET\",\"status\":\"FILLED\",\"filled_quantity\":\"7894\",\"avg_fill_price\":\"3.81000000\",\"fill_ts\":\"2026-10-26T07:04:06Z\",\"position_after\":{\"symbol\":\"007355\",\"quantity\":\"7904\",\"avg_price\":\"3.81020243\"}}",
-          "body_en": "{\"symbol\":\"007355\",\"side\":\"BUY\",\"order_type\":\"MARKET\",\"status\":\"FILLED\",\"filled_quantity\":\"7894\",\"avg_fill_price\":\"3.81000000\",\"fill_ts\":\"2026-10-26T07:04:06Z\",\"position_after\":{\"symbol\":\"007355\",\"quantity\":\"7904\",\"avg_price\":\"3.81020243\"}}"
+          "body_en": "{\"symbol\":\"007355\",\"side\":\"BUY\",\"order_type\":\"MARKET\",\"status\":\"FILLED\",\"filled_quantity\":\"7894\",\"avg_fill_price\":\"3.81000000\",\"fill_ts\":\"2026-10-26T07:04:06Z\",\"position_after\":{\"symbol\":\"007355\",\"quantity\":\"7904\",\"avg_price\":\"3.81020243\"}}",
+          "title_en": "Real fill (demo account)"
         },
         "screens": [
           {
@@ -871,7 +873,8 @@
           "source": "facet.finddatatech.cloud /api/packs · 2026-11-29",
           "as_of": "2026-11-29",
           "body": "{\"total\":143,\"packs\":[{\"name\":\"柏讯 · 投研交易舱\",\"category\":\"fleet\"},{\"name\":\"柏讯 · 策略工坊\",\"category\":\"wire\"},{\"name\":\"柏讯 · 模拟交易套件\",\"category\":\"wire\"}]}",
-          "body_en": "{\"total\":143,\"packs\":[{\"name\":\"Wire · Research Trading Cockpit\",\"category\":\"fleet\"},{\"name\":\"Wire · Strategy Workshop\",\"category\":\"wire\"},{\"name\":\"Wire · Paper Trading Suite\",\"category\":\"wire\"}]}"
+          "body_en": "{\"total\":143,\"packs\":[{\"name\":\"Wire · Research Trading Cockpit\",\"category\":\"fleet\"},{\"name\":\"Wire · Strategy Workshop\",\"category\":\"wire\"},{\"name\":\"Wire · Paper Trading Suite\",\"category\":\"wire\"}]}",
+          "title_en": "Public market catalog (first 3 of 143)"
         },
         "screens": [
           {
@@ -1382,7 +1385,8 @@
           "source": "platform.finddatatech.cloud /shop/acme/products · 2026-11-29",
           "as_of": "2026-11-29",
           "body": "{\"ok\":true,\"rows_returned\":3,\"data\":[{\"productId\":\"SKU-DEMO-001\",\"title\":\"矿泉水 550ml\",\"category\":\"饮品\",\"unit_price\":\"128\",\"currency\":\"CNY\"},{\"productId\":\"SKU-DEMO-002\",\"title\":\"苏打水 380ml\",\"category\":\"饮品\",\"unit_price\":\"66\",\"currency\":\"CNY\"},{\"productId\":\"SKU-DEMO-003\",\"title\":\"纸杯 200 只\",\"category\":\"耗材\",\"unit_price\":\"299\",\"currency\":\"CNY\"}],\"day\":\"2026-11-29\",\"channel\":\"retail-online\"}",
-          "body_en": "{\"ok\":true,\"rows_returned\":3,\"data\":[{\"productId\":\"SKU-DEMO-001\",\"title\":\"Mineral water 550ml\",\"category\":\"Drinks\",\"unit_price\":\"128\",\"currency\":\"CNY\"},{\"productId\":\"SKU-DEMO-002\",\"title\":\"Soda water 380ml\",\"category\":\"Drinks\",\"unit_price\":\"66\",\"currency\":\"CNY\"},{\"productId\":\"SKU-DEMO-003\",\"title\":\"Paper cups (200)\",\"category\":\"Supplies\",\"unit_price\":\"299\",\"currency\":\"CNY\"}],\"day\":\"2026-11-29\",\"channel\":\"retail-online\"}"
+          "body_en": "{\"ok\":true,\"rows_returned\":3,\"data\":[{\"productId\":\"SKU-DEMO-001\",\"title\":\"Mineral water 550ml\",\"category\":\"Drinks\",\"unit_price\":\"128\",\"currency\":\"CNY\"},{\"productId\":\"SKU-DEMO-002\",\"title\":\"Soda water 380ml\",\"category\":\"Drinks\",\"unit_price\":\"66\",\"currency\":\"CNY\"},{\"productId\":\"SKU-DEMO-003\",\"title\":\"Paper cups (200)\",\"category\":\"Supplies\",\"unit_price\":\"299\",\"currency\":\"CNY\"}],\"day\":\"2026-11-29\",\"channel\":\"retail-online\"}",
+          "title_en": "acme storefront catalog (live)"
         },
         "entry": {
           "kind": "web",
