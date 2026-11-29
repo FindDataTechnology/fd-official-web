@@ -19,6 +19,7 @@ const path = Astro.url.pathname.replace(/^\/zh(?=\/|$)/, '') || '/';
 // five, not a sixth product tab (xingyan-research-line).
 const nav = [
   { href: getRelativeLocaleUrl(locale, 'products'), key: 'nav.apps' },
+  { href: getRelativeLocaleUrl(locale, 'domains'), key: 'nav.domains' },
   { href: getRelativeLocaleUrl(locale, 'research'), key: 'nav.research' },
   { href: getRelativeLocaleUrl(locale, 'updates'), key: 'nav.updates' },
   { href: getRelativeLocaleUrl(locale, 'demo'), key: 'nav.demo' },

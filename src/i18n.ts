@@ -17,6 +17,7 @@ export const ui = {
     'nav.dataModules': 'Data Modules',
     'nav.showcase': 'Dashboards',
     'nav.solution': 'Solution',
+    'nav.domains': 'Domains',
     'showcase.title': 'Dashboard Showcase',
     'showcase.subtitle':
       'Industry and macro dashboards published by FindData. Every chart below is a real, captured result — no sign-up needed.',
@@ -56,6 +57,8 @@ export const ui = {
     'repos.empty': 'The project list is generated at build time from the GitHub API — nothing has been captured yet. Check back soon.',
     'apps.title': 'Products',
     'apps.sub': 'Five product lines, one ecosystem — from one base to a myriad of stars — all supplying your agent cluster.',
+    'domains.title': 'Domain solutions',
+    'domains.sub': 'Each planned domain as one entry — grouped by product line. "Tryable" is derived from the daily readiness probe, never hand-set; internal-only entries carry no dead link.',
     'apps.back': 'All products',
     'apps.cta': 'Try it live',
     'apps.detail': 'Learn more',
@@ -376,6 +379,7 @@ export const ui = {
     'nav.dataModules': '数据板块',
     'nav.showcase': '看板橱窗',
     'nav.solution': '解决方案',
+    'nav.domains': '领域',
     'showcase.title': '看板橱窗',
     'showcase.subtitle':
       '寻数官方发布的行业与宏观看板。下面每一张图都是真实取数的结果——无需注册即可阅读。',
@@ -415,6 +419,8 @@ export const ui = {
     'repos.empty': '项目列表在构建时从 GitHub API 生成——暂时还没有抓到内容，敬请期待。',
     'apps.title': '产品',
     'apps.sub': '五条产品线，一个生态——从壹座到萬星，都在为你的 agent 集群供给。',
+    'domains.title': '领域解决方案',
+    'domains.sub': '每个规划中的领域一条入口，按产品线分组。「可试」由每日就绪探针派生、不人工设定；内部领域不给死链接。',
     'apps.back': '全部产品',
     'apps.cta': '在线体验',
     'apps.detail': '了解更多',

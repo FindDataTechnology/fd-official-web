@@ -1,0 +1,105 @@
+---
+// Domain grid — renders the committed domain catalog (src/data/domains.json),
+// which is generated from the workspace domain catalog + the readiness probe.
+// "Tryable" is derived with the daily probe, never authored here; internal
+// domains get no link. Reuses the site's existing grid/card system.
+import domainsData from '../data/domains.json';
+
+interface Props {
+  locale: 'en' | 'zh';
+}
+const { locale } = Astro.props;
+const isEn = locale === 'en';
+
+const pick = (zh: string, en: string | undefined) => (isEn ? en || zh : zh);
+const badgeText = isEn ? { live: 'Tryable', internal: 'Internal' } : { live: '可试', internal: '内部' };
+const kindLabel = (kind: string) =>
+  isEn
+    ? kind === 'facet_pack' ? 'pack' : kind === 'gateway_mcp' ? 'MCP' : 'web'
+    : kind === 'facet_pack' ? '套装' : kind === 'gateway_mcp' ? '工具面' : '网页';
+
+// Group in catalog line order; skip a line with no displayable domain.
+const groups = domainsData.lines
+  .map((line) => ({
+    id: line.id,
+    label: pick(line.label, line.label_en),
+    note: pick(line.note, line.note_en),
+    items: domainsData.domains
+      .filter((d) => d.line === line.id)
+      .map((d) => ({
+        name: pick(d.label, d.label_en),
+        tagline: pick(d.tagline, d.tagline_en),
+        entryName: pick(d.entry.name, (d.entry as { name_en?: string }).name_en),
+        kind: kindLabel(d.entry.kind),
+        url: d.entry.url,
+        live: d.externalLinkAllowed,
+      })),
+  }))
+  .filter((g) => g.items.length > 0);
+---
+
+<div class="domain-groups">
+  {
+    groups.map((g) => (
+      <section class="lines-strip domain-group">
+        <h2>{g.label}</h2>
+        {g.note ? <p class="sub">{g.note}</p> : null}
+        <ul class="grid">
+          {g.items.map((d) => (
+            <li class={`card${d.live ? '' : ' is-internal'}`}>
+              {d.live ? (
+                <a class="card-main" href={d.url} target="_blank" rel="noopener noreferrer">
+                  <span class="name lines-name">{d.name}</span>
+                  <span class="desc">{d.tagline}</span>
+                  <span class="meta">
+                    <span class="badge badge-live">
+                      <span class="dot" aria-hidden="true" />
+                      {badgeText.live}
+                    </span>
+                    <span class="kind">{d.kind}</span>
+                    <span class="open">{d.entryName} ↗</span>
+                  </span>
+                </a>
+              ) : (
+                <div class="card-main">
+                  <span class="name lines-name">{d.name}</span>
+                  <span class="desc">{d.tagline}</span>
+                  <span class="meta">
+                    <span class="badge badge-internal">
+                      <span class="dot" aria-hidden="true" />
+                      {badgeText.internal}
+                    </span>
+                    <span class="kind">{d.kind}</span>
+                    <span class="open muted">{d.entryName}</span>
+                  </span>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  .domain-groups { display: flex; flex-direction: column; gap: 8px; }
+  /* line headings carry their own weight; no kicker, no accent (DESIGN.md). */
+  .domain-group + .domain-group { margin-top: 44px; }
+  .domain-group .card .desc { line-height: 1.55; }
+  .domain-group .card .meta {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    margin-top: 2px;
+  }
+  .domain-group .badge { display: inline-flex; align-items: center; gap: 6px; }
+  .domain-group .dot { width: 6px; height: 6px; border-radius: 999px; background: var(--muted); }
+  .badge-live { color: var(--text); border-color: var(--border-strong); }
+  .badge-live .dot { background: var(--accent); }
+  .badge-internal { color: var(--muted); }
+  .domain-group .kind { color: var(--muted); font-family: var(--mono); font-size: 0.72rem; }
+  /* links are periwinkle (links-only rule); internal entries stay muted, no link. */
+  .domain-group .open { font-family: var(--mono); font-size: 0.78rem; color: var(--accent-2); }
+  .domain-group .open.muted { color: var(--muted); }
+  .domain-group .card.is-internal { background: var(--bg-soft); }
+  .domain-group .card.is-internal .name { color: var(--muted); }
+</style>

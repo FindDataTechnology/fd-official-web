@@ -1,0 +1,17 @@
+---
+import Layout from '../components/Layout.astro';
+import DomainGrid from '../components/DomainGrid.astro';
+import { t } from '../i18n';
+
+// Domain solutions — one entry per planned domain, grouped by product line.
+// Catalog + "tryable" state are generated at workspace level (see
+// openspec/changes/domain-catalog-display); this page only renders them.
+const locale = 'en';
+const title = `${t(locale, 'domains.title')} — FindData Technology`;
+---
+
+<Layout locale={locale} title={title} description={t(locale, 'domains.sub')}>
+  <h1 class="page">{t(locale, 'domains.title')}</h1>
+  <p class="page-sub">{t(locale, 'domains.sub')}</p>
+  <DomainGrid locale="en" />
+</Layout>

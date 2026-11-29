@@ -11,6 +11,7 @@ const SITE = 'https://www.finddatatech.cloud';
 const STATIC = [
   '',
   'products',
+  'domains',
   'research',
   'updates',
   'demo',
