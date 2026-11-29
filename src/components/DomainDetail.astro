@@ -32,6 +32,7 @@ const L = isEn
       lastVerified: 'Last verified', never: 'not yet verified', time: 'First warm-up',
       minutes: 'min', packs: 'packs', skills: 'skills', mcp: 'MCP', tools: 'tools',
       source: 'Source', entry: 'Entry', open: 'Open', internalEntry: 'Internal trial — no public entry is offered yet.',
+      staleEntry: 'Re-verification pending — no entry is offered until then.',
       toolHint: 'This is an agent-callable tool face; the one-line request above is the fastest check.',
     }
   : {
@@ -43,23 +44,48 @@ const L = isEn
       lastVerified: '上次实测', never: '尚未实测', time: '首次准备',
       minutes: '分钟', packs: '套装', skills: '技能', mcp: 'MCP', tools: '工具',
       source: '来源', entry: '入口', open: '打开', internalEntry: '内部试用，暂不提供对外入口。',
+      staleEntry: '待复测，暂不提供入口。',
       toolHint: '这是给 agent 调用的工具面；上面那句请求是最快的验证。',
     };
 const statusLabel = status.kind === 'available' ? L.available : status.kind === 'stale' ? L.stale : L.internal;
-const isInternal = d.visibility === 'internal' || status.kind === 'internal';
-const canLink = d.externalLinkAllowed && (d.access === 'public' || d.access === 'login');
+const heroShot = (d.demo?.screens ?? [])[0] ?? null;
+const heroFallback = pick(d.dossier?.outcomes?.[0]?.zh, d.dossier?.outcomes?.[0]?.en)
+  || (d.demo?.sample ? pick(d.demo.sample.body, d.demo.sample.body_en).slice(0, 180) : '')
+  || pick(d.tagline, d.tagline_en);
+const isInternal = d.visibility === 'internal';
+const isStale = status.kind === 'stale';
+const canLink = status.kind === 'available' && (d.access === 'public' || d.access === 'login');
 ---
 
 <article class="domain-detail">
   <p class="dd-back"><a href={home}>← {L.back}</a> · {lineLabel}</p>
-  <h1 class="page">{pick(d.label, d.label_en)}</h1>
-  <p class="page-sub">{pick(d.tagline, d.tagline_en)}</p>
 
-  <div class="dd-status" data-kind={status.kind}>
-    <span class="dd-pill">{statusLabel}</span>
-    <span>{L.lastVerified}: {status.last_verified || L.never}</span>
-    {status.time_to_try_sec ? <span>{L.time}: ~{Math.max(1, Math.round(status.time_to_try_sec / 60))} {L.minutes}</span> : null}
-  </div>
+  <section class="dd-hero">
+    <div class="dd-hero-copy">
+      <h1 class="page">{pick(d.label, d.label_en)}</h1>
+      <p class="page-sub">{pick(d.tagline, d.tagline_en)}</p>
+      <div class="dd-status" data-kind={status.kind}>
+        <span class="dd-pill">{statusLabel}</span>
+        <span>{L.lastVerified}: {status.last_verified || L.never}</span>
+        {status.time_to_try_sec ? <span>{L.time}: ~{Math.max(1, Math.round(status.time_to_try_sec / 60))} {L.minutes}</span> : null}
+      </div>
+      <div class="dd-hero-cta">
+        {canLink ? <a class="dd-cta" href={d.entry.url} target="_blank" rel="noopener noreferrer">{L.open} ↗</a> : null}
+        <a class="dd-ghost" href="#demo">{L.demo}</a>
+      </div>
+    </div>
+    <div class="dd-hero-visual">
+      {heroShot ? (
+        <>
+          <img src={heroShot.src} alt={pick(heroShot.alt, heroShot.alt_en)} loading="eager"
+               onerror="this.style.display='none';this.nextElementSibling.removeAttribute('hidden')" />
+          <div class="dd-hero-fallback" hidden>{heroFallback}</div>
+        </>
+      ) : (
+        <div class="dd-hero-fallback">{heroFallback}</div>
+      )}
+    </div>
+  </section>
 
   {dossier?.problem ? <p class="dd-lead">{pick(dossier.problem, dossier.problem_en)}</p> : null}
 
@@ -103,7 +129,7 @@ const canLink = d.externalLinkAllowed && (d.access === 'public' || d.access === 
     </div>
   </section>
 
-  <section class="dd-block dd-demo">
+  <section class="dd-block dd-demo" id="demo">
     <h2>{L.demo}</h2>
     {d.demo ? (
       <DomainDemo locale={locale} domain={d} />
@@ -156,6 +182,8 @@ const canLink = d.externalLinkAllowed && (d.access === 'public' || d.access === 
       <p><a class="dd-open" href={d.entry.url} target="_blank" rel="noopener noreferrer">{pick(d.entry.name, d.entry.name_en)} ↗</a></p>
     ) : isInternal ? (
       <p>{L.internalEntry}</p>
+    ) : isStale ? (
+      <p>{L.staleEntry}</p>
     ) : d.access === 'tool' ? (
       <p>{L.toolHint}</p>
     ) : (
@@ -188,7 +216,17 @@ const canLink = d.externalLinkAllowed && (d.access === 'public' || d.access === 
 </script>
 
 <style>
-  .domain-detail { max-width: 860px; }
+  .domain-detail { max-width: 1060px; }
+  .dd-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 34px; align-items: start; margin: 0 0 26px; }
+  .dd-hero-copy h1 { margin-bottom: 6px; }
+  .dd-hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .dd-cta { display: inline-flex; background: var(--accent); color: var(--accent-ink); border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 0.9rem; }
+  .dd-cta:hover { text-decoration: none; filter: brightness(1.05); }
+  .dd-ghost { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 10px; padding: 9px 14px; font-size: 0.86rem; color: var(--text); }
+  .dd-ghost:hover { text-decoration: none; border-color: var(--accent); }
+  .dd-hero-visual { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--surface); min-height: 240px; }
+  .dd-hero-visual img { width: 100%; height: 100%; max-height: 420px; object-fit: cover; object-position: top; display: block; }
+  .dd-hero-fallback { padding: 22px; font-size: 0.9rem; line-height: 1.7; color: var(--muted); }
   .dd-back { font-family: var(--mono); font-size: 0.82rem; color: var(--muted); margin: 0 0 18px; }
   .dd-status { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 0 0 22px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); font-family: var(--mono); font-size: 0.78rem; color: var(--muted); }
   .dd-pill { border: 1px solid var(--border-strong); border-radius: 999px; padding: 2px 10px; color: var(--text); }
@@ -221,5 +259,6 @@ const canLink = d.externalLinkAllowed && (d.access === 'public' || d.access === 
   .dd-related { display: flex; flex-wrap: wrap; gap: 8px 18px; }
   .dd-related a { font-family: var(--mono); font-size: 0.84rem; }
   .dd-nodemo { padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-soft); color: var(--muted); font-size: 0.86rem; }
+  @media (max-width: 820px) { .dd-hero { grid-template-columns: 1fr; } .dd-hero-visual { order: -1; } }
   @media (max-width: 720px) { .dd-two { grid-template-columns: 1fr; } }
 </style>

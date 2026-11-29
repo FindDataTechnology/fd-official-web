@@ -57,6 +57,7 @@ const groups = domainsData.lines
           status: STATUS[filter] ?? STATUS.internal,
           agent: demo?.agent ? pick(demo.agent.name ?? '', demo.agent.name_en) : '',
           outcome: outcomes[0] ? pick(outcomes[0].zh, outcomes[0].en) : '',
+          shot: (d as { demo?: { screens?: { src: string; alt: string; alt_en?: string }[] } }).demo?.screens?.[0] ?? null,
         };
       }),
   }))
@@ -80,6 +81,7 @@ const groups = domainsData.lines
           {g.items.map((d) => (
             <li class={`card${d.clickable ? '' : ' is-readonly'}`} data-status={d.filter}>
               <a class="card-inner" href={d.href}>
+                {d.shot ? <img class="thumb" src={d.shot.src} alt={d.shot.alt_en || d.shot.alt} loading="lazy" /> : null}
                 <span class="name lines-name">{d.name}</span>
                 {d.agent ? <span class="agent">{d.agent}</span> : null}
                 <span class="desc">{d.outcome || d.intro}</span>
@@ -130,6 +132,7 @@ const groups = domainsData.lines
   .domain-group .card .card-inner { display: flex; flex-direction: column; gap: 8px; }
   .domain-group .card .desc { line-height: 1.6; color: var(--muted); font-size: 0.95rem; }
   .domain-group .card .agent { font-family: var(--mono); font-size: 0.72rem; color: var(--accent-2); }
+  .domain-group .card .thumb { width: 100%; height: 110px; object-fit: cover; object-position: top; border-radius: 8px; border: 1px solid var(--border); }
   .dd-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
   .dd-filters button { border: 1px solid var(--border); background: transparent; color: var(--muted); border-radius: 999px; padding: 6px 12px; font-size: 0.8rem; cursor: pointer; }
   .dd-filters button.is-active { border-color: var(--accent); color: var(--text); }
