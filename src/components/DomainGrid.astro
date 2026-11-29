@@ -1,8 +1,9 @@
 ---
 // Domain grid — renders the committed domain catalog (src/data/domains.json),
-// which is generated from the workspace domain catalog + the readiness probe.
-// "Tryable" is derived with the daily probe, never authored here; internal
-// domains get no link. Reuses the site's existing grid/card system.
+// generated from the workspace domain catalog + the readiness probe.
+// "access" is what a BROWSER gets (public / login / auth=401-json / tool=api),
+// distinct from the probe's "state"; only public/login are real links so a card
+// never drops the reader on a 401 JSON or an MCP endpoint.
 import domainsData from '../data/domains.json';
 
 interface Props {
@@ -10,15 +11,21 @@ interface Props {
 }
 const { locale } = Astro.props;
 const isEn = locale === 'en';
+const DEMO = 'https://demo.finddatatech.cloud';
 
 const pick = (zh: string, en: string | undefined) => (isEn ? en || zh : zh);
-const badgeText = isEn ? { live: 'Tryable', internal: 'Internal' } : { live: '可试', internal: '内部' };
-const kindLabel = (kind: string) =>
-  isEn
-    ? kind === 'facet_pack' ? 'pack' : kind === 'gateway_mcp' ? 'MCP' : 'web'
-    : kind === 'facet_pack' ? '套装' : kind === 'gateway_mcp' ? '工具面' : '网页';
+const ACCESS: Record<string, { zh: string; en: string }> = {
+  public: { zh: '可直接打开', en: 'Open' },
+  login: { zh: '需登录', en: 'Sign-in' },
+  auth: { zh: '需登录', en: 'Sign-in' },
+  tool: { zh: '工具面 / API', en: 'Tool face / API' },
+  internal: { zh: '内部', en: 'Internal' },
+};
+const HOWTO = {
+  zh: '怎么试：标「可直接打开 / 需登录」的点击进产品页；标「工具面 / API」的是给 agent 调用的接口，最快用一句话在 demo 沙箱试，或经 MCP 调用。',
+  en: "'Open' / 'Sign-in' cards go to the real page; 'Tool face / API' cards are agent-callable interfaces — try them in one line at the demo sandbox, or call them over MCP.",
+};
 
-// Group in catalog line order; skip a line with no displayable domain.
 const groups = domainsData.lines
   .map((line) => ({
     id: line.id,
@@ -26,18 +33,25 @@ const groups = domainsData.lines
     note: pick(line.note, line.note_en),
     items: domainsData.domains
       .filter((d) => d.line === line.id)
-      .map((d) => ({
-        name: pick(d.label, d.label_en),
-        tagline: pick(d.tagline, d.tagline_en),
-        entryName: pick(d.entry.name, (d.entry as { name_en?: string }).name_en),
-        kind: kindLabel(d.entry.kind),
-        url: d.entry.url,
-        live: d.externalLinkAllowed,
-      })),
+      .map((d) => {
+        const access = (d as { access?: string }).access ?? 'login';
+        return {
+          name: pick(d.label, d.label_en),
+          tagline: pick(d.tagline, d.tagline_en),
+          intro: pick((d as { intro?: string }).intro ?? d.tagline, (d as { intro_en?: string }).intro_en),
+          entryName: pick(d.entry.name, (d.entry as { name_en?: string }).name_en),
+          url: d.entry.url,
+          access,
+          clickable: access === 'public' || access === 'login',
+          badge: ACCESS[access] ?? ACCESS.login,
+          isTool: access === 'tool',
+        };
+      }),
   }))
   .filter((g) => g.items.length > 0);
 ---
 
+<p class="page-note">{isEn ? HOWTO.en : HOWTO.zh}</p>
 <div class="domain-groups">
   {
     groups.map((g) => (
@@ -46,34 +60,24 @@ const groups = domainsData.lines
         {g.note ? <p class="sub">{g.note}</p> : null}
         <ul class="grid">
           {g.items.map((d) => (
-            <li class={`card${d.live ? '' : ' is-internal'}`}>
-              {d.live ? (
-                <a class="card-main" href={d.url} target="_blank" rel="noopener noreferrer">
-                  <span class="name lines-name">{d.name}</span>
-                  <span class="desc">{d.tagline}</span>
-                  <span class="meta">
-                    <span class="badge badge-live">
-                      <span class="dot" aria-hidden="true" />
-                      {badgeText.live}
-                    </span>
-                    <span class="kind">{d.kind}</span>
-                    <span class="open">{d.entryName} ↗</span>
+            <li class={`card${d.clickable ? '' : ' is-readonly'}`}>
+              <div class="card-inner">
+                <span class="name lines-name">{d.name}</span>
+                <span class="desc">{d.intro}</span>
+                <span class="meta">
+                  <span class={`badge badge-${d.access}`}>
+                    <span class="dot" aria-hidden="true" />
+                    {d.badge[isEn ? 'en' : 'zh']}
                   </span>
-                </a>
-              ) : (
-                <div class="card-main">
-                  <span class="name lines-name">{d.name}</span>
-                  <span class="desc">{d.tagline}</span>
-                  <span class="meta">
-                    <span class="badge badge-internal">
-                      <span class="dot" aria-hidden="true" />
-                      {badgeText.internal}
-                    </span>
-                    <span class="kind">{d.kind}</span>
+                  {d.clickable ? (
+                    <a class="open" href={d.url} target="_blank" rel="noopener noreferrer">{d.entryName} ↗</a>
+                  ) : d.isTool ? (
+                    <a class="open" href={DEMO} target="_blank" rel="noopener noreferrer">{isEn ? 'try at demo ↗' : '在 demo 试 ↗'}</a>
+                  ) : (
                     <span class="open muted">{d.entryName}</span>
-                  </span>
-                </div>
-              )}
+                  )}
+                </span>
+              </div>
             </li>
           ))}
         </ul>
@@ -83,23 +87,20 @@ const groups = domainsData.lines
 </div>
 
 <style>
-  .domain-groups { display: flex; flex-direction: column; gap: 8px; }
-  /* line headings carry their own weight; no kicker, no accent (DESIGN.md). */
-  .domain-group + .domain-group { margin-top: 44px; }
-  .domain-group .card .desc { line-height: 1.55; }
-  .domain-group .card .meta {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
-    margin-top: 2px;
+  .page-note {
+    margin: 0 0 28px; padding: 10px 14px; border: 1px solid var(--border);
+    border-radius: 10px; background: var(--bg-soft); color: var(--muted); font-size: 0.9rem;
   }
+  .domain-groups { display: flex; flex-direction: column; gap: 8px; }
+  .domain-group + .domain-group { margin-top: 44px; }
+  .domain-group .card .card-inner { display: flex; flex-direction: column; gap: 8px; }
+  .domain-group .card .desc { line-height: 1.6; color: var(--muted); font-size: 0.95rem; }
+  .domain-group .card .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 2px; }
   .domain-group .badge { display: inline-flex; align-items: center; gap: 6px; }
   .domain-group .dot { width: 6px; height: 6px; border-radius: 999px; background: var(--muted); }
-  .badge-live { color: var(--text); border-color: var(--border-strong); }
-  .badge-live .dot { background: var(--accent); }
-  .badge-internal { color: var(--muted); }
-  .domain-group .kind { color: var(--muted); font-family: var(--mono); font-size: 0.72rem; }
-  /* links are periwinkle (links-only rule); internal entries stay muted, no link. */
-  .domain-group .open { font-family: var(--mono); font-size: 0.78rem; color: var(--accent-2); }
+  .badge-public { color: var(--text); border-color: var(--border-strong); }
+  .badge-public .dot { background: var(--accent); }
+  .domain-group .open { font-family: var(--mono); font-size: 0.8rem; color: var(--accent-2); }
   .domain-group .open.muted { color: var(--muted); }
-  .domain-group .card.is-internal { background: var(--bg-soft); }
-  .domain-group .card.is-internal .name { color: var(--muted); }
+  .domain-group .card.is-readonly { background: var(--bg-soft); }
 </style>
