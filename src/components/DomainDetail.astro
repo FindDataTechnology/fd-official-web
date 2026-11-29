@@ -1,8 +1,8 @@
 ---
-// One domain's solution dossier. Content comes from the committed
+// One domain's solution page v2. Content comes from the committed
 // src/data/domains.json (derived at workspace level); this file only renders.
 import { getRelativeLocaleUrl } from 'astro:i18n';
-import { evidenceState, backingKind } from '../../scripts/domains-render.mjs';
+import domainsData from '../data/domains.json';
 import DomainDemo from './DomainDemo.astro';
 
 interface Props {
@@ -11,55 +11,43 @@ interface Props {
 }
 const { locale, domain: d } = Astro.props;
 const isEn = locale === 'en';
-const pick = (zh: string, en?: string) => (isEn ? en || zh : zh);
+const pick = (zh?: string, en?: string) => (isEn ? en || zh || '' : zh || '');
 const lineLabel = pick(d.lineLabel, d.lineLabel_en);
 const dossier = d.dossier ?? null;
-const evidence = d.evidence ?? null;
-const state = evidenceState(evidence);
-const backing = backingKind(d.backing);
-const access = d.access ?? 'login';
-const canLink = d.externalLinkAllowed && (access === 'public' || access === 'login');
-const isTool = access === 'tool';
-const demoHref = 'https://demo.finddatatech.cloud';
-const marketHref = 'https://facet.finddatatech.cloud/';
+const status = d.status ?? { kind: 'internal', last_verified: null, time_to_try_sec: null };
 const home = getRelativeLocaleUrl(locale, 'domains');
+const siblings = (domainsData.domains as any[]).filter((x) => x.line === d.line && x.id !== d.id).slice(0, 4);
+const auditory = (v: any[]) => (v ?? []).map((x: any) => pick(x.zh, x.en));
+const included = dossier?.included ?? {};
+const faq = dossier?.faq ?? [];
+const ex = dossier?.example_exchange;
 
 const L = isEn
   ? {
-      back: 'All domain solutions', problem: 'The problem', outcomes: 'What it can do',
-      quickstart: 'Try it in one line', copy: 'Copy', copied: 'Copied', demo: 'Open the demo sandbox',
-      evidence: 'Last verification', never: 'No verification recorded yet',
-      stale: 'Older than 24 hours — re-verification pending',
-      publicOk: 'public page', click: 'click script', reset: 'reset',
-      passed: 'passed', failed: 'not passed', notRun: 'not registered', na: 'not applicable',
-      backing: 'Bundle backing', installable: 'Installable bundle', inMarket: 'Find it in the Facet market',
-      recipe: 'Start with this role', none: 'No installable bundle for this domain yet — it is served through its own entry.',
-      entry: 'Entry', open: 'Open',
-      internal: 'Internal trial — no public entry is offered yet.',
-      toolHint: 'This is an agent-callable tool face; the fastest check is the one-line request above.',
+      back: 'All domain solutions', problem: 'The problem', audience: 'Who it is for',
+      fit: 'A good fit', notFit: 'Not for', outcomes: 'What you get', how: 'How it works',
+      included: 'What is included', demo: 'Try it', boundaries: 'Boundaries', faq: 'FAQ',
+      exchange: 'One real run', related: 'Related domains', status: 'Status',
+      available: 'Available', internal: 'Internal', stale: 'Needs re-check',
+      lastVerified: 'Last verified', never: 'not yet verified', time: 'First warm-up',
+      minutes: 'min', packs: 'packs', skills: 'skills', mcp: 'MCP', tools: 'tools',
+      source: 'Source', entry: 'Entry', open: 'Open', internalEntry: 'Internal trial — no public entry is offered yet.',
+      toolHint: 'This is an agent-callable tool face; the one-line request above is the fastest check.',
     }
   : {
-      back: '全部领域方案', problem: '要解决的问题', outcomes: '能做什么',
-      quickstart: '一句话试法', copy: '复制', copied: '已复制', demo: '打开 demo 沙箱',
-      evidence: '最近实测', never: '还没有实测记录',
-      stale: '已超过 24 小时，待复测',
-      publicOk: '公开页', click: '点击脚本', reset: '复位',
-      passed: '通过', failed: '未通过', notRun: '未登记', na: '不适用',
-      backing: '套装背书', installable: '可装套装', inMarket: '去谦面市场找',
-      recipe: '用这个角色开始', none: '这个领域暂无可装套装——它通过自己的入口提供。',
-      entry: '入口', open: '打开',
-      internal: '内部试用，暂不提供对外入口。',
-      toolHint: '这是给 agent 调用的工具面；最快的验证就是上面那句请求。',
+      back: '全部领域方案', problem: '要解决的问题', audience: '适合谁',
+      fit: '适合', notFit: '不适合', outcomes: '你会得到什么', how: '怎么做到',
+      included: '包含什么', demo: '现场试', boundaries: '边界与不做', faq: '常见问题',
+      exchange: '一次真实运行', related: '相关领域', status: '状态',
+      available: '可用', internal: '内部', stale: '待复测',
+      lastVerified: '上次实测', never: '尚未实测', time: '首次准备',
+      minutes: '分钟', packs: '套装', skills: '技能', mcp: 'MCP', tools: '工具',
+      source: '来源', entry: '入口', open: '打开', internalEntry: '内部试用，暂不提供对外入口。',
+      toolHint: '这是给 agent 调用的工具面；上面那句请求是最快的验证。',
     };
-const mark = (v: boolean | null | undefined, kind: 'ok' | 'no' | 'none' = 'none') =>
-  v === true ? L.passed : v === false ? L.failed : kind === 'none' ? L.notRun : L.na;
-const resetText = evidence?.reset_ok === null || evidence?.reset_ok === undefined ? L.na : mark(evidence.reset_ok);
-const quickstart = pick(dossier?.quickstart ?? '', dossier?.quickstart_en);
-const outcomes = (dossier?.outcomes ?? []).map((o: any) => pick(o.zh, o.en));
-const checkedAt = evidence?.checked_at ?? '';
-const seenAt = checkedAt
-  ? new Date(checkedAt).toLocaleString(isEn ? 'en-US' : 'zh-CN', { dateStyle: 'medium', timeStyle: 'short' })
-  : '';
+const statusLabel = status.kind === 'available' ? L.available : status.kind === 'stale' ? L.stale : L.internal;
+const isInternal = d.visibility === 'internal' || status.kind === 'internal';
+const canLink = d.externalLinkAllowed && (d.access === 'public' || d.access === 'login');
 ---
 
 <article class="domain-detail">
@@ -67,81 +55,125 @@ const seenAt = checkedAt
   <h1 class="page">{pick(d.label, d.label_en)}</h1>
   <p class="page-sub">{pick(d.tagline, d.tagline_en)}</p>
 
-  {d.demo ? (
-    <DomainDemo locale={locale} domain={d} />
-  ) : (
-    <p class="dd-nodemo">{isEn ? 'No public demo for this domain yet — it needs sign-in or is internal. The details below are still the honest entry.' : '这个领域暂不提供公开 demo——需要登录或属于内部能力；下面的介绍与入口仍然如实。'}</p>
-  )}
+  <div class="dd-status" data-kind={status.kind}>
+    <span class="dd-pill">{statusLabel}</span>
+    <span>{L.lastVerified}: {status.last_verified || L.never}</span>
+    {status.time_to_try_sec ? <span>{L.time}: ~{Math.max(1, Math.round(status.time_to_try_sec / 60))} {L.minutes}</span> : null}
+  </div>
 
-  {dossier ? (
-    <>
-      <section class="dd-block">
-        <h2>{L.problem}</h2>
-        <p>{pick(dossier.problem, dossier.problem_en)}</p>
-      </section>
-      <section class="dd-block">
-        <h2>{L.outcomes}</h2>
-        <ul class="dd-outcomes">
-          {outcomes.map((o: string) => <li>{o}</li>)}
-        </ul>
-      </section>
-      <section class="dd-block">
-        <h2>{L.quickstart}</h2>
-        <div class="dd-quickstart">
-          <code>{quickstart}</code>
-          <button type="button" class="dd-copy" data-copy={quickstart} data-label={L.copy} data-copied={L.copied}>{L.copy}</button>
-        </div>
-        <p class="dd-note"><a href={demoHref} target="_blank" rel="noopener noreferrer">{L.demo} ↗</a></p>
-      </section>
-    </>
+  {dossier?.problem ? <p class="dd-lead">{pick(dossier.problem, dossier.problem_en)}</p> : null}
+
+  {dossier?.audience ? (
+    <section class="dd-block dd-audience">
+      <h2>{L.audience}</h2>
+      <div class="dd-two">
+        <div><p class="dd-label">{L.fit}</p><ul>{auditory(dossier.audience.fit).map((x: string) => <li>{x}</li>)}</ul></div>
+        <div><p class="dd-label">{L.notFit}</p><ul>{auditory(dossier.audience.not_fit).map((x: string) => <li>{x}</li>)}</ul></div>
+      </div>
+    </section>
+  ) : null}
+
+  {dossier?.outcomes?.length ? (
+    <section class="dd-block">
+      <h2>{L.outcomes}</h2>
+      <ul class="dd-outcomes">
+        {dossier.outcomes.map((o: any) => <li>{pick(o.zh, o.en)}</li>)}
+      </ul>
+    </section>
+  ) : null}
+
+  {dossier?.how_it_works?.length ? (
+    <section class="dd-block">
+      <h2>{L.how}</h2>
+      <ol class="dd-how">
+        {dossier.how_it_works.map((s: any, i: number) => (
+          <li><span class="dd-num">{i + 1}</span><span>{pick(s.zh, s.en)}</span></li>
+        ))}
+      </ol>
+    </section>
   ) : null}
 
   <section class="dd-block">
-    <h2>{L.evidence}</h2>
-    {evidence?.present ? (
-      <p class="dd-evidence" data-checked-at={checkedAt} data-stale-label={L.stale}>
-        <span class="dd-seen">{seenAt}</span> · {L.publicOk} {mark(evidence.public_ok)} · {L.click} {mark(evidence.click_ok)} · {L.reset} {resetText}
-        <span class="dd-stale" data-stale hidden> — {L.stale}</span>
-      </p>
+    <h2>{L.included}</h2>
+    <div class="dd-included">
+      {included.packs?.length ? <p><b>{L.packs}：</b>{included.packs.join(' · ')}</p> : null}
+      {included.skills?.length ? <p><b>{L.skills}：</b>{included.skills.join(' · ')}</p> : null}
+      {included.mcp?.length ? <p><b>{L.mcp}：</b>{included.mcp.join(' · ')}</p> : null}
+      {included.tools ? <p><b>{L.tools}：</b>{included.tools}</p> : null}
+    </div>
+  </section>
+
+  <section class="dd-block dd-demo">
+    <h2>{L.demo}</h2>
+    {d.demo ? (
+      <DomainDemo locale={locale} domain={d} />
     ) : (
-      <p class="dd-evidence">{L.never}</p>
+      <p class="dd-nodemo">{isEn ? 'No public demo for this domain yet — it needs sign-in or is internal. The details here are still the honest entry.' : '这个领域暂不提供公开 demo——需要登录或属于内部能力；下面的介绍与入口仍然如实。'}</p>
     )}
   </section>
 
-  <section class="dd-block">
-    <h2>{L.backing}</h2>
-    {backing === 'pack' ? (
-      <p>{L.installable}：{d.backing.packs.map((p: string) => <strong>{p}</strong>)} · <a href={marketHref} target="_blank" rel="noopener noreferrer">{L.inMarket} ↗</a></p>
-    ) : backing === 'recipe' ? (
-      <p>{L.recipe}：<strong>{d.backing.recipe}</strong></p>
-    ) : (
-      <p>{L.none}</p>
-    )}
-  </section>
+  {dossier?.boundaries?.length ? (
+    <section class="dd-block">
+      <h2>{L.boundaries}</h2>
+      <ul class="dd-bounds">
+        {dossier.boundaries.map((b: any) => <li>{pick(b.zh, b.en)}</li>)}
+      </ul>
+    </section>
+  ) : null}
+
+  {faq.length ? (
+    <section class="dd-block">
+      <h2>{L.faq}</h2>
+      <div class="dd-faq">
+        {faq.map((f: any) => (
+          <details>
+            <summary>{pick(f.q_zh, f.q_en)}</summary>
+            <p>{pick(f.a_zh, f.a_en)}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  ) : null}
+
+  {ex?.turns?.length ? (
+    <section class="dd-block">
+      <h2>{L.exchange}</h2>
+      <div class="dd-chat">
+        {ex.turns.map((t: any) => (
+          <div class={`dd-bubble dd-${t.role}`}>
+            <span class="dd-who">{t.role === 'user' ? (isEn ? 'User' : '用户') : 'Agent'}</span>
+            <p>{pick(t.zh, t.en)}</p>
+          </div>
+        ))}
+      </div>
+      <p class="dd-source">{L.source}: {ex.source} · {ex.as_of}</p>
+    </section>
+  ) : null}
 
   <section class="dd-block">
     <h2>{L.entry}</h2>
     {canLink ? (
       <p><a class="dd-open" href={d.entry.url} target="_blank" rel="noopener noreferrer">{pick(d.entry.name, d.entry.name_en)} ↗</a></p>
-    ) : isTool ? (
+    ) : isInternal ? (
+      <p>{L.internalEntry}</p>
+    ) : d.access === 'tool' ? (
       <p>{L.toolHint}</p>
     ) : (
-      <p>{L.internal}</p>
+      <p>{L.internalEntry}</p>
     )}
   </section>
+
+  {siblings.length ? (
+    <section class="dd-block">
+      <h2>{L.related}</h2>
+      <p class="dd-related">
+        {siblings.map((s: any) => <a href={getRelativeLocaleUrl(locale, `domains/${s.id}`)}>{pick(s.label, s.label_en)}</a>)}
+      </p>
+    </section>
+  ) : null}
 </article>
 
 <script is:inline>
-  // Evidence freshness is decided when the reader opens the page, not when the
-  // site was built: a page served a day later must not keep claiming "passed".
-  document.querySelectorAll('[data-checked-at]').forEach(function (el) {
-    var t = Date.parse(el.getAttribute('data-checked-at') || '');
-    if (Number.isNaN(t)) return;
-    if (Date.now() - t > 24 * 3600 * 1000) {
-      var s = el.querySelector('[data-stale]');
-      if (s) s.removeAttribute('hidden');
-    }
-  });
   document.querySelectorAll('[data-copy]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var text = btn.getAttribute('data-copy') || '';
@@ -149,30 +181,45 @@ const seenAt = checkedAt
         btn.textContent = btn.getAttribute('data-copied') || 'Copied';
         setTimeout(function () { btn.textContent = btn.getAttribute('data-label') || 'Copy'; }, 1600);
       };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done, done);
-      } else {
-        done();
-      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, done);
+      else done();
     });
   });
 </script>
 
 <style>
-  .domain-detail { max-width: 820px; }
-  .dd-nodemo { margin: 0 0 28px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-soft); color: var(--muted); font-size: 0.86rem; }
+  .domain-detail { max-width: 860px; }
   .dd-back { font-family: var(--mono); font-size: 0.82rem; color: var(--muted); margin: 0 0 18px; }
-  .dd-block { margin: 0 0 30px; }
-  .dd-block h2 { font-size: 1rem; letter-spacing: 0.02em; color: var(--muted); text-transform: uppercase; font-family: var(--mono); margin: 0 0 10px; }
-  .dd-block p { line-height: 1.75; margin: 0; }
+  .dd-status { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 0 0 22px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); font-family: var(--mono); font-size: 0.78rem; color: var(--muted); }
+  .dd-pill { border: 1px solid var(--border-strong); border-radius: 999px; padding: 2px 10px; color: var(--text); }
+  .dd-status[data-kind="available"] .dd-pill { border-color: var(--accent); color: var(--accent); }
+  .dd-status[data-kind="stale"] .dd-pill { color: var(--muted); }
+  .dd-lead { font-size: 1.02rem; line-height: 1.8; margin: 0 0 30px; color: var(--text); }
+  .dd-block { margin: 0 0 34px; }
+  .dd-block h2 { font-size: 0.8rem; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; font-family: var(--mono); margin: 0 0 12px; }
+  .dd-block p { line-height: 1.75; margin: 0 0 8px; }
+  .dd-label { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); margin: 0 0 6px; }
+  .dd-two { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .dd-two ul, .dd-bounds { margin: 0; padding-left: 18px; line-height: 1.7; }
   .dd-outcomes { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
   .dd-outcomes li { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: var(--bg-soft); }
-  .dd-quickstart { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; }
-  .dd-quickstart code { flex: 1 1 320px; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: var(--bg-soft); font-family: var(--mono); font-size: 0.9rem; line-height: 1.6; white-space: pre-wrap; }
-  .dd-copy { border: 1px solid var(--border-strong); background: transparent; color: var(--text); border-radius: 10px; padding: 0 14px; cursor: pointer; font-family: var(--mono); font-size: 0.8rem; }
-  .dd-copy:hover { border-color: var(--accent); }
-  .dd-note { margin-top: 10px; font-size: 0.9rem; }
-  .dd-evidence { font-family: var(--mono); font-size: 0.86rem; color: var(--muted); }
-  .dd-stale { color: var(--text); }
-  .dd-open { font-family: var(--mono); font-size: 0.9rem; }
+  .dd-how { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+  .dd-how li { display: flex; gap: 12px; align-items: baseline; line-height: 1.7; }
+  .dd-num { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 999px; border: 1px solid var(--border-strong); font-family: var(--mono); font-size: 0.7rem; flex: none; }
+  .dd-included p { font-size: 0.9rem; color: var(--muted); }
+  .dd-included b { color: var(--text); font-weight: 600; }
+  .dd-bounds li { color: var(--muted); }
+  .dd-faq details { border-top: 1px solid var(--border); padding: 12px 0; }
+  .dd-faq summary { cursor: pointer; font-weight: 600; }
+  .dd-faq p { margin: 8px 0 0; color: var(--muted); }
+  .dd-chat { display: flex; flex-direction: column; gap: 10px; }
+  .dd-bubble { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; background: var(--surface); }
+  .dd-user { border-color: var(--border-strong); background: var(--bg-soft); }
+  .dd-who { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); }
+  .dd-bubble p { margin: 4px 0 0; line-height: 1.7; }
+  .dd-source { margin-top: 8px; font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+  .dd-related { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+  .dd-related a { font-family: var(--mono); font-size: 0.84rem; }
+  .dd-nodemo { padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-soft); color: var(--muted); font-size: 0.86rem; }
+  @media (max-width: 720px) { .dd-two { grid-template-columns: 1fr; } }
 </style>

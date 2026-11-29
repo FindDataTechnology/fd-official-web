@@ -21,6 +21,12 @@ const ACCESS: Record<string, { zh: string; en: string }> = {
   tool: { zh: '工具面 / API', en: 'Tool face / API' },
   internal: { zh: '内部', en: 'Internal' },
 };
+const STATUS: Record<string, { zh: string; en: string }> = {
+  available: { zh: '现在能试', en: 'Try now' },
+  login: { zh: '需登录', en: 'Sign-in' },
+  stale: { zh: '待复测', en: 'Needs re-check' },
+  internal: { zh: '内部', en: 'Internal' },
+};
 const HOWTO = {
   zh: '怎么试：标「可直接打开 / 需登录」的点击进产品页；标「工具面 / API」的是给 agent 调用的接口，最快用一句话在 demo 沙箱试，或经 MCP 调用。',
   en: "'Open' / 'Sign-in' cards go to the real page; 'Tool face / API' cards are agent-callable interfaces — try them in one line at the demo sandbox, or call them over MCP.",
@@ -35,6 +41,10 @@ const groups = domainsData.lines
       .filter((d) => d.line === line.id)
       .map((d) => {
         const access = (d as { access?: string }).access ?? 'login';
+        const sk = (d as { status?: { kind?: string } }).status?.kind ?? 'internal';
+        const filter = sk === 'available' ? (access === 'public' ? 'available' : 'login') : sk === 'stale' ? 'stale' : 'internal';
+        const demo = (d as { demo?: { agent?: { name?: string; name_en?: string } } }).demo;
+        const outcomes = (d as { dossier?: { outcomes?: { zh: string; en?: string }[] } }).dossier?.outcomes ?? [];
         return {
           href: getRelativeLocaleUrl(locale, `domains/${d.id}`),
           name: pick(d.label, d.label_en),
@@ -43,6 +53,10 @@ const groups = domainsData.lines
           access,
           clickable: access === 'public' || access === 'login',
           badge: ACCESS[access] ?? ACCESS.login,
+          filter,
+          status: STATUS[filter] ?? STATUS.internal,
+          agent: demo?.agent ? pick(demo.agent.name ?? '', demo.agent.name_en) : '',
+          outcome: outcomes[0] ? pick(outcomes[0].zh, outcomes[0].en) : '',
         };
       }),
   }))
@@ -50,6 +64,12 @@ const groups = domainsData.lines
 ---
 
 <p class="page-note">{isEn ? HOWTO.en : HOWTO.zh}</p>
+<div class="dd-filters" role="group" aria-label={isEn ? 'Filter domains' : '筛选领域'}>
+  <button type="button" data-filter="all" class="is-active">{isEn ? 'All' : '全部'}</button>
+  <button type="button" data-filter="available">{isEn ? 'Try now' : '现在能试'}</button>
+  <button type="button" data-filter="login">{isEn ? 'Sign-in' : '需登录'}</button>
+  <button type="button" data-filter="internal">{isEn ? 'Internal' : '内部'}</button>
+</div>
 <div class="domain-groups">
   {
     groups.map((g) => (
@@ -58,14 +78,15 @@ const groups = domainsData.lines
         {g.note ? <p class="sub">{g.note}</p> : null}
         <ul class="grid">
           {g.items.map((d) => (
-            <li class={`card${d.clickable ? '' : ' is-readonly'}`}>
+            <li class={`card${d.clickable ? '' : ' is-readonly'}`} data-status={d.filter}>
               <a class="card-inner" href={d.href}>
                 <span class="name lines-name">{d.name}</span>
-                <span class="desc">{d.intro}</span>
+                {d.agent ? <span class="agent">{d.agent}</span> : null}
+                <span class="desc">{d.outcome || d.intro}</span>
                 <span class="meta">
-                  <span class={`badge badge-${d.access}`}>
+                  <span class={`badge badge-${d.filter}`}>
                     <span class="dot" aria-hidden="true" />
-                    {d.badge[isEn ? 'en' : 'zh']}
+                    {d.status[isEn ? 'en' : 'zh']}
                   </span>
                   <span class="open">{isEn ? 'Read the solution →' : '看完整方案 →'}</span>
                 </span>
@@ -78,6 +99,27 @@ const groups = domainsData.lines
   }
 </div>
 
+<script is:inline>
+  (function () {
+    var buttons = document.querySelectorAll('.dd-filters [data-filter]');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var want = btn.getAttribute('data-filter');
+        buttons.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+        document.querySelectorAll('.domain-group').forEach(function (group) {
+          var shown = 0;
+          group.querySelectorAll('li[data-status]').forEach(function (li) {
+            var ok = want === 'all' || li.getAttribute('data-status') === want;
+            li.style.display = ok ? '' : 'none';
+            if (ok) shown++;
+          });
+          group.style.display = shown ? '' : 'none';
+        });
+      });
+    });
+  })();
+</script>
+
 <style>
   .page-note {
     margin: 0 0 28px; padding: 10px 14px; border: 1px solid var(--border);
@@ -87,11 +129,17 @@ const groups = domainsData.lines
   .domain-group + .domain-group { margin-top: 44px; }
   .domain-group .card .card-inner { display: flex; flex-direction: column; gap: 8px; }
   .domain-group .card .desc { line-height: 1.6; color: var(--muted); font-size: 0.95rem; }
+  .domain-group .card .agent { font-family: var(--mono); font-size: 0.72rem; color: var(--accent-2); }
+  .dd-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
+  .dd-filters button { border: 1px solid var(--border); background: transparent; color: var(--muted); border-radius: 999px; padding: 6px 12px; font-size: 0.8rem; cursor: pointer; }
+  .dd-filters button.is-active { border-color: var(--accent); color: var(--text); }
   .domain-group .card .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 2px; }
   .domain-group .badge { display: inline-flex; align-items: center; gap: 6px; }
   .domain-group .dot { width: 6px; height: 6px; border-radius: 999px; background: var(--muted); }
-  .badge-public { color: var(--text); border-color: var(--border-strong); }
-  .badge-public .dot { background: var(--accent); }
+  .badge-available { color: var(--text); border-color: var(--border-strong); }
+  .badge-available .dot { background: var(--accent); }
+  .badge-login .dot { background: var(--accent-2); }
+  .badge-internal .dot, .badge-stale .dot { background: var(--muted); }
   .domain-group .open { font-family: var(--mono); font-size: 0.8rem; color: var(--accent-2); }
   .domain-group .open.muted { color: var(--muted); }
   .domain-group .card.is-readonly { background: var(--bg-soft); }
