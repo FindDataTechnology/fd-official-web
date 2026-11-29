@@ -4,6 +4,7 @@
 // "access" is what a BROWSER gets (public / login / auth=401-json / tool=api),
 // distinct from the probe's "state"; only public/login are real links so a card
 // never drops the reader on a 401 JSON or an MCP endpoint.
+import { getRelativeLocaleUrl } from 'astro:i18n';
 import domainsData from '../data/domains.json';
 
 interface Props {
@@ -11,7 +12,6 @@ interface Props {
 }
 const { locale } = Astro.props;
 const isEn = locale === 'en';
-const DEMO = 'https://demo.finddatatech.cloud';
 
 const pick = (zh: string, en: string | undefined) => (isEn ? en || zh : zh);
 const ACCESS: Record<string, { zh: string; en: string }> = {
@@ -36,15 +36,13 @@ const groups = domainsData.lines
       .map((d) => {
         const access = (d as { access?: string }).access ?? 'login';
         return {
+          href: getRelativeLocaleUrl(locale, `domains/${d.id}`),
           name: pick(d.label, d.label_en),
           tagline: pick(d.tagline, d.tagline_en),
           intro: pick((d as { intro?: string }).intro ?? d.tagline, (d as { intro_en?: string }).intro_en),
-          entryName: pick(d.entry.name, (d.entry as { name_en?: string }).name_en),
-          url: d.entry.url,
           access,
           clickable: access === 'public' || access === 'login',
           badge: ACCESS[access] ?? ACCESS.login,
-          isTool: access === 'tool',
         };
       }),
   }))
@@ -61,7 +59,7 @@ const groups = domainsData.lines
         <ul class="grid">
           {g.items.map((d) => (
             <li class={`card${d.clickable ? '' : ' is-readonly'}`}>
-              <div class="card-inner">
+              <a class="card-inner" href={d.href}>
                 <span class="name lines-name">{d.name}</span>
                 <span class="desc">{d.intro}</span>
                 <span class="meta">
@@ -69,15 +67,9 @@ const groups = domainsData.lines
                     <span class="dot" aria-hidden="true" />
                     {d.badge[isEn ? 'en' : 'zh']}
                   </span>
-                  {d.clickable ? (
-                    <a class="open" href={d.url} target="_blank" rel="noopener noreferrer">{d.entryName} ↗</a>
-                  ) : d.isTool ? (
-                    <a class="open" href={DEMO} target="_blank" rel="noopener noreferrer">{isEn ? 'try at demo ↗' : '在 demo 试 ↗'}</a>
-                  ) : (
-                    <span class="open muted">{d.entryName}</span>
-                  )}
+                  <span class="open">{isEn ? 'Read the solution →' : '看完整方案 →'}</span>
                 </span>
-              </div>
+              </a>
             </li>
           ))}
         </ul>

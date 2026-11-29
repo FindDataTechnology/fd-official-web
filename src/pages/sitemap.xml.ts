@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { slugOf } from '../lib/xingyan';
+import domainsData from '../data/domains.json';
 
 // sitemap.xml — built from the same collections the pages render from, so a new
 // entry appears here in the same build it appears on the site. The Xingyan three
@@ -45,6 +46,11 @@ export const GET: APIRoute = async () => {
   }
   for (const p of SINGLE_LOCALE) {
     urls.push({ loc: `${SITE}/${p}/` });
+  }
+  // Domain dossiers exist in both locales (src/pages/domains/[id].astro + zh).
+  for (const d of domainsData.domains) {
+    urls.push({ loc: `${SITE}/domains/${d.id}` });
+    urls.push({ loc: `${SITE}/zh/domains/${d.id}` });
   }
 
   const collections = ['briefings', 'academy', 'research'] as const;

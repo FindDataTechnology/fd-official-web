@@ -1,0 +1,17 @@
+---
+import Layout from '../../components/Layout.astro';
+import DomainDetail from '../../components/DomainDetail.astro';
+import domainsData from '../../data/domains.json';
+
+export function getStaticPaths() {
+  return domainsData.domains.map((domain) => ({ params: { id: domain.id }, props: { domain } }));
+}
+const { domain } = Astro.props as { domain: any };
+const locale = 'en';
+const title = `${domain.label_en || domain.label} — FindData Technology`;
+const description = domain.tagline_en || domain.tagline;
+---
+
+<Layout locale={locale} title={title} description={description}>
+  <DomainDetail locale="en" domain={domain} />
+</Layout>
