@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "releases": []
+  "releases": [
+    {
+      "version": "0.2.0",
+      "released_at": "2026-11-29",
+      "prerelease": false,
+      "filename": "yizuo-0.2.0.apk",
+      "size": 124742330,
+      "sha256": "0e9ca6b8bacd0d9df9e98b49250ae99a23d277058e64b2d37b14a6fd214d633d",
+      "url": "https://platform.finddatatech.cloud/dl/app/0.2.0/yizuo-0.2.0.apk"
+    }
+  ]
 }
