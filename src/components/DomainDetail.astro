@@ -66,7 +66,11 @@ const heroOutput = heroSample
   ? pretty(pick(heroSample.body, heroSample.body_en))
   : pick(d.demo?.expected?.zh, d.demo?.expected?.en) || heroFallback;
 const heroOutputShort = String(heroOutput).replace(/\n{2,}/g, '\n').trim().slice(0, 320);
-const heroSource = heroSample ? `${heroSample.source} · ${heroSample.as_of}` : lineLabel;
+const heroSource = heroSample
+  ? String(heroSample.source).includes(heroSample.as_of)
+    ? heroSample.source
+    : `${heroSample.source} · ${heroSample.as_of}`
+  : lineLabel;
 const canLink = status.kind === 'available' && (d.access === 'public' || d.access === 'login');
 ---
 
@@ -337,7 +341,7 @@ const canLink = status.kind === 'available' && (d.access === 'public' || d.acces
   .dd-open:hover { text-decoration: none; background: rgba(56, 225, 200, 0.08); }
   .dd-nodemo { color: var(--muted); font-size: 0.9rem; }
 
-  .dd-demo { border-top: 1px solid var(--border); padding-top: 24px; margin: 0 0 44px; }
+  .dd-demo { border-top: 1px solid var(--border); padding-top: 24px; margin: 0 0 44px; scroll-margin-top: 84px; }
 
   @media (max-width: 900px) {
     .dd-hero { grid-template-columns: 1fr; gap: 30px; }

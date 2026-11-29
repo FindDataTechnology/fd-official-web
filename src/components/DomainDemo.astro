@@ -109,7 +109,7 @@ const channelLabel = (c: string) => (c === 'workspace' ? L.workspace : c === 'sa
             <p class="ddemo-sample-title">{pick(sample.title, sample.title_en)}</p>
             <pre>{pretty(pick(sample.body, sample.body_en))}</pre>
             <p class="ddemo-source">
-              {L.source}: {sample.source} · {L.asOf} {sample.as_of}
+              {L.source}: {sample.source}{String(sample.source).includes(sample.as_of) ? null : <> · {L.asOf} {sample.as_of}</>}
               {screens.length ? <> · <a class="ddemo-shotlink" href={screens[0].src} target="_blank" rel="noopener noreferrer">{isEn ? 'Screenshot' : '现场截图'} ↗</a></> : null}
             </p>
           </div>
