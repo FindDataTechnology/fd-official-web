@@ -607,7 +607,7 @@
       },
       "demo": {
         "kind": "web",
-        "prompt": "用演示账号买入 100 股 600519，然后查成交价与当前持仓。",
+        "prompt": "用演示账号买入 100 股 007355，然后查成交价与当前持仓。",
         "sample": {
           "kind": "json",
           "title": "真实成交（演示账户）",
@@ -640,7 +640,7 @@
           "blurb": "下市价单、查成交与持仓，并调用 52 个确定性量化工具。",
           "blurb_en": "Places market orders, reads fills and positions, and calls 52 deterministic quant tools."
         },
-        "prompt_en": "Buy 100 shares of 600519 in the demo account, then report the fill price and current position.",
+        "prompt_en": "Buy 100 shares of 007355 in the demo account, then report the fill price and current position.",
         "channels": [
           "workspace"
         ],
