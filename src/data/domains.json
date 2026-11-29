@@ -63,8 +63,8 @@
         "url": "https://lex.finddatatech.cloud/"
       },
       "access": "public",
-      "intro": "法律与政务检索常只给关键词，不给文书口径和出处。你会拿到：按文书口径检索的条文/决定书/公文、可引用的出处、直接可用的检索预设。",
-      "intro_en": "Legal and government search often returns keywords without caliber or provenance. You get statutes, decisions and official documents by document caliber, citable provenance, and ready retrieval presets.",
+      "intro": "法律与政务检索常只给关键词，不给口径与出处。识律把七项能力装成六个可安装套件：检索、合同审查、民事、刑事、劳动与诉讼文书；每个套件在壹座安装后由 agent 队执行，结果带出处与待核标注。",
+      "intro_en": "Legal and government search often returns keywords without caliber or provenance. Lex packages seven capabilities into six installable suites — research, contract review, civil, criminal, labour and litigation drafting — each run by an agent team in Base, with provenance and open items on every output.",
       "state": "clickable",
       "externalLinkAllowed": true,
       "dossier": {
@@ -226,7 +226,12 @@
       "backing": {
         "kind": "pack",
         "packs": [
-          "识律 · 法律检索套件"
+          "识律 · 法律检索套件",
+          "识律 · 合同审查套件",
+          "识律 · 民事诉讼套件",
+          "识律 · 刑事辩护套件",
+          "识律 · 劳动法套件",
+          "识律 · 诉讼文书套件"
         ],
         "recipe": null
       }
