@@ -1,8 +1,10 @@
 ---
 // Shared demo-account trial block for the /demo product tour (both locales).
-// The credentials are a dedicated demo account approved for public display —
-// they are intentionally committed here, not env-driven (design D7): rotation
-// is a content edit + rebuild.
+// SECURITY (2026-11-30): 不再在公开页面打印共享 demo 账号的明文密码。
+// 原 design D7 把 platform-test@findmail.com / fNtX4eda 直接内联公开——但该账号
+// 同时是带组织成员身份的测试号，公开密码等于公开一个可用登录凭据。改为只给
+// 「打开平台 / 自助注册」入口，凭据按试用流程私发；如需公开展示试用号，应改用
+// 专用的低权限 demo 账号（内容编辑 + rebuild）。
 import { t } from '../i18n';
 
 interface Props {
@@ -10,14 +12,7 @@ interface Props {
 }
 const { locale } = Astro.props;
 
-const DEMO_ACCOUNT = 'platform-test@findmail.com';
-const DEMO_PASSWORD = 'fNtX4eda';
 const PLATFORM_URL = 'https://platform.finddatatech.cloud';
-
-const fields = [
-  { label: t(locale, 'demo.field.account'), value: DEMO_ACCOUNT, kind: 'account' },
-  { label: t(locale, 'demo.field.password'), value: DEMO_PASSWORD, kind: 'password' },
-];
 ---
 
 <section class="tour-trial">
@@ -32,15 +27,6 @@ const fields = [
     </a>
   </div>
   <div class="trial-panel">
-    {fields.map((f) => (
-      <div class="trial-field">
-        <span class="trial-label">{f.label}</span>
-        <code class="trial-value" data-copy={f.value}>{f.value}</code>
-        <button class="copy-btn" type="button" data-copy={f.value} data-label={t(locale, 'demo.copy')} aria-label={`${t(locale, 'demo.copy')} ${f.label}`}>
-          {t(locale, 'demo.copy')}
-        </button>
-      </div>
-    ))}
     <p class="trial-note">{t(locale, 'demo.trial.note')}</p>
   </div>
 </section>
