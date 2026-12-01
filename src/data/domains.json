@@ -20,22 +20,22 @@
       "id": "facet",
       "label": "谦面 Facet",
       "label_en": "Facet",
-      "note": "执行底座",
-      "note_en": "Execution substrate"
+      "note": "技能与发布的供给面",
+      "note_en": "Skills & publishing"
     },
     {
       "id": "constellation",
       "label": "萬星 Constellation",
       "label_en": "Constellation",
-      "note": "上线成服务",
-      "note_en": "Online services"
+      "note": "运行时",
+      "note_en": "Runtime"
     },
     {
       "id": "base",
       "label": "壹座 Base",
       "label_en": "Base",
-      "note": "全功能工作台",
-      "note_en": "Workbench"
+      "note": "集群平台",
+      "note_en": "Cluster platform"
     },
     {
       "id": "erp",
@@ -63,10 +63,10 @@
         "url": "https://lex.finddatatech.cloud/"
       },
       "access": "public",
-      "intro": "法律与政务检索常只给关键词，不给口径与出处。识律把七项能力装成六个可安装套件：检索、合同审查、民事、刑事、劳动与诉讼文书；每个套件在壹座安装后由 agent 队执行，结果带出处与待核标注。",
-      "intro_en": "Legal and government search often returns keywords without caliber or provenance. Lex packages seven capabilities into six installable suites — research, contract review, civil, criminal, labour and litigation drafting — each run by an agent team in Base, with provenance and open items on every output.",
-      "state": "clickable",
-      "externalLinkAllowed": true,
+      "intro": "法律与政务检索常只给关键词，不给文书口径和出处。你会拿到：按文书口径检索的条文/决定书/公文、可引用的出处、直接可用的检索预设。",
+      "intro_en": "Legal and government search often returns keywords without caliber or provenance. You get statutes, decisions and official documents by document caliber, citable provenance, and ready retrieval presets.",
+      "state": "surface-only",
+      "externalLinkAllowed": false,
       "dossier": {
         "problem": "法律与政务文本的检索常常只给关键词命中，不给文书口径与出处；写材料时还得回头人工核对。",
         "problem_en": "Legal and government text search often returns keyword hits without document caliber or provenance; writing then needs manual re-checking.",
@@ -226,12 +226,7 @@
       "backing": {
         "kind": "pack",
         "packs": [
-          "识律 · 法律检索套件",
-          "识律 · 合同审查套件",
-          "识律 · 民事诉讼套件",
-          "识律 · 刑事辩护套件",
-          "识律 · 劳动法套件",
-          "识律 · 诉讼文书套件"
+          "识律 · 法律检索套件"
         ],
         "recipe": null
       }
@@ -1923,8 +1918,8 @@
       "visibility": "public",
       "label": "视频创作",
       "label_en": "Video creation",
-      "tagline": "剧创把剧本转成分镜与生成提示词，出片经 VAAS render_video 渲染",
-      "tagline_en": "Juchuang turns a script into shots and generation prompts; video is rendered via VAAS render_video",
+      "tagline": "剧创把剧本转成分镜与生成提示词，真出图并经 VAAS 图生视频出片",
+      "tagline_en": "Juchuang turns a script into shots and generation prompts, generates real images, and produces video via VAAS image-to-video",
       "line": "constellation",
       "lineLabel": "萬星 Constellation",
       "lineLabel_en": "Constellation",
@@ -2034,9 +2029,15 @@
         "prompt": "把这个剧本拆成分镜和生成提示词，并渲染一段短视频取回产物",
         "screens": [
           {
+            "src": "/domain-demo/video-creation/shot0.png",
+            "alt": "第 0 镜 · 真实生成图",
+            "alt_en": "Shot 0 · real generated image",
+            "captured_at": "2026-12-01"
+          },
+          {
             "src": "/domain-demo/video-creation/page.webp",
-            "alt": "剧创工作台界面示意",
-            "alt_en": "Juchuang workbench interface (illustrative)",
+            "alt": "剧创工作台界面示意（illustrative）",
+            "alt_en": "Juchuang workbench (illustrative)",
             "captured_at": "2026-11-30"
           }
         ],
@@ -2056,10 +2057,10 @@
           "product"
         ],
         "expected": {
-          "zh": "分镜 4 镜（全景定场 / 全景台词 / 特写台词 / 全景收尾），生成计划为每镜产出 image 提示词。出片实测：VAAS render_video 产出 kinetic-quote 6.19s mp4（engine hyperframes@0.9.26，asset 3a1cec0f…，file_path video/demo-video-creation/demo-video-creation.mp4）。",
-          "en": "4 shots (wide establishing / wide line / close-up line / wide closer), with a per-shot image prompt plan. Render proof: VAAS render_video produced a kinetic-quote 6.19s mp4 (engine hyperframes@0.9.26, asset 3a1cec0f…, file_path video/demo-video-creation/demo-video-creation.mp4).",
-          "source": "fd-juchuang · POST /api/v1/pipeline/storyboard+prompts / VAAS render_video",
-          "as_of": "2026-11-30"
+          "zh": "分镜 2 镜；对每镜调 POST /api/v1/pipeline/generate 真实出图（asset fda63304…、a6eabf44…，1024×1024 PNG）。再调 POST /api/v1/pipeline/video（route=i2v，首帧=第 0 镜图）真实产出图生视频成片：asset c4c3c226…，960×960 h264+aac，4.04s（file_path /domain-demo/video-creation/clip-i2v.mp4）。",
+          "en": "2 shots; POST /api/v1/pipeline/generate produced real images (asset fda63304…, a6eabf44…, 1024×1024 PNG). Then POST /api/v1/pipeline/video (route=i2v, first frame = shot-0 image) produced a real image-to-video: asset c4c3c226…, 960×960 h264+aac, 4.04s (file_path /domain-demo/video-creation/clip-i2v.mp4).",
+          "source": "fd-juchuang · POST /api/v1/pipeline/generate + POST /api/v1/pipeline/video (route=i2v)",
+          "as_of": "2026-12-01"
         },
         "steps": [
           {
@@ -2067,12 +2068,12 @@
             "en": "Open the workbench, create a project and scene, add lines (about 1–3 minutes on first use)."
           },
           {
-            "zh": "一键生成分镜，再产出每镜生成提示词；对照右侧镜头表与提示词。",
-            "en": "Generate the storyboard in one click, then derive per-shot generation prompts; compare with the shot table."
+            "zh": "生成分镜，再产出每镜生成提示词；点「生成」出真实图（每镜一张，带 asset_id）。",
+            "en": "Generate the storyboard, derive per-shot prompts, then click generate to produce real images (one per shot, with asset_id)."
           },
           {
-            "zh": "对「你应该看到」的真实产物（分镜/提示词/渲染成片）核对字段；一致即这条路通了。",
-            "en": "Check the real outputs (shots/prompts/rendered video) against “What you should see”; matching fields mean it works."
+            "zh": "选「图生视频」逐镜配置成片，确认后在下方看到可播放的真实视频；对照「你应该看到」的 asset 与时长。",
+            "en": "Pick image-to-video, confirm, then watch the real playable clip appear below; match the asset and duration against “What you should see”."
           }
         ],
         "cold_start": {
@@ -2081,10 +2082,24 @@
           "message_en": "Preparing tools and data, about 1–3 minutes; you can read the real result below while waiting."
         },
         "sample": {
-          "source": "fd-juchuang · POST /api/v1/pipeline/storyboard+prompts / VAAS render_video",
-          "as_of": "2026-11-30",
-          "body": "【第 0 镜·全景·生成提示词】电影感写实画风，柔和自然光影，35mm 胶片质感，构图克制｜赛博夜航；航拍者穿行霓虹夜色中的城市上空。（定场）｜走位：俯视图铺陈空间关系｜关键帧：空镜定场，先立住空间与光影｜art_bible〔场景 1·赛博夜航〕锁定：环境=赛博夜航；场景描述=雨夜，霓虹映在湿滑街道上。",
-          "body_en": "Shot 0 (wide) generation prompt: cinematic realistic style, soft natural light, 35mm film texture, restrained composition | cyberpunk night flight over a neon city (establishing) | staging: top-view spatial blocking | keyframe: empty establishing shot | art bible locked: scene 1 cyber-night-flight, rainy neon street."
+          "title": "第 0 镜 · 生成提示词与真实产物",
+          "title_en": "Shot 0 · prompt and real output",
+          "source": "fd-juchuang · POST /api/v1/pipeline/generate + /video (route=i2v)",
+          "as_of": "2026-12-01",
+          "body": "【第 0 镜·生成提示词】电影感写实画风，柔和自然光影，35mm 胶片质感｜赛博夜航；航拍者穿行霓虹夜色中的城市上空。真实产物：image asset fda63304…（1024×1024）；图生视频成片 asset c4c3c226…（960×960，4.04s，file_path /domain-demo/video-creation/clip-i2v.mp4）。",
+          "body_en": "Shot 0 prompt: cinematic realistic, soft natural light, 35mm film | cyber-night flight over neon city. Real output: image asset fda63304… (1024×1024); image-to-video asset c4c3c226… (960×960, 4.04s, file_path /domain-demo/video-creation/clip-i2v.mp4)."
+        },
+        "media": {
+          "type": "video",
+          "src": "/domain-demo/video-creation/clip-i2v.mp4",
+          "poster": "/domain-demo/video-creation/shot0.png",
+          "asset_id": "c4c3c226-62c0-4232-8b8b-eb48716fcb6e",
+          "duration_sec": 4.04,
+          "width": 960,
+          "height": 960,
+          "caption_zh": "真实图生视频成片：首帧=第 0 镜生成图，VAAS 图生视频（seedance-grok）产出 4.04s 960×960 mp4。",
+          "caption_en": "Real image-to-video: first frame = shot-0 generated image; VAAS image-to-video (seedance-grok) produced a 4.04s 960×960 mp4.",
+          "as_of": "2026-12-01"
         }
       },
       "status": {
@@ -2295,10 +2310,10 @@
     {
       "id": "yizuo-platform",
       "visibility": "internal",
-      "label": "壹座（Platform · 全功能工作台）",
-      "label_en": "Base (Platform · workbench)",
-      "tagline": "全功能 agent 工作台：建团队、跑工作面（内部试用）",
-      "tagline_en": "Full-featured agent workbench: build teams, run a work surface (internal trial)",
+      "label": "壹座（Platform · AI 执行底座）",
+      "label_en": "Base (Platform · AI execution)",
+      "tagline": "AI 执行底座：建团队、跑工作面（内部试用）",
+      "tagline_en": "AI execution base: build teams, run a work surface (internal trial)",
       "line": "base",
       "lineLabel": "壹座 Base",
       "lineLabel_en": "Base",
@@ -2309,13 +2324,13 @@
         "url": "https://platform.finddatatech.cloud/"
       },
       "access": "login",
-      "intro": "壹座是全功能的 agent 工作台：组建、管理、运行智能体团队与工作面。需登录（当前无自助注册/只读演示 workspace）。",
-      "intro_en": "Base is the full-featured agent workbench: build, manage and run agent teams and work surfaces. Needs sign-in (no self-serve signup / read-only demo workspace yet).",
+      "intro": "壹座是 AI 执行底座：组建、管理、运行智能体团队与工作面。需登录（当前无自助注册/只读演示 workspace）。",
+      "intro_en": "Base is the AI execution base: build, manage and run agent teams and work surfaces. Needs sign-in (no self-serve signup / read-only demo workspace yet).",
       "state": "surface-only",
       "externalLinkAllowed": false,
       "dossier": {
-        "problem": "团队要把多个智能体组织起来干活，缺一个能建队、分配角色、跑工作面并留下运行记录的工作台。",
-        "problem_en": "A team organizing several agents to do real work lacks a workbench to build the team, assign roles, run work surfaces and keep run records.",
+        "problem": "团队要把多个智能体组织起来干活，缺一个能建队、分配角色、跑工作面并留下运行记录的执行底座。",
+        "problem_en": "A team organizing several agents to do real work lacks an execution base to build the team, assign roles, run work surfaces and keep run records.",
         "outcomes": [
           {
             "zh": "按角色装配 workspace：套装、专家与首屏",

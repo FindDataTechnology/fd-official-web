@@ -24,6 +24,7 @@ const shotSrc = screens[0]?.src ? `${screens[0].src}?v=20261130` : '';
 const sample = demo?.sample;
 const steps = demo?.steps ?? [];
 const expected = demo?.expected;
+const media = demo?.media;
 const cold = demo?.cold_start;
 const agent = demo?.agent;
 const sandboxHref = `https://demo.finddatatech.cloud/chat?domain=${encodeURIComponent(d.id)}&prompt=${encodeURIComponent(demo?.prompt ?? '')}`;
@@ -107,6 +108,24 @@ const channelLabel = (c: string) => (c === 'workspace' ? L.workspace : c === 'sa
 
       <div class="ddemo-visual">
         <p class="ddemo-label">{L.see}</p>
+        {media ? (
+          <div class="ddemo-media">
+            {media.type === 'video' ? (
+              <video
+                controls
+                playsinline
+                preload="metadata"
+                poster={media.poster ? `${media.poster}?v=20261201` : undefined}
+                src={`${media.src}?v=20261201`}
+              ></video>
+            ) : (
+              <img src={`${media.src}?v=20261201`} alt={pick(media.caption_zh, media.caption_en)} loading="lazy" />
+            )}
+            {media.caption_zh ? (
+              <p class="ddemo-media-cap">{pick(media.caption_zh, media.caption_en)}</p>
+            ) : null}
+          </div>
+        ) : null}
         {sample ? (
           <div class="ddemo-sample">
             <p class="ddemo-sample-title">{pick(sample.title, sample.title_en)}</p>
@@ -186,6 +205,9 @@ const channelLabel = (c: string) => (c === 'workspace' ? L.workspace : c === 'sa
   .ddemo-note { margin: 10px 0 0; font-size: 0.8rem; color: var(--muted); line-height: 1.65; }
   .ddemo-sample-title { margin: 0 0 8px; font-size: 0.9rem; font-weight: 600; }
   .ddemo-sample pre { margin: 0; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--readout-void); font-family: var(--mono); font-size: 0.73rem; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: var(--text); max-height: 260px; overflow: auto; }
+  .ddemo-media { margin: 0 0 14px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--panel); }
+  .ddemo-media video, .ddemo-media img { display: block; width: 100%; max-height: 360px; object-fit: cover; background: #000; }
+  .ddemo-media-cap { margin: 0; padding: 8px 12px; font-size: 0.72rem; color: var(--muted); }
   .ddemo-source { margin: 9px 0 0; font-family: var(--mono); font-size: 0.66rem; color: var(--muted); }
   .ddemo-shot { margin: 14px 0 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--panel); }
   .ddemo-shot img { display: block; width: 100%; max-height: 360px; object-fit: cover; object-position: top; }
