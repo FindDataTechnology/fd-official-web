@@ -34,8 +34,8 @@
       "id": "base",
       "label": "壹座 Base",
       "label_en": "Base",
-      "note": "单机富形态（旗舰应用）",
-      "note_en": "Single-node rich form"
+      "note": "集群平台",
+      "note_en": "Cluster platform"
     },
     {
       "id": "erp",
@@ -2118,6 +2118,7 @@
       "backing": {
         "kind": "pack",
         "packs": [
+          "萬星 · 视频制作套件",
           "萬星 · 本地内容发布套件"
         ],
         "recipe": null
