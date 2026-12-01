@@ -31,7 +31,7 @@ export const ui = {
     'switch.lang': '中文',
     'hero.title': 'An open substrate for AI work — any harness, your machines',
     'hero.sub':
-      'FindData is an open-source, portable substrate for AI work: run your own applications on any mainstream AI harness and on machines you choose, drawing on one layer of skills, tool-faces, portable memory, and capability domains, with an economic routing layer over models and subscriptions. The substrate core is open source; hosted execution, data lenses, model routing, and the marketplace are paid services. The flagship application on it is the always-on agent cluster; our five lines map by scale, from one workbench you run yourself to a myriad of stars — advancing information equality and social fairness.',
+      'FindData is an open-source, portable substrate for AI work: run your own applications on any mainstream AI harness and on machines you choose, drawing on one layer of skills, tool-faces, portable memory, and capability domains, with an economic routing layer over models and subscriptions. The substrate core is open source; hosted execution, data lenses, model routing, the marketplace, and enterprise private deployment are paid services. The flagship application on it is the always-on agent cluster; our five lines map by scale, from one workbench you run yourself to a myriad of stars — advancing information equality and social fairness.',
     'cta.demo': 'Try the live demo',
     'cta.products': 'Explore the products',
     'stat.concepts': 'indicator concepts',
@@ -393,7 +393,7 @@ export const ui = {
     'switch.lang': 'EN',
     'hero.title': '面向任意 AI harness 的开源工作底座',
     'hero.sub':
-      '寻数是一个开源、可移植的应用与能力底座：在任意主流 AI harness 与你自己选择的机器上跑自己的应用，统一使用技能、工具面、可移植记忆与能力域，并由一层经济路由统管模型与订阅。底座内核开源；托管执行、数据语料、模型路由与市场按需付费。集群平台是这个底座上的旗舰应用；五条产品线按尺度承载，从你自己就能跑的工作台，到万星互联——促进信息平权与社会公平。',
+      '寻数是一个开源、可移植的应用与能力底座：在任意主流 AI harness 与你自己选择的机器上跑自己的应用，统一使用技能、工具面、可移植记忆与能力域，并由一层经济路由统管模型与订阅。底座内核开源；托管执行、数据语料、模型路由、市场与企业私有化交付按需付费。集群平台是这个底座上的旗舰应用；五条产品线按尺度承载，从你自己就能跑的工作台，到万星互联——促进信息平权与社会公平。',
     'cta.demo': '在线体验',
     'cta.products': '看产品',
     'stat.concepts': '个指标概念',
