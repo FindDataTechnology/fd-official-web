@@ -20,22 +20,22 @@
       "id": "facet",
       "label": "谦面 Facet",
       "label_en": "Facet",
-      "note": "技能与发布的供给面",
-      "note_en": "Skills & publishing"
+      "note": "执行底座",
+      "note_en": "Execution substrate"
     },
     {
       "id": "constellation",
       "label": "萬星 Constellation",
       "label_en": "Constellation",
-      "note": "运行时",
-      "note_en": "Runtime"
+      "note": "上线成服务",
+      "note_en": "Online services"
     },
     {
       "id": "base",
       "label": "壹座 Base",
       "label_en": "Base",
-      "note": "集群平台",
-      "note_en": "Cluster platform"
+      "note": "全功能工作台",
+      "note_en": "Workbench"
     },
     {
       "id": "erp",
@@ -2295,10 +2295,10 @@
     {
       "id": "yizuo-platform",
       "visibility": "internal",
-      "label": "壹座（Platform · AI 执行底座）",
-      "label_en": "Base (Platform · AI execution)",
-      "tagline": "AI 执行底座：建团队、跑工作面（内部试用）",
-      "tagline_en": "AI execution base: build teams, run a work surface (internal trial)",
+      "label": "壹座（Platform · 全功能工作台）",
+      "label_en": "Base (Platform · workbench)",
+      "tagline": "全功能 agent 工作台：建团队、跑工作面（内部试用）",
+      "tagline_en": "Full-featured agent workbench: build teams, run a work surface (internal trial)",
       "line": "base",
       "lineLabel": "壹座 Base",
       "lineLabel_en": "Base",
@@ -2309,13 +2309,13 @@
         "url": "https://platform.finddatatech.cloud/"
       },
       "access": "login",
-      "intro": "壹座是 AI 执行底座：组建、管理、运行智能体团队与工作面。需登录（当前无自助注册/只读演示 workspace）。",
-      "intro_en": "Base is the AI execution base: build, manage and run agent teams and work surfaces. Needs sign-in (no self-serve signup / read-only demo workspace yet).",
+      "intro": "壹座是全功能的 agent 工作台：组建、管理、运行智能体团队与工作面。需登录（当前无自助注册/只读演示 workspace）。",
+      "intro_en": "Base is the full-featured agent workbench: build, manage and run agent teams and work surfaces. Needs sign-in (no self-serve signup / read-only demo workspace yet).",
       "state": "surface-only",
       "externalLinkAllowed": false,
       "dossier": {
-        "problem": "团队要把多个智能体组织起来干活，缺一个能建队、分配角色、跑工作面并留下运行记录的执行底座。",
-        "problem_en": "A team organizing several agents to do real work lacks an execution base to build the team, assign roles, run work surfaces and keep run records.",
+        "problem": "团队要把多个智能体组织起来干活，缺一个能建队、分配角色、跑工作面并留下运行记录的工作台。",
+        "problem_en": "A team organizing several agents to do real work lacks a workbench to build the team, assign roles, run work surfaces and keep run records.",
         "outcomes": [
           {
             "zh": "按角色装配 workspace：套装、专家与首屏",

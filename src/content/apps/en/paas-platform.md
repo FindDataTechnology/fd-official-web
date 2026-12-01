@@ -7,8 +7,9 @@ line: base
 order: 10
 ---
 
-Platform is the execution base of the FindData product matrix — the Base line
-(寻数·壹座): every FindData project runs on this AI harness. Built on the
+Platform is the full-featured agent workbench of the FindData substrate — the
+Base line (寻数·壹座): where you compose, manage, iterate, and share your own
+agents, on a machine you choose. Built on the
 DeepSeek Harness (dsh) runtime, it ships in two editions with the identical UI:
 
 - **Hosted cloud** (the Try-it entry on this page): open in a browser and go,

@@ -7,7 +7,7 @@ line: facet
 order: 5
 ---
 
-The Facet Marketplace is the supply face of the Facet line (寻数·谦面) — a thousand facets, everyone assembling their own text-and-data AI workflows. The marketplace turns those workflows into reusable packs: skills and tools get packaged, listed, subscribed to, and installed into the AI editor you already use with a single command. Alongside the packs sits an MCP service catalog that connects editors and agents to external tools after one configuration. Browsing is anonymous; publishing and subscribing need an account.
+The Facet Marketplace is where the open Facet substrate (寻数·谦面) publishes and sells what it carries — skills, packs, and MCP services distributed across AI harnesses. Encode a workflow once as a reusable pack: skills and tools get packaged, listed, subscribed to, and installed into the AI editor you already use with a single command. Alongside the packs sits an MCP service catalog that connects editors and agents to external tools after one configuration. Browsing is anonymous; publishing and subscribing need an account.
 
 ## Packs: browse, subscribe, publish
 

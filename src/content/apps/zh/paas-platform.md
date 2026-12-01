@@ -7,7 +7,7 @@ line: base
 order: 10
 ---
 
-Platform 是寻数产品矩阵的执行底座——「寻数·壹座」线：所有寻数项目都跑在这套 AI harness 上。它构建在 DeepSeek Harness（dsh）运行时之上，以两种形态提供，界面完全一致：
+Platform 是寻数执行底座的全功能工作台——「寻数·壹座」线：在这里组建、管理、迭代、分享你自己的智能体，跑在你选择的机器上。它构建在 DeepSeek Harness（dsh）运行时之上，以两种形态提供，界面完全一致：
 
 - **云端托管**（本页「在线体验」入口）：浏览器打开即用，无需安装；网页端之外还提供微信小程序与 Electron 桌面客户端（macOS .dmg / Windows .exe），多端历史与成果同步。
 - **本地自部署**：单机自行架设，数据留在自己的环境里；部署方法以[仓库 README](https://github.com/FindDataTechnology/platform)（构建期自动同步到官网）为准。
