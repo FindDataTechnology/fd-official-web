@@ -361,7 +361,7 @@ export const ui = {
       'The matching market pack is being prepared — the web course stands on its own.',
     'research.feed': 'Machine-readable feed · /briefings.json',
     'footer.org': 'FindDataTechnology',
-    'footer.line': 'Infrastructure and tools for text and data in the AI era.',
+    'footer.line': 'The open-source execution substrate for the AI era: portable apps and capabilities on the machine you choose.',
     'footer.viewSource': 'View source',
   },
   zh: {
@@ -699,7 +699,7 @@ export const ui = {
     'research.pack.pending': '配套市场 pack 正在准备中——网页课程本身即可完整学习。',
     'research.feed': '机器可读 feed · /briefings.json',
     'footer.org': 'FindDataTechnology',
-    'footer.line': '服务 AI 时代的文本与数据基础设施与工具。',
+    'footer.line': 'AI 时代的开源执行底座：可移植的应用与能力，跑在你选的机器上。',
     'footer.viewSource': '查看源码',
   },
 } as const;
