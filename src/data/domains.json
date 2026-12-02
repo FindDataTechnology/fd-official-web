@@ -1914,6 +1914,141 @@
       }
     },
     {
+      "id": "data-flow",
+      "visibility": "public",
+      "label": "数据流（数据流管家 · 监测→抓取→推送→看板）",
+      "label_en": "Data flow (Data Flow Steward · monitor → crawl → notify → dashboard)",
+      "tagline": "把「盯什么、多久刷、变化推给谁、看板看什么」收进一条长期运行的数据流",
+      "tagline_en": "One long-running flow for what to watch, how often, who hears about changes, and what the dashboard shows",
+      "line": "facet",
+      "lineLabel": "谦面 Facet",
+      "lineLabel_en": "Facet",
+      "entry": {
+        "kind": "facet_pack",
+        "name": "数据流管家",
+        "name_en": "Data Flow Steward",
+        "url": "https://facet.finddatatech.cloud/#/packs/jjTwg8Tzl3zs9qwMDaezdA"
+      },
+      "access": "login",
+      "intro": "一句话说出要盯的指标、推送去处与看板；配置由用户与 agent 一起定，长期执行交给平台定时器。优先复用平台已有数据，没有就按声明的目标与字段补抓取；端到端会话闭环尚未通电，本页只呈现方案与边界。",
+      "intro_en": "Say which metric to watch, where changes should go, and what the dashboard should show; the user and agent shape the config, and platform timers carry it out. Existing platform data is reused first, with declared-target crawling only when needed; the in-chat end-to-end loop is not live yet, so this page presents the approach and its boundaries.",
+      "state": "absent",
+      "externalLinkAllowed": false,
+      "dossier": {
+        "problem": "想长期盯一个数据时，选源、定时、推送和看板散在不同工具里；搭好之后还要有人天天盯着它是否还在跑。",
+        "problem_en": "Watching one metric over time scatters source selection, scheduling, notification and dashboards across tools — and then someone still has to check that the flow keeps running.",
+        "outcomes": [
+          {
+            "zh": "把「盯什么、多久刷、变化推给谁、看板看什么」收进一条声明式数据流",
+            "en": "Capture what to watch, how often, who hears about changes, and what the dashboard shows in one declarative flow"
+          },
+          {
+            "zh": "优先复用平台已有数据，没有就按声明的目标与字段补一条抓取",
+            "en": "Reuse platform data first; add a declared-target crawl only when it is missing"
+          },
+          {
+            "zh": "定时器持续执行，变化按绑定通道投递，看板保留刷新规则",
+            "en": "Timers keep the flow running, bound channels carry changes, and the dashboard keeps its refresh rule"
+          }
+        ],
+        "quickstart": "帮我盯住运费指数，每天早上推到我的 IM，并给我一张看板。",
+        "quickstart_en": "Watch the freight index for me, push it to my IM every morning, and give me a dashboard.",
+        "audience": {
+          "fit": [
+            {
+              "zh": "需要长期盯指标并要推送留痕的人",
+              "en": "People who need metrics watched over time with a delivery trail"
+            },
+            {
+              "zh": "希望把抓取、定时、看板绑成一条流的人",
+              "en": "People who want crawling, scheduling and dashboards bound into one flow"
+            }
+          ],
+          "not_fit": [
+            {
+              "zh": "只想做一次性查询的人",
+              "en": "People who only need a one-off lookup"
+            },
+            {
+              "zh": "要求 agent 在没有数据源与凭据时凭空给结论的人",
+              "en": "People expecting an agent to invent results without a data source or credentials"
+            }
+          ]
+        },
+        "how_it_works": [
+          {
+            "zh": "用户说出要盯的数据、节奏与推送去处，agent 把配置说清楚",
+            "en": "The user names the metric, cadence and destination; the agent clarifies the configuration"
+          },
+          {
+            "zh": "流以声明式目标绑定数据源或抓取、定时器与看板刷新规则",
+            "en": "The flow binds a data source or crawl, timer, and dashboard refresh rule through declarative targets"
+          },
+          {
+            "zh": "平台定时器无人值守执行，变化按绑定通道投递并记录结局",
+            "en": "Platform timers run unattended; changes go to bound channels with outcomes recorded"
+          }
+        ],
+        "included": {
+          "packs": [
+            "数据流管家"
+          ],
+          "skills": [],
+          "mcp": [],
+          "tools": null
+        },
+        "boundaries": [
+          {
+            "zh": "会话侧工具面尚未发布：共享 cell 的 MCP profile 被并发预设覆写，真实会话里「说→建流→到点推送→看板」闭环仍未全通；本条目不宣称可试",
+            "en": "The in-chat tool surface is not released: shared-cell MCP profiles are overwritten by concurrent presets, so the full say → create flow → scheduled push → dashboard loop is not yet proven in a real chat; this entry makes no try-it claim"
+          },
+          {
+            "zh": "已验证的投递结局来自真实 MCP 工具面与 reconciler，不代表会话内能当场建流",
+            "en": "Verified delivery outcomes come from the real MCP tool surface and reconciler, not from an in-chat flow that can be created on demand"
+          },
+          {
+            "zh": "看板主落点是壹座 cell 资源；谦面独立域名按设计降级为跳转链接",
+            "en": "The dashboard lives in a Base cell resource; the standalone Facet domain degrades to an outbound link by design"
+          }
+        ],
+        "faq": [
+          {
+            "q_zh": "现在能说一句话就建好吗？",
+            "q_en": "Can I create a flow with one sentence today?",
+            "a_zh": "不能承诺。会话侧工具面尚未发布；先看方案与 pack 详情，闭环通电后再补演示。",
+            "a_en": "Not yet. The in-chat tool surface is unreleased; read the approach and pack page until the loop is live."
+          },
+          {
+            "q_zh": "已经验证过哪些部分？",
+            "q_en": "What has actually been verified?",
+            "a_zh": "网关工具面、真实 reconciler 的投递结局与看板落点有真机证据；会话内闭环仍被共享 cell 工具挂载阻塞。",
+            "a_en": "The gateway tool surface, real reconciler delivery outcomes and dashboard landing have live evidence; the in-chat loop is still blocked by shared-cell tool mounting."
+          }
+        ]
+      },
+      "demo": null,
+      "status": {
+        "kind": "internal",
+        "last_verified": null,
+        "time_to_try_sec": null
+      },
+      "evidence": {
+        "present": false,
+        "checked_at": null,
+        "public_ok": null,
+        "click_ok": null,
+        "reset_ok": null,
+        "fresh": false
+      },
+      "backing": {
+        "kind": "pack",
+        "packs": [
+          "数据流管家"
+        ],
+        "recipe": null
+      }
+    },
+    {
       "id": "video-creation",
       "visibility": "public",
       "label": "视频创作",
