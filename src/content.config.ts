@@ -258,5 +258,6 @@ export const REPO_LINES: Record<string, string> = {
   'scraw-fd-open-data-mcp': 'wire',
   'fd-daas-mcp': 'wire',
   'fd-caas': 'facet',
+  'fd-memory': 'facet',
   'fd-vertical-packs': 'constellation',
 };
