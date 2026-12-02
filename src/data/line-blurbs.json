@@ -1,0 +1,22 @@
+{
+  "base": {
+    "en": "Base is the full-featured workbench where you compose, manage, iterate and share always-on agents.",
+    "zh": "壹座是编排、管理、迭代并共享常驻智能体的全功能工作台。"
+  },
+  "lex": {
+    "en": "Lex makes law understandable for practitioners and the public, across the whole lifecycle of a legal question.",
+    "zh": "识律让法律从业者与公众都能读懂法律问题从生成到适用的全过程。"
+  },
+  "wire": {
+    "en": "Wire turns open data into dependable, metered data capabilities for applications and agents.",
+    "zh": "柏讯把开放数据变成应用与智能体可稳定调用、可计量的数据能力。"
+  },
+  "facet": {
+    "en": "Facet is the open execution substrate that runs skills, memory and capability domains on machines you choose.",
+    "zh": "谦面是开放执行底座，让技能、记忆与能力域运行在由你选择的机器上。"
+  },
+  "constellation": {
+    "en": "Constellation keeps your agents online as reachable, interoperable, metered services.",
+    "zh": "萬星让智能体以可达、可互操作、可计量的服务长期在线。"
+  }
+}

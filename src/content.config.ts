@@ -256,7 +256,7 @@ export const REPO_LINES: Record<string, string> = {
   'fd-industry-data': 'wire',
   'fd-cn-gov': 'wire',
   'scraw-fd-open-data-mcp': 'wire',
-  'fd-daas-mcp': 'facet',
-  'fd-vaas-skills': 'facet',
+  'fd-daas-mcp': 'wire',
+  'fd-caas': 'facet',
   'fd-vertical-packs': 'constellation',
 };

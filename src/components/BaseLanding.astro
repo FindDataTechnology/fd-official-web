@@ -13,6 +13,7 @@ import { getRelativeLocaleUrl } from 'astro:i18n';
 import { t } from '../i18n';
 import { LADDER_CHARS, PRODUCT_LINES } from '../content.config';
 import LineMark from './LineMark.astro';
+import LineIntro from './LineIntro.astro';
 import LineTabs from './LineTabs.astro';
 import TourMockup from './TourMockup.astro';
 import DownloadBand from './DownloadBand.astro';
@@ -62,6 +63,7 @@ const title = t(locale, 'line.base') + ' — FindData Technology';
       {t(locale, 'line.base.landing.kicker')}
     </p>
     <h1>{t(locale, 'line.base.landing.hero.title')}</h1>
+    <LineIntro locale={locale} line="base" />
     <p class="bl-sub">{t(locale, 'line.base.landing.hero.sub')}</p>
 
     <div class="bl-tracks">

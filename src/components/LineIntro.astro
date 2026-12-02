@@ -1,0 +1,25 @@
+---
+// One canonical line-identity sentence, read from the same JSON the repo
+// facade gate quotes (optimize-line-facade / line-identity-blurb).
+import blurbs from '../data/line-blurbs.json';
+import { type ProductLine } from '../content.config';
+
+interface Props {
+  locale: string;
+  line: ProductLine;
+}
+const { locale, line } = Astro.props;
+const text = blurbs[line][locale === 'zh' ? 'zh' : 'en'];
+---
+
+<p class="line-intro" data-testid="line-intro" data-line={line}>{text}</p>
+
+<style>
+  .line-intro {
+    margin: 0 0 20px;
+    max-width: 70ch;
+    font-size: 1.05rem;
+    line-height: 1.65;
+    color: var(--text-soft);
+  }
+</style>
