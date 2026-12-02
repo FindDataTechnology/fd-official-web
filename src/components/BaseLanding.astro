@@ -16,6 +16,7 @@ import LineMark from './LineMark.astro';
 import LineTabs from './LineTabs.astro';
 import TourMockup from './TourMockup.astro';
 import DownloadBand from './DownloadBand.astro';
+import blurbs from '../data/line-blurbs.json';
 
 interface Props {
   locale: 'en' | 'zh';
@@ -63,6 +64,7 @@ const title = t(locale, 'line.base') + ' — FindData Technology';
     </p>
     <h1>{t(locale, 'line.base.landing.hero.title')}</h1>
     <p class="bl-sub">{t(locale, 'line.base.landing.hero.sub')}</p>
+    <p class="bl-identity">{blurbs.base[locale]}</p>
 
     <div class="bl-tracks">
       <div class="bl-track">

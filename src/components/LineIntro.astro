@@ -1,0 +1,16 @@
+---
+// Line identity sentence — the one canonical blurb per line (src/data/line-blurbs.json).
+// Rendered on every non-base line page before the app cards, and referenced by
+// BaseLanding so all five lines quote the same text.
+import blurbs from '../data/line-blurbs.json';
+import { type ProductLine } from '../content.config';
+
+interface Props {
+  locale: string;
+  line: ProductLine;
+}
+const { locale, line } = Astro.props;
+const text = blurbs[line][locale === 'zh' ? 'zh' : 'en'];
+---
+
+<p class="page-sub line-intro" data-line={line}>{text}</p>

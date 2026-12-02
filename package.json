@@ -15,7 +15,7 @@
     "solution:parity": "node scripts/check-solution-parity.mjs",
     "data-modules:build": "node scripts/build-data-modules.mjs",
     "data-modules:check": "node scripts/check-data-modules.mjs",
-    "content:check": "node scripts/check-content-integrity.mjs && npm run solution:parity && npm run domains:render:test",
+    "content:check": "node scripts/check-content-integrity.mjs && node scripts/check-line-blurbs.mjs && npm run solution:parity && npm run domains:render:test",
     "dev": "astro dev",
     "build": "npm run strapi:fetch && npm run content:check && npm run repos:fetch && npm run indicators:fetch && npm run showcase:fetch && npm run calibers:fetch && npm run constellation:fetch && npm run data-modules:build && npm run solution:numbers && astro build && npm run discoverable:check",
     "preview": "astro preview",

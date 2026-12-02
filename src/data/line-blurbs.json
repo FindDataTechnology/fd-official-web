@@ -1,0 +1,22 @@
+{
+  "base": {
+    "en": "The full-featured agent workbench — compose, manage, iterate, and share your AI work on web, desktop, and private deployment.",
+    "zh": "功能完备的智能体工作台——在网页、桌面与私有部署中组合、管理、迭代并分享你的 AI 工作。"
+  },
+  "lex": {
+    "en": "Law made understandable — for practitioners and the public alike.",
+    "zh": "让法律变得可理解——既为从业者，也为公众。"
+  },
+  "wire": {
+    "en": "Wire turns open data into dependable, metered data capabilities for applications and agents.",
+    "zh": "柏讯把开放数据变成应用与智能体可稳定调用、可计量的数据能力。"
+  },
+  "facet": {
+    "en": "The open, harness-agnostic execution substrate — skills, memory, and capability domains on machines you choose.",
+    "zh": "开放、与框架无关的执行底座——技能、记忆与能力域运行在你选择的机器上。"
+  },
+  "constellation": {
+    "en": "People connected through their agents — resident, reachable, metered services.",
+    "zh": "以智能体相连的人——常驻、可达、可计量的服务。"
+  }
+}
