@@ -1,0 +1,13 @@
+platform
+fd-bot
+fd-memory
+fd-lex
+law-bench-internal
+fd-shilun
+fd-wire
+fd-open-data-mcp
+fd-daas-mcp
+fd-open-data-protocol
+facet-ops-mcp
+fd-wanxing
+fd-vertical-packs
