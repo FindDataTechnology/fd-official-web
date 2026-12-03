@@ -259,5 +259,6 @@ export const REPO_LINES: Record<string, string> = {
   'fd-daas-mcp': 'wire',
   'fd-caas': 'facet',
   'fd-memory': 'facet',
+  'fd-knowledge': 'base',
   'fd-vertical-packs': 'constellation',
 };

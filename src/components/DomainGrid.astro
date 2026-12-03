@@ -43,6 +43,10 @@ const groups = domainsData.lines
         const access = (d as { access?: string }).access ?? 'login';
         const sk = (d as { status?: { kind?: string } }).status?.kind ?? 'internal';
         const filter = sk === 'available' ? (access === 'public' ? 'available' : 'login') : sk === 'stale' ? 'stale' : 'internal';
+        // A card's door is its `faces`, not the legacy entry.kind: no face means
+        // "no standalone front door", which is not the same as internal.
+        const faces = ((d as { faces?: { kind: string; url: string }[] }).faces ?? []);
+        const usesCount = ((d as { uses?: string[] }).uses ?? []).length;
         const demo = (d as { demo?: { agent?: { name?: string; name_en?: string } } }).demo;
         const outcomes = (d as { dossier?: { outcomes?: { zh: string; en?: string }[] } }).dossier?.outcomes ?? [];
         return {
@@ -52,6 +56,8 @@ const groups = domainsData.lines
           intro: pick((d as { intro?: string }).intro ?? d.tagline, (d as { intro_en?: string }).intro_en),
           access,
           clickable: access === 'public' || access === 'login',
+          faces,
+          usesCount,
           badge: ACCESS[access] ?? ACCESS.login,
           filter,
           status: STATUS[filter] ?? STATUS.internal,
@@ -85,6 +91,10 @@ const groups = domainsData.lines
                 <span class="name lines-name">{d.name}</span>
                 {d.agent ? <span class="agent">{d.agent}</span> : null}
                 <span class="desc">{d.outcome || d.intro}</span>
+                {d.faces.length ? (
+                  <span class="faces">{isEn ? 'Faces' : '对外形态'}: {d.faces.map((f: { kind: string }) => f.kind).join(' · ')}</span>
+                ) : null}
+                {d.usesCount ? <span class="uses">{isEn ? `${d.usesCount} capability domain(s)` : `用到 ${d.usesCount} 个能力域`}</span> : null}
                 <span class="meta">
                   <span class={`badge badge-${d.filter}`}>
                     <span class="dot" aria-hidden="true" />
@@ -132,6 +142,7 @@ const groups = domainsData.lines
   .domain-group .card .card-inner { display: flex; flex-direction: column; gap: 8px; }
   .domain-group .card .desc { line-height: 1.6; color: var(--muted); font-size: 0.95rem; }
   .domain-group .card .agent { font-family: var(--mono); font-size: 0.72rem; color: var(--accent-2); }
+  .domain-group .card .faces, .domain-group .card .uses { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
   .domain-group .card .thumb { width: 100%; height: 110px; object-fit: cover; object-position: top; border-radius: 8px; border: 1px solid var(--border); }
   .dd-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
   .dd-filters button { border: 1px solid var(--border); background: transparent; color: var(--muted); border-radius: 999px; padding: 6px 12px; font-size: 0.8rem; cursor: pointer; }

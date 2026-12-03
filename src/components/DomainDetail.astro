@@ -39,6 +39,7 @@ const L = isEn
       staleEntry: 'Re-verification pending — no entry is offered until then.',
       toolHint: 'This is an agent-callable tool face; the one-line request above is the fastest check.',
       ask: 'Send this', run: 'A real run', seeTutorial: 'See the walkthrough', noRun: 'Capability summary',
+      distinct: 'What is different', solves: 'What it solves', evidence: 'Evidence', uses: 'Capability domains it uses', noFace: 'No standalone front door — reachable through the entry points below.',
     }
   : {
       back: '全部领域方案', problem: '要解决的问题', audience: '适合谁',
@@ -52,6 +53,7 @@ const L = isEn
       staleEntry: '待复测，暂不提供入口。',
       toolHint: '这是给 agent 调用的工具面；上面那句请求是最快的验证。',
       ask: '发这句话', run: '一次真实运行', seeTutorial: '看完整走法', noRun: '能力摘要',
+      distinct: '不同之处', solves: '它解决什么', evidence: '证据', uses: '用到的能力域', noFace: '没有独立门脸——通过下面的入口可达。',
     };
 const statusLabel = status.kind === 'available' ? L.available : status.kind === 'stale' ? L.stale : L.internal;
 const heroFallback = pick(d.dossier?.outcomes?.[0]?.zh, d.dossier?.outcomes?.[0]?.en)
@@ -72,6 +74,27 @@ const heroSource = heroSample
     : `${heroSample.source} · ${heroSample.as_of}`
   : lineLabel;
 const canLink = status.kind === 'available' && (d.access === 'public' || d.access === 'login');
+// Three orthogonal axes (decouple-capability-solution-faces). A solution's door
+// is its `faces`; an empty list means "no standalone front door", which is NOT
+// the same as an internal capability.
+const faces: { kind: string; url: string; verified_at?: string }[] = d.faces ?? [];
+const FACE_LABEL: Record<string, { zh: string; en: string }> = {
+  site: { zh: '产品站', en: 'Product site' },
+  console: { zh: '控制台', en: 'Console' },
+  workspace: { zh: '工作区', en: 'Workspace' },
+  board: { zh: '看板', en: 'Board' },
+  mcp: { zh: 'MCP 工具面', en: 'MCP face' },
+  gateway_mcp: { zh: '网关 MCP', en: 'Gateway MCP' },
+  cli: { zh: '命令行', en: 'CLI' },
+  embed: { zh: '嵌入件', en: 'Embed' },
+  facet_pack: { zh: '谦面套装', en: 'Facet pack' },
+};
+const faceLabel = (kind: string) => pick(FACE_LABEL[kind]?.zh, FACE_LABEL[kind]?.en) || kind;
+const uses: string[] = d.uses ?? [];
+const capById = new Map<string, any>(((domainsData as any).capabilities ?? []).map((c: any) => [c.id, c]));
+const usedCaps = uses.map((id) => capById.get(id)).filter(Boolean);
+const distinct = d.distinct ? pick(d.distinct.zh, d.distinct.en) : '';
+const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; evidence_en?: string }[] = d.solves ?? [];
 ---
 
 <article class="domain-detail">
@@ -136,17 +159,6 @@ const canLink = status.kind === 'available' && (d.access === 'public' || d.acces
     </section>
   ) : null}
 
-  {dossier?.how_it_works?.length ? (
-    <section class="dd-block dd-how-block">
-      <h2>{L.how}</h2>
-      <ol class="dd-how">
-        {dossier.how_it_works.map((s: any, i: number) => (
-          <li><span class="dd-num">{i + 1}</span><span>{pick(s.zh, s.en)}</span></li>
-        ))}
-      </ol>
-    </section>
-  ) : null}
-
   <section class="dd-block dd-included-block">
     <h2>{L.included}</h2>
     <div class="dd-included">
@@ -208,18 +220,59 @@ const canLink = status.kind === 'available' && (d.access === 'public' || d.acces
 
   <section class="dd-block dd-entry">
     <h2>{L.entry}</h2>
-    {canLink ? (
-      <p><a class="dd-open" href={d.entry.url} target="_blank" rel="noopener noreferrer">{pick(d.entry.name, d.entry.name_en)} ↗</a></p>
+    {faces.length ? (
+      <ul class="dd-faces">
+        {faces.map((f) => (
+          <li>
+            <span class="dd-face-kind">{faceLabel(f.kind)}</span>
+            <a class="dd-open" href={f.url} target="_blank" rel="noopener noreferrer">{f.url.replace(/^https?:\/\//, '')} ↗</a>
+            {f.verified_at ? <span class="dd-face-verified">{L.lastVerified}: {f.verified_at}</span> : null}
+          </li>
+        ))}
+      </ul>
     ) : isInternal ? (
       <p>{L.internalEntry}</p>
     ) : isStale ? (
       <p>{L.staleEntry}</p>
-    ) : d.access === 'tool' ? (
-      <p>{L.toolHint}</p>
     ) : (
-      <p>{L.internalEntry}</p>
+      <p>{L.noFace}</p>
     )}
   </section>
+
+  {distinct ? (
+    <section class="dd-block dd-distinct">
+      <h2>{L.distinct}</h2>
+      <p>{distinct}</p>
+    </section>
+  ) : null}
+
+  {solves.length ? (
+    <section class="dd-block dd-solves">
+      <h2>{L.solves}</h2>
+      <ol class="dd-solves-list">
+        {solves.map((s2) => (
+          <li>
+            <p class="dd-solve-problem">{pick(s2.problem_zh, s2.problem_en)}</p>
+            <p class="dd-solve-evidence"><span>{L.evidence}</span>{pick(s2.evidence_zh, s2.evidence_en)}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ) : null}
+
+  {usedCaps.length ? (
+    <section class="dd-block dd-uses">
+      <h2>{L.uses}</h2>
+      <ul class="dd-uses-list">
+        {usedCaps.map((c) => (
+          <li>
+            <span class="dd-use-name">{pick(c.label, c.label_en)}</span>
+            <span class="dd-use-tagline">{pick(c.tagline, c.tagline_en)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ) : null}
 
   {siblings.length ? (
     <section class="dd-block dd-related-block">
@@ -297,6 +350,23 @@ const canLink = status.kind === 'available' && (d.access === 'public' || d.acces
   .dd-support .dd-faq-block { grid-column: span 7; }
   .dd-support .dd-exchange { grid-column: span 7; }
   .dd-support .dd-entry { grid-column: span 5; }
+  .dd-faces { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .dd-faces li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+  .dd-face-kind { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); min-width: 5.5em; }
+  .dd-face-verified { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+  .dd-solves-list { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 14px; }
+  .dd-solve-problem { margin: 0 0 4px; font-weight: 600; }
+  .dd-solve-evidence { margin: 0; color: var(--muted); font-size: 0.92rem; }
+  .dd-solve-evidence span { font-family: var(--mono); font-size: 0.7rem; color: var(--accent-2); margin-right: 8px; }
+  .dd-uses-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .dd-use-name { font-weight: 600; margin-right: 10px; }
+  .dd-use-tagline { color: var(--muted); font-size: 0.9rem; }
+  /* Three axes (decouple-capability-solution-faces): sections added into the
+     12-col .dd-support grid need explicit spans, else each defaults to 1/12
+     and long prose wraps one word per line. */
+  .dd-support .dd-distinct { grid-column: span 5; }
+  .dd-support .dd-solves { grid-column: span 7; }
+  .dd-support .dd-uses { grid-column: span 12; }
   .dd-support .dd-related-block { grid-column: span 12; }
 
   .dd-block { border-top: 1px solid var(--border); padding-top: 18px; margin: 0 0 38px; }
