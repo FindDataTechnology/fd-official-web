@@ -159,17 +159,6 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
     </section>
   ) : null}
 
-  {dossier?.how_it_works?.length ? (
-    <section class="dd-block dd-how-block">
-      <h2>{L.how}</h2>
-      <ol class="dd-how">
-        {dossier.how_it_works.map((s: any, i: number) => (
-          <li><span class="dd-num">{i + 1}</span><span>{pick(s.zh, s.en)}</span></li>
-        ))}
-      </ol>
-    </section>
-  ) : null}
-
   <section class="dd-block dd-included-block">
     <h2>{L.included}</h2>
     <div class="dd-included">
