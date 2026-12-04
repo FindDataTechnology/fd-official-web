@@ -83,11 +83,11 @@ const groups = domainsData.lines
       <section class="lines-strip domain-group">
         <h2>{g.label}</h2>
         {g.note ? <p class="sub">{g.note}</p> : null}
-        <ul class="grid">
+        <ul class="domain-grid">
           {g.items.map((d) => (
-            <li class={`card${d.clickable ? '' : ' is-readonly'}`} data-status={d.filter}>
+            <li class={`domain-card${d.clickable ? '' : ' is-readonly'}`} data-status={d.filter}>
               <a class="card-inner" href={d.href}>
-                {d.shot ? <img class="thumb" src={d.shot.src} alt={d.shot.alt_en || d.shot.alt} loading="lazy" /> : null}
+                {d.shot ? <span class="thumb-wrap"><img class="thumb" src={d.shot.src} alt={d.shot.alt_en || d.shot.alt} loading="lazy" /></span> : <span class="thumb-wrap thumb-empty" aria-hidden="true"></span>}
                 <span class="name lines-name">{d.name}</span>
                 {d.agent ? <span class="agent">{d.agent}</span> : null}
                 <span class="desc">{d.outcome || d.intro}</span>
@@ -134,27 +134,82 @@ const groups = domainsData.lines
 
 <style>
   .page-note {
-    margin: 0 0 28px; padding: 10px 14px; border: 1px solid var(--border);
-    border-radius: 10px; background: var(--bg-soft); color: var(--muted); font-size: 0.9rem;
+    margin: 0 0 24px; padding: 10px 14px; border: 1px solid var(--border);
+    border-radius: 10px; background: var(--bg-soft); color: var(--muted);
+    font-size: 0.88rem; line-height: 1.55;
   }
-  .domain-groups { display: flex; flex-direction: column; gap: 8px; }
-  .domain-group + .domain-group { margin-top: 44px; }
-  .domain-group .card .card-inner { display: flex; flex-direction: column; gap: 8px; }
-  .domain-group .card .desc { line-height: 1.6; color: var(--muted); font-size: 0.95rem; }
-  .domain-group .card .agent { font-family: var(--mono); font-size: 0.72rem; color: var(--accent-2); }
-  .domain-group .card .faces, .domain-group .card .uses { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
-  .domain-group .card .thumb { width: 100%; height: 110px; object-fit: cover; object-position: top; border-radius: 8px; border: 1px solid var(--border); }
-  .dd-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
-  .dd-filters button { border: 1px solid var(--border); background: transparent; color: var(--muted); border-radius: 999px; padding: 6px 12px; font-size: 0.8rem; cursor: pointer; }
-  .dd-filters button.is-active { border-color: var(--accent); color: var(--text); }
-  .domain-group .card .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 2px; }
-  .domain-group .badge { display: inline-flex; align-items: center; gap: 6px; }
-  .domain-group .dot { width: 6px; height: 6px; border-radius: 999px; background: var(--muted); }
-  .badge-available { color: var(--text); border-color: var(--border-strong); }
+  .dd-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 26px; }
+  .dd-filters button {
+    border: 1px solid var(--border); background: transparent; color: var(--muted);
+    border-radius: 999px; padding: 5px 12px; font-size: 0.78rem; cursor: pointer;
+    font-family: var(--mono); letter-spacing: 0.01em; transition: color .15s, border-color .15s, background .15s;
+  }
+  .dd-filters button:hover { color: var(--text); border-color: var(--border-strong); }
+  .dd-filters button.is-active { border-color: var(--accent); color: var(--accent); background: rgba(56,225,200,0.06); }
+
+  .domain-groups { display: flex; flex-direction: column; }
+  .domain-group + .domain-group { margin-top: 40px; }
+  .domain-group h2 { margin-bottom: 4px; }
+  .domain-group .sub { margin: 0 0 16px; color: var(--muted); font-size: 0.9rem; }
+
+  /* Grid that FILLS its row instead of leaving empty tracks (auto-fill on a
+     3-col column left one blank cell whenever a line had 2 cards — the ragged
+     gaps). auto-fit collapses empty tracks; equal-height rows keep cards level. */
+  ul.domain-grid {
+    list-style: none; padding: 0; margin: 0;
+    display: grid; gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    align-items: stretch;
+  }
+  ul.domain-grid .domain-card {
+    display: flex;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+    transition: border-color .15s, transform .15s;
+  }
+  ul.domain-grid .domain-card:hover { border-color: var(--border-strong); }
+  ul.domain-grid .domain-card.is-readonly { background: var(--bg-soft); }
+  ul.domain-grid .domain-card .card-inner {
+    display: flex; flex-direction: column; gap: 7px;
+    padding: 14px; width: 100%; color: inherit; text-decoration: none;
+  }
+  ul.domain-grid .domain-card .card-inner:hover { text-decoration: none; }
+
+  /* Uniform thumbnail band: fixed aspect so crops never look cut-off or empty;
+     an absent screenshot keeps the same footprint (thumb-empty) so the name
+     baseline stays aligned across the row. */
+  .thumb-wrap {
+    display: block; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden;
+    border: 1px solid var(--border); background: var(--readout-void);
+  }
+  .thumb-wrap.thumb-empty { background:
+    repeating-linear-gradient(45deg, transparent 0 6px, rgba(74,92,168,0.10) 6px 12px); }
+  .thumb-wrap .thumb { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+
+  ul.domain-grid .domain-card .name { font-weight: 700; font-family: var(--mono); color: var(--text); font-size: 0.98rem; line-height: 1.3; }
+  ul.domain-grid .domain-card .agent { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); }
+  ul.domain-grid .domain-card .desc { color: var(--muted); font-size: 0.9rem; line-height: 1.55; }
+  ul.domain-grid .domain-card .faces,
+  ul.domain-grid .domain-card .uses { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); opacity: 0.85; }
+
+  /* Pin the status row to the card bottom so badges line up across a row even
+     when descriptions differ in length. */
+  ul.domain-grid .domain-card .meta {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    margin-top: auto; padding-top: 8px;
+  }
+  ul.domain-grid .domain-card .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--mono); font-size: 0.7rem;
+  }
+  ul.domain-grid .domain-card .dot { width: 6px; height: 6px; border-radius: 999px; background: var(--muted); }
   .badge-available .dot { background: var(--accent); }
-  .badge-login .dot { background: var(--accent-2); }
-  .badge-internal .dot, .badge-stale .dot { background: var(--muted); }
-  .domain-group .open { font-family: var(--mono); font-size: 0.8rem; color: var(--accent-2); }
-  .domain-group .open.muted { color: var(--muted); }
-  .domain-group .card.is-readonly { background: var(--bg-soft); }
+  .badge-login .dot { background: var(--accent-2, #6aa6ff); }
+  .badge-stale .dot { background: var(--muted); }
+  .badge-internal .dot { background: var(--muted); }
+  ul.domain-grid .domain-card .open { font-family: var(--mono); font-size: 0.74rem; color: var(--accent-2, #6aa6ff); margin-left: auto; }
+
+  @media (max-width: 560px) {
+    ul.domain-grid { grid-template-columns: 1fr; }
+  }
 </style>
