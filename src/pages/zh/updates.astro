@@ -54,7 +54,7 @@ const lineIndex = (l: string) => PRODUCT_LINES.indexOf(l as (typeof PRODUCT_LINE
             </button>
           ))}
         </nav>
-        <div class="log" id="update-log">
+        <div class="log" id="update-log" data-locale="zh" data-newest={entries[0]?.data.date ?? ""}>
           {months.map((month) => (
             <section class="log-month" data-month={month.key}>
               <h2 class="log-month-title">{monthLabel(month.key)}</h2>
@@ -112,11 +112,12 @@ const lineIndex = (l: string) => PRODUCT_LINES.indexOf(l as (typeof PRODUCT_LINE
   // Progressive enhancement: the full log renders server-side; filtering only
   // hides rows and mirrors the choice into ?line= so the view is shareable.
   const chips = document.querySelectorAll<HTMLButtonElement>('.log-chip');
-  const rows = document.querySelectorAll<HTMLElement>('.log-entry');
-  const monthBlocks = document.querySelectorAll<HTMLElement>('.log-month');
   const empty = document.querySelector<HTMLElement>('.log-empty');
 
   const apply = (line: string) => {
+    // Re-query each call (runtime refresh replaces #update-log's DOM).
+    const rows = document.querySelectorAll<HTMLElement>('.log-entry');
+    const monthBlocks = document.querySelectorAll<HTMLElement>('.log-month');
     let visible = 0;
     rows.forEach((row) => {
       const match = line === 'all' || row.dataset.line === line;
@@ -145,6 +146,58 @@ const lineIndex = (l: string) => PRODUCT_LINES.indexOf(l as (typeof PRODUCT_LINE
       apply(line);
     }),
   );
+
+  // Runtime refresh (serve-xingyan-updates-at-runtime): snapshot above is the
+  // build-time fallback; fetch the live list and re-render only if newer.
+  // Any failure leaves the snapshot intact.
+  const log = document.getElementById('update-log');
+  if (log) {
+    const locale = log.dataset.locale === 'zh' ? 'zh' : 'en';
+    const bakedNewest = log.dataset.newest ?? '';
+    const titleKey = locale === 'zh' ? 'title_zh' : 'title_en';
+    const sumKey = locale === 'zh' ? 'summary_zh' : 'summary_en';
+    const chipByLine = new Map<string, string>();
+    document.querySelectorAll<HTMLButtonElement>('.log-chip').forEach((c) => {
+      const line = c.dataset.line ?? '';
+      if (line !== 'all') chipByLine.set(line, c.innerHTML);
+    });
+    const monthOf = (d: string) => d.slice(0, 7);
+    const esc = (s: string) =>
+      s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch] as string);
+
+    fetch('/content/api/updates?pagination%5BpageSize%5D=60&sort%5B0%5D=date:desc', { headers: { accept: 'application/json' } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        const data: Array<Record<string, string>> = j?.data ?? [];
+        if (!data.length) return;
+        if (bakedNewest && data[0].date <= bakedNewest) return;
+        const months = new Map<string, Array<Record<string, string>>>();
+        for (const e of data) {
+          const k = monthOf(e.date);
+          (months.get(k) ?? months.set(k, []).get(k))!.push(e);
+        }
+        const html = [...months.entries()]
+          .map(([k, list]) => {
+            const items = list
+              .map((e) => {
+                const mark = chipByLine.get(e.line) ?? esc(e.line);
+                const ver = e.version ? `<span class="log-ver">${esc(e.version)}</span>` : '';
+                const title = e.url
+                  ? `<a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e[titleKey] ?? '')}</a>`
+                  : esc(e[titleKey] ?? '');
+                return `<li class="log-entry" data-line="${esc(e.line)}"><time class="log-date" datetime="${esc(e.date)}">${esc(e.date.slice(5))}</time><div class="log-body"><p class="log-head"><span class="log-line">${mark}</span><span class="log-kind">${esc(e.kind ?? '')}</span>${ver}</p><p class="log-title">${title}</p><p class="log-sum">${esc(e[sumKey] ?? '')}</p></div></li>`;
+              })
+              .join('');
+            return `<section class="log-month" data-month="${esc(k)}"><h2 class="log-month-title">${esc(k)}</h2><ol class="log-entries">${items}</ol></section>`;
+          })
+          .join('');
+        log.innerHTML = html;
+        apply(new URLSearchParams(location.search).get('line') ?? 'all');
+      })
+      .catch(() => {
+        /* offline / proxy down: keep the build-time snapshot */
+      });
+  }
 </script>
 
 <style>
