@@ -5,6 +5,7 @@
 // distinct from the probe's "state"; only public/login are real links so a card
 // never drops the reader on a 401 JSON or an MCP endpoint.
 import { getRelativeLocaleUrl } from 'astro:i18n';
+import { t } from '../i18n';
 import domainsData from '../data/domains.json';
 
 interface Props {
@@ -50,6 +51,7 @@ const groups = domainsData.lines
         const demo = (d as { demo?: { agent?: { name?: string; name_en?: string } } }).demo;
         const outcomes = (d as { dossier?: { outcomes?: { zh: string; en?: string }[] } }).dossier?.outcomes ?? [];
         return {
+          id: d.id,
           href: getRelativeLocaleUrl(locale, `domains/${d.id}`),
           name: pick(d.label, d.label_en),
           tagline: pick(d.tagline, d.tagline_en),
@@ -89,6 +91,7 @@ const groups = domainsData.lines
               <a class="card-inner" href={d.href}>
                 {d.shot ? <span class="thumb-wrap"><img class="thumb" src={d.shot.src} alt={d.shot.alt_en || d.shot.alt} loading="lazy" /></span> : <span class="thumb-wrap thumb-empty" aria-hidden="true"></span>}
                 <span class="name lines-name">{d.name}</span>
+                <a class="grid-facet-cta" href={`https://facet.finddatatech.cloud/#/domains/${encodeURIComponent(d.id)}`} target="_blank" rel="noopener noreferrer">{t(locale, 'domains.facetLink')} ↗</a>
                 {d.agent ? <span class="agent">{d.agent}</span> : null}
                 <span class="desc">{d.outcome || d.intro}</span>
                 {d.faces.length ? (
@@ -101,6 +104,9 @@ const groups = domainsData.lines
                     {d.status[isEn ? 'en' : 'zh']}
                   </span>
                   <span class="open">{isEn ? 'Read the solution →' : '看完整方案 →'}</span>
+                </span>
+                <span class="facet-cta">
+                  <a href={`https://facet.finddatatech.cloud/#/domains/${encodeURIComponent(d.id)}`} target="_blank" rel="noopener noreferrer">{isEn ? 'Open in Facet' : '在谦面查看'} ↗</a>
                 </span>
               </a>
             </li>
@@ -212,4 +218,8 @@ const groups = domainsData.lines
   @media (max-width: 560px) {
     ul.domain-grid { grid-template-columns: 1fr; }
   }
+  .grid-facet-cta { display: inline-block; margin-top: 6px; font-size: 0.78rem; color: var(--accent); text-decoration: none; }
+  ul.domain-grid .domain-card .facet-cta { margin-top: 4px; }
+  ul.domain-grid .domain-card .facet-cta a { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); text-decoration: none; }
+  ul.domain-grid .domain-card .facet-cta a:hover { text-decoration: underline; }
 </style>
