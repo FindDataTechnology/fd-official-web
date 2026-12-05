@@ -11,7 +11,10 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-const DIST = 'dist';
+// SSR builds split output into dist/client (static) + dist/server; the static
+// artifacts this check verifies live under client/. Fall back to dist for a
+// pure-static build.
+const DIST = existsSync('dist/client') ? 'dist/client' : 'dist';
 const SITE = 'https://www.finddatatech.cloud';
 const problems = [];
 
@@ -62,7 +65,12 @@ if (llms) {
       ? [join(clean.slice(1), 'index.html')]
       : [clean.slice(1), join(clean.slice(1), 'index.html')];
     if (!candidates.some((c) => existsSync(join(DIST, c)))) {
-      problems.push(`llms.txt 指向的地址在产物中不存在：${clean}`);
+      // CMS-live routes are server-rendered, so they have no file in the static
+      // output — they are reachable, just not on disk. Accept them by prefix.
+      const SSR_ROUTES = ['/updates', '/research'];
+      if (!SSR_ROUTES.some((r) => clean === r || clean.startsWith(`${r}/`))) {
+        problems.push(`llms.txt 指向的地址在产物中不存在：${clean}`);
+      }
     }
   }
 }

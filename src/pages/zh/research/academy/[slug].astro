@@ -1,5 +1,5 @@
 ---
-import { render } from 'astro:content';
+export const prerender = false; // CMS-live
 import Layout from '../../../../components/Layout.astro';
 import XingyanEntry from '../../../../components/XingyanEntry.astro';
 import XingyanJsonLd from '../../../../components/XingyanJsonLd.astro';
@@ -8,14 +8,12 @@ import { loadXingyanSurface, slugOf, type XingyanLocale } from '../../../../lib/
 
 // 学院课程页——/zh/research/academy/<slug>。网页课程为 canonical 源；配套谦面
 // 市场 pack 由 frontmatter 的 pack_url 指路，未上架时明示「准备中」。
-export async function getStaticPaths() {
-  const { courses } = await loadXingyanSurface();
-  return courses.zh.map((entry) => ({ params: { slug: slugOf(entry) }, props: { entry } }));
-}
 
 const locale: XingyanLocale = 'zh';
-const { entry } = Astro.props;
-const { Content } = await render(entry);
+const { slug } = Astro.params;
+const surf = await loadXingyanSurface();
+const entry = surf.courses.zh.find((e) => slugOf(e) === slug);
+if (!entry) return Astro.redirect('/404');
 const title = `${entry.data.title} — FindData Technology`;
 ---
 
@@ -44,6 +42,6 @@ const title = `${entry.data.title} — FindData Technology`;
     tier={entry.data.level === 'use' || entry.data.level === 'build' ? entry.data.level : undefined}
     updated={entry.data.updated}
   >
-    <Content />
+    <Fragment set:html={entry.body} />
   </XingyanEntry>
 </Layout>

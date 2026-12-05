@@ -1,5 +1,7 @@
 ---
+export const prerender = false; // CMS-live
 import { getCollection } from 'astro:content';
+import { liveGatedList } from '../../../lib/cms-live';
 import Layout from '../../../components/Layout.astro';
 import { t, type UiKey } from '../../../i18n';
 import { splitByLocale, checkLocaleTwins } from '../../../lib/twins';
@@ -7,7 +9,10 @@ import { splitByLocale, checkLocaleTwins } from '../../../lib/twins';
 // 学院索引页（official-web-surface-refresh）——只渲染元数据，正文留在详情页。
 // 落地页只出精选，完整清单来这里。
 const locale = 'en';
-const courses = await getCollection('academy');
+const _twinsOk = (rows: any[]) => {
+  try { checkLocaleTwins('academy', 'entry', splitByLocale(rows as any), (e: any) => e.id.split('/')[1] ?? e.id); return true; } catch { return false; }
+};
+const courses = await liveGatedList('academy', getCollection, _twinsOk);
 const split = splitByLocale(courses);
 checkLocaleTwins('academy', 'course', split, (e) => e.id.split('/')[1] ?? e.id);
 const list = split.en.sort(

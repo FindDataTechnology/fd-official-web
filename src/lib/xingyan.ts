@@ -1,6 +1,16 @@
 import { getCollection } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import { checkLocaleTwins, splitByLocale, type LocaleSplit } from './twins';
+import { liveBriefings, liveArticles, liveCourses } from './cms-live';
+
+// Live CMS readers per paired collection (cms-live.ts). Each returns the
+// getCollection shape or null on CMS failure; loadPaired prefers live and
+// falls back to the build snapshot.
+const LIVELOADERS: Record<XingyanCollection, () => Promise<unknown[] | null>> = {
+  briefings: liveBriefings,
+  academy: liveCourses,
+  research: liveArticles,
+};
 
 // Shared loading + integrity checks for the Xingyan (星研) research line's
 // three paired collections. Both locale pages (the three-column /research
@@ -65,11 +75,28 @@ async function loadPaired<C extends XingyanCollection>(
   kindLabel: string,
   compare: (a: CollectionEntry<C>, b: CollectionEntry<C>) => number,
 ): Promise<LocaleSplit<CollectionEntry<C>>> {
-  const split = splitByLocale(await getCollection(collection));
-  checkLocaleTwins(collection, kindLabel, split, slugOf);
-  split.en.sort(compare);
-  split.zh.sort(compare);
-  return split;
+  // Live from the CMS first (so publishing needs no rebuild); fall back to the
+  // build snapshot when the CMS is unreachable — a CMS outage shows the last
+  // build, never a blank surface. The twins gate runs on whichever source won.
+  const live = await LIVELOADERS[collection]();
+  const split = splitByLocale((live ?? []) as CollectionEntry<C>[]);
+  // Live wins only when BOTH sides are present and complete: the CMS can hold a
+  // half-published entry (e.g. a zh briefing whose en twin isn't written yet) —
+  // that must not fail the render. Fall back to the build snapshot, which
+  // passed the twins gate, whenever live is missing or incomplete.
+  // Live is usable only if it passes the twins gate; a half-published pair
+  // (zh written, en not yet) must fall back to the snapshot, not 500 the page.
+  const passesTwins = (sp: LocaleSplit<CollectionEntry<C>>) => {
+    try { checkLocaleTwins(collection, kindLabel, sp, slugOf); return true; } catch { return false; }
+  };
+  const chosen =
+    live != null && (split.en.length || split.zh.length) && passesTwins(split)
+      ? split
+      : splitByLocale((await getCollection(collection)) as CollectionEntry<C>[]);
+  checkLocaleTwins(collection, kindLabel, chosen, slugOf);
+  chosen.en.sort(compare);
+  chosen.zh.sort(compare);
+  return chosen;
 }
 
 // Load all three collections, enforce the bilingual twins gate on each, return

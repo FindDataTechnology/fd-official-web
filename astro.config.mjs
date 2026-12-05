@@ -1,8 +1,15 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import node from '@astrojs/node';
 
 // https://astro.build/config
 export default defineConfig({
+  // CMS-driven routes render on demand (serve-*-at-runtime): editing a ·update·
+  // or a Xingyan entry is live on refresh, no full rebuild. Everything else
+  // (products/domains/static pages) stays prerendered. The node adapter only
+  // serves the non-prerendered routes; the deploy serves dist/ statically and
+  // reverse-proxies the CMS paths to this server.
+  adapter: node({ mode: 'standalone' }),
   // ponytail: site feeds canonical/sitemap URLs; live post-HTTPS domain (cutover 2026-08-21)
   site: 'https://www.finddatatech.cloud',
   i18n: {
