@@ -119,8 +119,7 @@ if [ -f "$SSR_DIR/entry.mjs" ]; then
     -e HOST=127.0.0.1 -e PORT="$SSR_PORT" \
     -e STRAPI_URL="${STRAPI_URL:-}" -e STRAPI_READ_TOKEN="${STRAPI_READ_TOKEN:-}" \
     -e NODE_ENV=production \
-    -v "$SSR_DIR":/app/dist/server:ro -v "$WORK/dist/client":/app/dist/client:ro \
-    -w /app "$NODE_IMAGE" node dist/server/entry.mjs >/dev/null
+    -v "$WORK":/app:ro -w /app "$NODE_IMAGE" node dist/server/entry.mjs >/dev/null
   sleep 2
   code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 8 "http://127.0.0.1:$SSR_PORT/updates/" || echo 000)
   echo "   SSR /updates/ -> $code"
