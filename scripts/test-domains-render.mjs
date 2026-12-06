@@ -145,6 +145,30 @@ function runCheck() {
     return 1;
   }
   console.log('✓ card links legal: one local detail + one facet link, no nesting');
+  const demo = runDemoCheck(root);
+  return demo;
+}
+
+// DomainDemo.astro must fetch its prompt from one locale-aware constant so the
+// displayed request, the copy button and the sandbox link never disagree.
+function runDemoCheck(root) {
+  const source = readFileSync(resolve(root, 'src/components/DomainDemo.astro'), 'utf8');
+  const issues = [];
+  if (/data-copy=\{demo\.prompt\}/.test(source)) issues.push('data-copy still reads demo.prompt raw');
+  const declared = /const demoPrompt = isEn \?/.test(source);
+  if (!declared) issues.push('demoPrompt constant not declared');
+  // The constant must feed the sandbox link, the copy button and the channel href.
+  const uses = [
+    [/prompt=\$\{encodeURIComponent\(demoPrompt/.test(source), 'sandboxHref does not use demoPrompt'],
+    [/data-copy=\{demoPrompt\}/.test(source), 'copy button does not use demoPrompt'],
+    [/href=\{c === 'sandbox' \? sandboxHref : demo\.entry\.url\}/.test(source), 'channel href not wired to demoPrompt'],
+  ];
+  for (const [ok, msg] of uses) if (!ok) issues.push(msg);
+  if (issues.length) {
+    for (const issue of issues) console.error(`✗ DomainDemo: ${issue}`);
+    return 1;
+  }
+  console.log('✓ DomainDemo prompt single-sourced: copy/sandbox/channel share demoPrompt');
   return 0;
 }
 

@@ -40,6 +40,8 @@ const L = isEn
       minutes: 'min', packs: 'packs', skills: 'skills', mcp: 'MCP', tools: 'tools',
       source: 'Source', entry: 'Entry', open: 'Open', internalEntry: 'Internal trial — no public entry is offered yet.',
       staleEntry: 'Re-verification pending — no entry is offered until then.',
+      entryAuth: 'Sign-in to use — this domain lives behind a login.',
+      entryWeb: 'Public page — open it directly, no login needed.',
       toolHint: 'This is an agent-callable tool face; the one-line request above is the fastest check.',
       ask: 'Send this', run: 'A real run', seeTutorial: 'See the walkthrough', noRun: 'Capability summary',
       distinct: 'What is different', solves: 'What it solves', evidence: 'Evidence', uses: 'Capability domains it uses', noFace: 'No standalone front door — reachable through the entry points below.',
@@ -55,6 +57,8 @@ const L = isEn
       minutes: '分钟', packs: '套装', skills: '技能', mcp: 'MCP', tools: '工具',
       source: '来源', entry: '入口', open: '打开', internalEntry: '内部试用，暂不提供对外入口。',
       staleEntry: '待复测，暂不提供入口。',
+      entryAuth: '需登录后使用 —— 该域在登录墙后。',
+      entryWeb: '公开网页可直接打开，无需登录。',
       toolHint: '这是给 agent 调用的工具面；上面那句请求是最快的验证。',
       ask: '发这句话', run: '一次真实运行', seeTutorial: '看完整走法', noRun: '能力摘要',
       distinct: '不同之处', solves: '它解决什么', evidence: '证据', uses: '用到的能力域', noFace: '没有独立门脸——通过下面的入口可达。',
@@ -274,6 +278,10 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
           </li>
         ))}
       </ul>
+    ) : access === 'auth' ? (
+      <p data-testid="domain-empty-faces">{L.entryAuth}</p>
+    ) : access === 'web' ? (
+      <p data-testid="domain-empty-faces">{L.entryWeb}</p>
     ) : cls === 'internal' ? (
       <p data-testid="domain-empty-faces">{L.internalEntry}</p>
     ) : cls === 'stale' ? (

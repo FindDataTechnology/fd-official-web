@@ -27,7 +27,10 @@ const expected = demo?.expected;
 const media = demo?.media;
 const cold = demo?.cold_start;
 const agent = demo?.agent;
-const sandboxHref = `https://demo.finddatatech.cloud/chat?domain=${encodeURIComponent(d.id)}&prompt=${encodeURIComponent(demo?.prompt ?? '')}`;
+// Single locale-aware source for every prompt-fetching surface (sandbox link,
+// copy button, workspace channel); keeps copy and display in sync.
+const demoPrompt = isEn ? (demo?.prompt_en || demo?.prompt) : demo?.prompt;
+const sandboxHref = `https://demo.finddatatech.cloud/chat?domain=${encodeURIComponent(d.id)}&prompt=${encodeURIComponent(demoPrompt ?? '')}`;
 const marketHref = 'https://facet.finddatatech.cloud/';
 const back = getRelativeLocaleUrl(locale, 'domains');
 const L = isEn
@@ -87,11 +90,11 @@ const channelLabel = (c: string) => (c === 'workspace' ? L.workspace : c === 'sa
         <p class="ddemo-label">{L.request}</p>
         <div class="ddemo-request">
           <code>{pick(demo.prompt, demo.prompt_en)}</code>
-          <button type="button" class="ddemo-copy" data-copy={demo.prompt} data-label={L.copy} data-copied={L.copied}>{L.copy}</button>
+          <button type="button" class="ddemo-copy" data-copy={demoPrompt} data-label={L.copy} data-copied={L.copied}>{L.copy}</button>
         </div>
         <div class="ddemo-actions">
           {channels.map((c) => (
-            <a class={c === 'sandbox' ? 'ddemo-secondary' : 'ddemo-primary'} href={c === 'sandbox' ? sandboxHref : demo.entry.url}>
+            <a class={c === 'sandbox' ? 'ddemo-secondary' : 'ddemo-primary'} href={c === 'sandbox' ? sandboxHref : demo.entry.url} target="_blank" rel="noopener noreferrer">
               {channelLabel(c)} ↗
             </a>
           ))}
