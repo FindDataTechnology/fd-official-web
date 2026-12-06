@@ -2,6 +2,7 @@
 // One domain's solution page v2. Content comes from the committed
 // src/data/domains.json (derived at workspace level); this file only renders.
 import { getRelativeLocaleUrl } from 'astro:i18n';
+import { t } from '../i18n';
 import domainsData from '../data/domains.json';
 import DomainDemo from './DomainDemo.astro';
 import { cardEvidenceState } from '../lib/evidenceFilter';
@@ -114,6 +115,7 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
       <div class="dd-hero-cta">
         {canLink ? <a class="dd-cta" href={d.entry.url} target="_blank" rel="noopener noreferrer">{L.open} ↗</a> : null}
         {d.demo ? <a class="dd-ghost" href="#demo">{L.demo} ↓</a> : null}
+        <a class="dd-ghost" href={`https://facet.finddatatech.cloud/#/domains/${encodeURIComponent(d.id)}`} target="_blank" rel="noopener noreferrer">{t(locale, 'domains.facetLink')} ↗</a>
       </div>
     </div>
     <aside class="dd-hero-visual dd-console" data-kind={status.kind}>
