@@ -27,5 +27,5 @@
 
 ## 未做
 
-- 键盘 Tab 焦点逐个截图未做（同页 DOM 已确认两个同级 `<a>`，焦点轮廓沿用现有样式）。
+- 键盘 Tab：CDP 从 `.domain-card .open` 触发 Tab，`document.activeElement` 落到同卡 `.facet-cta`，`focusVisible=true`，`outline: solid 2px rgb(56,225,200)`；截图 `notes/official-card-links-2026-12-06-tab.png`。
 - 未 bump 部署 tag，未出片。
