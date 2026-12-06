@@ -5,6 +5,7 @@
 // distinct from the probe's "state"; only public/login are real links so a card
 // never drops the reader on a 401 JSON or an MCP endpoint.
 import { getRelativeLocaleUrl } from 'astro:i18n';
+import { t } from '../i18n';
 import domainsData from '../data/domains.json';
 
 interface Props {
@@ -53,6 +54,7 @@ const groups = domainsData.lines
         const intro = pick((d as { intro?: string }).intro ?? d.tagline, (d as { intro_en?: string }).intro_en);
         const taglineText = pick(d.tagline, d.tagline_en);
         return {
+          id: d.id,
           href: getRelativeLocaleUrl(locale, `domains/${d.id}`),
           name: pick(d.label, d.label_en),
           // tagline is "what it is"; the outcome below is "what you get". Both
@@ -92,7 +94,7 @@ const groups = domainsData.lines
         <ul class="domain-grid">
           {g.items.map((d) => (
             <li class={`domain-card${d.clickable ? '' : ' is-readonly'}`} data-status={d.filter}>
-              <a class="card-inner" href={d.href}>
+              <div class="card-inner">
                 {d.shot ? <span class="thumb-wrap"><img class="thumb" src={d.shot.src} alt={d.shot.alt_en || d.shot.alt} loading="lazy" /></span> : <span class="thumb-wrap thumb-empty" aria-hidden="true"></span>}
                 <span class="name lines-name">{d.name}</span>
                 {d.agent ? <span class="agent">{d.agent}</span> : null}
@@ -107,9 +109,10 @@ const groups = domainsData.lines
                     <span class="dot" aria-hidden="true" />
                     {d.status[isEn ? 'en' : 'zh']}
                   </span>
-                  <span class="open">{isEn ? 'Read the solution →' : '看完整方案 →'}</span>
+                  <a class="open" href={d.href}>{isEn ? 'Read the solution →' : '看完整方案 →'}</a>
                 </span>
-              </a>
+              </div>
+              <a class="facet-cta" href={`https://facet.finddatatech.cloud/#/domains/${encodeURIComponent(d.id)}`} target="_blank" rel="noopener noreferrer">{t(locale, 'domains.facetLink')} ↗</a>
             </li>
           ))}
         </ul>
@@ -169,7 +172,7 @@ const groups = domainsData.lines
     align-items: stretch;
   }
   ul.domain-grid .domain-card {
-    display: flex;
+    display: flex; flex-direction: column;
     background: var(--panel); border: 1px solid var(--border);
     border-radius: 12px; overflow: hidden;
     transition: border-color .15s, transform .15s;
@@ -177,7 +180,7 @@ const groups = domainsData.lines
   ul.domain-grid .domain-card:hover { border-color: var(--border-strong); }
   ul.domain-grid .domain-card.is-readonly { background: var(--bg-soft); }
   ul.domain-grid .domain-card .card-inner {
-    display: flex; flex-direction: column; gap: 7px;
+    display: flex; flex-direction: column; gap: 7px; flex: 1;
     padding: 14px; width: 100%; color: inherit; text-decoration: none;
   }
   ul.domain-grid .domain-card .card-inner:hover { text-decoration: none; }
@@ -218,7 +221,16 @@ const groups = domainsData.lines
   .badge-login .dot { background: var(--accent-2, #6aa6ff); }
   .badge-stale .dot { background: var(--muted); }
   .badge-internal .dot { background: var(--muted); }
-  ul.domain-grid .domain-card .open { font-family: var(--mono); font-size: 0.74rem; color: var(--accent-2, #6aa6ff); margin-left: auto; }
+  ul.domain-grid .domain-card .open {
+    font-family: var(--mono); font-size: 0.74rem; color: var(--accent-2, #6aa6ff);
+    margin-left: auto; text-decoration: none;
+  }
+  ul.domain-grid .domain-card .open:hover { text-decoration: underline; }
+  ul.domain-grid .domain-card .facet-cta {
+    padding: 0 14px 14px; font-family: var(--mono); font-size: 0.72rem;
+    color: var(--accent); text-decoration: none;
+  }
+  ul.domain-grid .domain-card .facet-cta:hover { text-decoration: underline; }
 
   @media (max-width: 560px) {
     ul.domain-grid { grid-template-columns: 1fr; }
