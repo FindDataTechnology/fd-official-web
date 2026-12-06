@@ -16,18 +16,14 @@ const { locale } = Astro.props;
 const isEn = locale === 'en';
 
 const pick = (zh: string, en: string | undefined) => (isEn ? en || zh : zh);
-const ACCESS: Record<string, { zh: string; en: string }> = {
-  public: { zh: '可直接打开', en: 'Open' },
-  login: { zh: '需登录', en: 'Sign-in' },
-  auth: { zh: '需登录', en: 'Sign-in' },
-  tool: { zh: '工具面 / API', en: 'Tool face / API' },
-  internal: { zh: '内部', en: 'Internal' },
-};
 const STATUS: Record<string, { zh: string; en: string }> = {
   available: { zh: '现在能试', en: 'Try now' },
   login: { zh: '需登录', en: 'Sign-in' },
   stale: { zh: '待复测', en: 'Needs re-check' },
   internal: { zh: '内部', en: 'Internal' },
+  web: { zh: '可直接打开', en: 'Open' },
+  none: { zh: '无公开入口', en: 'No public entry' },
+  unknown: { zh: '未知访问方式', en: 'Unknown access' },
 };
 const HOWTO = {
   zh: '怎么试：标「可直接打开 / 需登录」的点击进产品页；标「工具面 / API」的是给 agent 调用的接口，最快用一句话在 demo 沙箱试，或经 MCP 调用。',
@@ -62,11 +58,10 @@ const groups = domainsData.lines
           // payload reuses one sentence for both (bench · zh), print it once.
           tagline: taglineText && taglineText !== (outcome || intro) ? taglineText : '',
           intro,
-          access: (d as { access?: string }).access ?? 'login',
-          clickable: cls === 'available' || cls === 'login' || cls === 'stale',
+          access: (d as { access?: string }).access ?? '',
+          clickable: cls === 'available' || cls === 'login' || cls === 'stale' || cls === 'web',
           faces,
           usesCount,
-          badge: ACCESS[access] ?? ACCESS.login,
           filter,
           status: STATUS[filter] ?? STATUS.internal,
           agent: demo?.agent ? pick(demo.agent.name ?? '', demo.agent.name_en) : '',
