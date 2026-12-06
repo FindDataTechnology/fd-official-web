@@ -53,6 +53,7 @@ const groups = domainsData.lines
         const outcome = outcomes[0] ? pick(outcomes[0].zh, outcomes[0].en) : '';
         const intro = pick((d as { intro?: string }).intro ?? d.tagline, (d as { intro_en?: string }).intro_en);
         const taglineText = pick(d.tagline, d.tagline_en);
+        const accessValue = (d as { access?: string }).access ?? 'login';
         return {
           id: d.id,
           href: getRelativeLocaleUrl(locale, `domains/${d.id}`),
@@ -62,11 +63,11 @@ const groups = domainsData.lines
           // payload reuses one sentence for both (bench · zh), print it once.
           tagline: taglineText && taglineText !== (outcome || intro) ? taglineText : '',
           intro,
-          access: (d as { access?: string }).access ?? 'login',
+          access: accessValue,
           clickable: cls === 'available' || cls === 'login' || cls === 'stale',
           faces,
           usesCount,
-          badge: ACCESS[access] ?? ACCESS.login,
+          badge: ACCESS[accessValue] ?? ACCESS.login,
           filter,
           status: STATUS[filter] ?? STATUS.internal,
           agent: demo?.agent ? pick(demo.agent.name ?? '', demo.agent.name_en) : '',
