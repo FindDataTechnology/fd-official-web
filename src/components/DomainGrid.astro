@@ -7,6 +7,7 @@
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { t } from '../i18n';
 import domainsData from '../data/domains.json';
+import { coverageStats } from '../../scripts/domains-render.mjs';
 
 interface Props {
   locale: 'en' | 'zh';
@@ -32,6 +33,28 @@ const HOWTO = {
   zh: '怎么试：标「可直接打开 / 需登录」的点击进产品页；标「工具面 / API」的是给 agent 调用的接口，最快用一句话在 demo 沙箱试，或经 MCP 调用。',
   en: "'Open' / 'Sign-in' cards go to the real page; 'Tool face / API' cards are agent-callable interfaces — try them in one line at the demo sandbox, or call them over MCP.",
 };
+
+// Coverage stats (computed at build time from the committed domains.json)
+const coverage = coverageStats(domainsData);
+const COVERAGE_LABELS = isEn
+  ? {
+      total: 'Domains',
+      dossier: 'Dossier',
+      realRun: 'Real-run evidence',
+      demo: 'Runnable demo',
+      evidencePresent: 'Probe readings',
+      evidenceFresh: 'Fresh readings',
+      backing: 'Backed by pack/recipe',
+    }
+  : {
+      total: '可展示领域',
+      dossier: '有档案',
+      realRun: '真实运行证据',
+      demo: '可执行演示',
+      evidencePresent: '有探针读数',
+      evidenceFresh: '读数新鲜',
+      backing: '有套装背书',
+    };
 
 const groups = domainsData.lines
   .map((line) => ({
@@ -73,6 +96,40 @@ const groups = domainsData.lines
 ---
 
 <p class="page-note">{isEn ? HOWTO.en : HOWTO.zh}</p>
+
+<!-- Coverage stats row — compact, mono numbers, mint dot only for real-run evidence -->
+<div class="coverage-stats" data-testid="domains-coverage-stats">
+  <div class="coverage-row">
+    <span class="coverage-label">{COVERAGE_LABELS.total}</span>
+    <span class="coverage-value font-mono">{coverage.total}</span>
+  </div>
+  <div class="coverage-row">
+    <span class="coverage-label">{COVERAGE_LABELS.dossier}</span>
+    <span class="coverage-value font-mono">{coverage.dossier.covered}/{coverage.dossier.total}</span>
+  </div>
+  <div class="coverage-row real-run">
+    <span class="coverage-label">{COVERAGE_LABELS.realRun}</span>
+    <span class="coverage-value font-mono">{coverage.realRun.covered}/{coverage.realRun.total}</span>
+    <span class="mint-dot" aria-hidden="true"></span>
+  </div>
+  <div class="coverage-row">
+    <span class="coverage-label">{COVERAGE_LABELS.demo}</span>
+    <span class="coverage-value font-mono">{coverage.demo.covered}/{coverage.demo.total}</span>
+  </div>
+  <div class="coverage-row">
+    <span class="coverage-label">{COVERAGE_LABELS.evidencePresent}</span>
+    <span class="coverage-value font-mono">{coverage.evidencePresent.covered}/{coverage.evidencePresent.total}</span>
+  </div>
+  <div class="coverage-row">
+    <span class="coverage-label">{COVERAGE_LABELS.evidenceFresh}</span>
+    <span class="coverage-value font-mono">{coverage.evidenceFresh.covered}/{coverage.evidenceFresh.total}</span>
+  </div>
+  <div class="coverage-row">
+    <span class="coverage-label">{COVERAGE_LABELS.backing}</span>
+    <span class="coverage-value font-mono">{coverage.backing.covered}/{coverage.backing.total}</span>
+  </div>
+</div>
+
 <div class="dd-filters" role="group" aria-label={isEn ? 'Filter domains' : '筛选领域'}>
   <button type="button" data-filter="all" class="is-active">{isEn ? 'All' : '全部'}</button>
   <button type="button" data-filter="available">{isEn ? 'Try now' : '现在能试'}</button>
@@ -222,4 +279,23 @@ const groups = domainsData.lines
   ul.domain-grid .domain-card .facet-cta { margin-top: 4px; }
   ul.domain-grid .domain-card .facet-cta a { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); text-decoration: none; }
   ul.domain-grid .domain-card .facet-cta a:hover { text-decoration: underline; }
+
+  /* Coverage stats — compact row above filters, mono numbers, one mint accent */
+  .coverage-stats {
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center;
+    margin: 0 0 20px; padding: 10px 14px; border: 1px solid var(--border);
+    border-radius: 10px; background: var(--bg-soft); color: var(--muted);
+    font-size: 0.82rem; line-height: 1.5;
+  }
+  .coverage-row { display: inline-flex; align-items: center; gap: 6px; }
+  .coverage-label { font-size: 0.82rem; color: var(--muted); }
+  .coverage-value { font-family: var(--mono); color: var(--text); }
+  .coverage-row.real-run .mint-dot {
+    width: 7px; height: 7px; border-radius: 999px; background: var(--accent);
+    flex-shrink: 0; margin-left: 4px;
+  }
+  @media (max-width: 560px) {
+    .coverage-stats { gap: 10px; font-size: 0.78rem; }
+    .coverage-label { font-size: 0.78rem; }
+  }
 </style>
