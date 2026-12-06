@@ -40,6 +40,7 @@ const L = isEn
       see: 'What you should see', stuck: 'If it takes a while', next: 'Next',
       workspace: 'Open the demo workspace', product: 'Open the product', sandbox: 'Try in the sandbox (no login)',
       account: 'Demo account', source: 'Source', asOf: 'as of', shot: 'Captured', sample: 'Real output',
+      verified: 'Verified', evidence: 'Evidence',
       cold: 'First visit takes about', minutes: 'min', market: 'Find the bundle in the Facet market',
       nonMeasured: 'Declared copy, not a measured result', interfaceHint: 'Interface illustration',
       fallback: 'No public demo for this domain yet — it needs sign-in or is internal.',
@@ -50,6 +51,7 @@ const L = isEn
       see: '你应该看到', stuck: '如果慢', next: '下一步',
       workspace: '进入演示工作区', product: '打开产品页', sandbox: '免登录沙箱试',
       account: '演示账号', source: '来源', asOf: '截至', shot: '截图于', sample: '真实产物',
+      verified: '已验证', evidence: '证据',
       cold: '首次进入约', minutes: '分钟', market: '去谦面市场找套装',
       nonMeasured: '文案声明，非实测结果', interfaceHint: '界面示意',
       fallback: '这个领域暂不提供公开 demo——需要登录或属于内部能力。',
@@ -99,6 +101,15 @@ const channelLabel = (c: string) => (c === 'workspace' ? L.workspace : c === 'sa
             </a>
           ))}
         </div>
+        {channels.map((c) => {
+          const ev = demo.channel_evidence?.[c];
+          if (!ev) return null;
+          return (
+            <p class="ddemo-source">
+              {L.verified}: {ev.verified_at} · {L.evidence}: {ev.evidence}
+            </p>
+          );
+        })}
         {account ? (
           <p class="ddemo-account">
             {L.account}: <code>{account.email}</code> · <code>{account.password}</code>
