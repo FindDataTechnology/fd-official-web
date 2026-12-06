@@ -49,11 +49,17 @@ const groups = domainsData.lines
         const usesCount = ((d as { uses?: string[] }).uses ?? []).length;
         const demo = (d as { demo?: { agent?: { name?: string; name_en?: string } } }).demo;
         const outcomes = (d as { dossier?: { outcomes?: { zh: string; en?: string }[] } }).dossier?.outcomes ?? [];
+        const outcome = outcomes[0] ? pick(outcomes[0].zh, outcomes[0].en) : '';
+        const intro = pick((d as { intro?: string }).intro ?? d.tagline, (d as { intro_en?: string }).intro_en);
+        const taglineText = pick(d.tagline, d.tagline_en);
         return {
           href: getRelativeLocaleUrl(locale, `domains/${d.id}`),
           name: pick(d.label, d.label_en),
-          tagline: pick(d.tagline, d.tagline_en),
-          intro: pick((d as { intro?: string }).intro ?? d.tagline, (d as { intro_en?: string }).intro_en),
+          // tagline is "what it is"; the outcome below is "what you get". Both
+          // are card fields (openspec domain-card-field-parity) — but when the
+          // payload reuses one sentence for both (bench · zh), print it once.
+          tagline: taglineText && taglineText !== (outcome || intro) ? taglineText : '',
+          intro,
           access,
           clickable: access === 'public' || access === 'login',
           faces,
@@ -62,7 +68,7 @@ const groups = domainsData.lines
           filter,
           status: STATUS[filter] ?? STATUS.internal,
           agent: demo?.agent ? pick(demo.agent.name ?? '', demo.agent.name_en) : '',
-          outcome: outcomes[0] ? pick(outcomes[0].zh, outcomes[0].en) : '',
+          outcome,
           shot: (d as { demo?: { screens?: { src: string; alt: string; alt_en?: string }[] } }).demo?.screens?.[0] ?? null,
         };
       }),
@@ -90,6 +96,7 @@ const groups = domainsData.lines
                 {d.shot ? <span class="thumb-wrap"><img class="thumb" src={d.shot.src} alt={d.shot.alt_en || d.shot.alt} loading="lazy" /></span> : <span class="thumb-wrap thumb-empty" aria-hidden="true"></span>}
                 <span class="name lines-name">{d.name}</span>
                 {d.agent ? <span class="agent">{d.agent}</span> : null}
+                {d.tagline ? <span class="tagline">{d.tagline}</span> : null}
                 <span class="desc">{d.outcome || d.intro}</span>
                 {d.faces.length ? (
                   <span class="faces">{isEn ? 'Faces' : '对外形态'}: {d.faces.map((f: { kind: string }) => f.kind).join(' · ')}</span>
@@ -188,6 +195,10 @@ const groups = domainsData.lines
 
   ul.domain-grid .domain-card .name { font-weight: 700; font-family: var(--mono); color: var(--text); font-size: 0.98rem; line-height: 1.3; }
   ul.domain-grid .domain-card .agent { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); }
+  /* One muted line between the name and the outcome: "what it is" above
+     "what you get". Smaller and quieter than .desc so the two never read as
+     one paragraph. */
+  ul.domain-grid .domain-card .tagline { color: var(--muted); font-size: 0.78rem; line-height: 1.5; }
   ul.domain-grid .domain-card .desc { color: var(--muted); font-size: 0.9rem; line-height: 1.55; }
   ul.domain-grid .domain-card .faces,
   ul.domain-grid .domain-card .uses { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); opacity: 0.85; }
