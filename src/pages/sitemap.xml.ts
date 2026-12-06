@@ -48,9 +48,12 @@ export const GET: APIRoute = async () => {
     urls.push({ loc: `${SITE}/${p}/` });
   }
   // Domain dossiers exist in both locales (src/pages/domains/[id].astro + zh).
+  // Internal domains carry noindex in their page head; keeping them out of the
+  // sitemap too avoids a contradictory "indexable" signal.
   for (const d of domainsData.domains) {
-    urls.push({ loc: `${SITE}/domains/${d.id}` });
-    urls.push({ loc: `${SITE}/zh/domains/${d.id}` });
+    if (d.visibility === 'internal') continue;
+    urls.push({ loc: `${SITE}/domains/${d.id}/` });
+    urls.push({ loc: `${SITE}/zh/domains/${d.id}/` });
   }
 
   const collections = ['briefings', 'academy', 'research'] as const;
