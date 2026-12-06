@@ -13,7 +13,7 @@ export function evidenceState(checked_at: string | null | undefined, nowMs = Dat
   return nowMs - t <= FRESH_HOURS * 3600_000 ? "fresh" : "stale";
 }
 
-export type CardClassification = "available" | "stale" | "login" | "tool" | "internal";
+export type CardClassification = "available" | "stale" | "login" | "tool" | "internal" | "web" | "none" | "unknown";
 
 export function cardEvidenceState(d: {
   status?: { kind?: string; last_verified?: string | null; time_to_try_sec?: number | null } | null;
@@ -34,8 +34,12 @@ export function cardEvidenceState(d: {
   return _accessFallback(d.access);
 }
 
-function _accessFallback(access?: string): "available" | "login" | "tool" {
+function _accessFallback(access?: string): Exclude<CardClassification, "stale"> {
   if (access === "public") return "available";
   if (access === "tool") return "tool";
-  return "login";
+  if (access === "internal") return "internal";
+  if (access === "web") return "web";
+  if (access === "none") return "none";
+  if (access === "login" || access === "auth") return "login";
+  return "unknown";
 }
