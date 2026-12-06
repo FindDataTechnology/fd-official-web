@@ -1,0 +1,105 @@
+{
+  "id": 206,
+  "title": "财报面板 · 三大报表科目",
+  "version": 4,
+  "publishedAt": "2026-11-17T17:49:04.785254Z",
+  "refreshedAt": null,
+  "panels": [
+    {
+      "id": "chart-1",
+      "type": "table",
+      "title": "000001 · 2024 年度报告",
+      "svg": null,
+      "seriesCount": 0,
+      "note": "no-static-config"
+    },
+    {
+      "id": "chart-2",
+      "type": "table",
+      "title": "000001 · 2025 年度报告",
+      "svg": null,
+      "seriesCount": 0,
+      "note": "no-static-config"
+    },
+    {
+      "id": "chart-3",
+      "type": "table",
+      "title": "000019 · 2024 年度报告",
+      "svg": null,
+      "seriesCount": 0,
+      "note": "no-static-config"
+    },
+    {
+      "id": "chart-4",
+      "type": "table",
+      "title": "000019 · 2025 年度报告",
+      "svg": null,
+      "seriesCount": 0,
+      "note": "no-static-config"
+    },
+    {
+      "id": "chart-5",
+      "type": "table",
+      "title": "000048 · 2024 年度报告",
+      "svg": null,
+      "seriesCount": 0,
+      "note": "no-static-config"
+    },
+    {
+      "id": "chart-6",
+      "type": "table",
+      "title": "000048 · 2025 年度报告",
+      "svg": null,
+      "seriesCount": 0,
+      "note": "no-static-config"
+    },
+    {
+      "id": "chart-7",
+      "type": "table",
+      "title": "000505 · 2024 年度报告",
+      "svg": null,
+      "seriesCount": 0,
+      "note": "no-static-config"
+    },
+    {
+      "id": "chart-8",
+      "type": "table",
+      "title": "000505 · 2025 年度报告",
+      "svg": null,
+      "seriesCount": 0,
+      "note": "no-static-config"
+    },
+    {
+      "id": "chart-9",
+      "type": "table",
+      "title": "000592 · 2024 年度报告",
+      "svg": null,
+      "seriesCount": 0,
+      "note": "no-static-config"
+    },
+    {
+      "id": "chart-10",
+      "type": "table",
+      "title": "000592 · 2025 年度报告",
+      "svg": null,
+      "seriesCount": 0,
+      "note": "no-static-config"
+    },
+    {
+      "id": "chart-11",
+      "type": "table",
+      "title": "600519 · 2023 年度报告",
+      "svg": null,
+      "seriesCount": 0,
+      "note": "no-static-config"
+    },
+    {
+      "id": "chart-12",
+      "type": "table",
+      "title": "600965 · 2024 年度报告",
+      "svg": null,
+      "seriesCount": 0,
+      "note": "no-static-config"
+    }
+  ]
+}

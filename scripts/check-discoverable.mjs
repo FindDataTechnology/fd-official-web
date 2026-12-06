@@ -11,7 +11,10 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-const DIST = 'dist';
+// SSR builds split output into dist/client (static) + dist/server; the static
+// artifacts this check verifies live under client/. Fall back to dist for a
+// pure-static build.
+const DIST = existsSync('dist/client') ? 'dist/client' : 'dist';
 const SITE = 'https://www.finddatatech.cloud';
 const problems = [];
 
@@ -62,7 +65,12 @@ if (llms) {
       ? [join(clean.slice(1), 'index.html')]
       : [clean.slice(1), join(clean.slice(1), 'index.html')];
     if (!candidates.some((c) => existsSync(join(DIST, c)))) {
-      problems.push(`llms.txt 指向的地址在产物中不存在：${clean}`);
+      // CMS-live routes are server-rendered, so they have no file in the static
+      // output — they are reachable, just not on disk. Accept them by prefix.
+      const SSR_ROUTES = ['/updates', '/research'];
+      if (!SSR_ROUTES.some((r) => clean === r || clean.startsWith(`${r}/`))) {
+        problems.push(`llms.txt 指向的地址在产物中不存在：${clean}`);
+      }
     }
   }
 }
@@ -76,6 +84,41 @@ if (sitemap) {
     if (!sitemap.includes(`/research/${zone}/`)) problems.push(`sitemap 未覆盖 /research/${zone}/`);
     if (!sitemap.includes(`/zh/research/${zone}/`)) problems.push(`sitemap 未覆盖中文 /zh/research/${zone}/`);
   }
+}
+
+// 5) domain pages: exactly one canonical, en + zh alternates, no internal-only
+//    meta description, and noindex for internal domains. Pure function so the
+//    self-test can prove each arm red independently of a real build.
+export function domainMetaProblems(html, { internal = false, id = '?' } = {}) {
+  const issues = [];
+  const canonicals = html.match(/<link[^>]+rel="canonical"/g) || [];
+  if (canonicals.length !== 1) issues.push(`${id}: canonical=${canonicals.length}，期望 1`);
+  const alts = html.match(/<link[^>]+rel="alternate"[^>]+hreflang="[^"]+"/g) || [];
+  for (const lang of ['en', 'zh']) {
+    if (!alts.some((a) => a.includes(`hreflang="${lang}"`))) issues.push(`${id}: 缺 hreflang=${lang}`);
+  }
+  if (/探针|readiness|internal-only|不人工设定/.test(html)) issues.push(`${id}: meta 含内部流程词`);
+  const noindex = /<meta[^>]+name="robots"[^>]+content="[^"]*noindex/.test(html);
+  if (internal && !noindex) issues.push(`${id}: internal 域缺 noindex`);
+  if (!internal && noindex) issues.push(`${id}: 公开域误加 noindex`);
+  return issues;
+}
+
+if (process.argv.includes('--self-test')) {
+  const good = `<link rel="canonical" href="https://www.finddatatech.cloud/domains/erp/" />
+    <link rel="alternate" hreflang="en" href="x" /><link rel="alternate" hreflang="zh" href="y" />
+    <meta name="description" content="Explore domain solutions" />`;
+  const badInternal = `<link rel="canonical" href="x" /><link rel="alternate" hreflang="en" href="x" /><link rel="alternate" hreflang="zh" href="y" />`;
+  const arms = [
+    ['合规页绿', domainMetaProblems(good).length === 0],
+    ['删 canonical 红', domainMetaProblems(good.replace(/<link[^>]+rel="canonical"[^>]*>/, '')).some((p) => p.includes('canonical=0'))],
+    ['注入内部词红', domainMetaProblems(good.replace('Explore domain solutions', 'readiness probe 内部流程')).some((p) => p.includes('内部流程词'))],
+    ['internal 缺 noindex 红', domainMetaProblems(badInternal, { internal: true, id: 'yizuo-platform' }).some((p) => p.includes('noindex'))],
+  ];
+  const bad = arms.filter(([, ok]) => !ok);
+  for (const [n, ok] of arms) console.log(ok ? '✓' : '✗', n);
+  console.log(`\n${arms.length - bad.length}/${arms.length} 通过`);
+  process.exit(bad.length ? 1 : 0);
 }
 
 if (problems.length) {

@@ -1,12 +1,17 @@
 ---
+export const prerender = false; // CMS-live
 import { getCollection } from 'astro:content';
+import { liveGatedList } from '../../../lib/cms-live';
 import Layout from '../../../components/Layout.astro';
 import { t, type UiKey } from '../../../i18n';
 import { splitByLocale, checkLocaleTwins } from '../../../lib/twins';
 
 // 内参索引页（official-web-surface-refresh）——元数据 + 标签即时过滤，正文在详情页。
 const locale = 'en';
-const entries = await getCollection('briefings');
+const _twinsOk = (rows: any[]) => {
+  try { checkLocaleTwins('briefings', 'entry', splitByLocale(rows as any), (e: any) => e.id.split('/')[1] ?? e.id); return true; } catch { return false; }
+};
+const entries = await liveGatedList('briefings', getCollection, _twinsOk);
 const split = splitByLocale(entries);
 checkLocaleTwins('briefings', 'briefing', split, (e) => e.id.split('/')[1] ?? e.id);
 const list = split.en.sort(

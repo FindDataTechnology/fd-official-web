@@ -1,14 +1,20 @@
 ---
+export const prerender = false; // CMS-live: publish in Strapi → refresh shows it, no rebuild
 import { getCollection } from 'astro:content';
 import Layout from '../components/Layout.astro';
 import LineMark from '../components/LineMark.astro';
 import { PRODUCT_LINES, LADDER_CHARS } from '../content.config';
+import { liveUpdates } from '../lib/cms-live';
 import { t, type UiKey } from '../i18n';
 
 // 项目动态（official-web-surface-refresh）——CMS 编辑发布的条目，单条目双语
 // 字段，一条一个日期事实。布局是日志栅格：日期左栏 + 月份分隔 + 线过滤。
 const locale = 'en';
-const entries = (await getCollection('updates')).sort(
+// Live from the CMS; fall back to the build snapshot when the CMS is unreachable
+// so a CMS outage degrades to "last build" instead of a blank page.
+const entries = (
+  (await liveUpdates()) ?? (await getCollection('updates'))
+).sort(
   (a, b) => b.data.date.localeCompare(a.data.date) || a.id.localeCompare(b.id),
 );
 const title = t(locale, 'updates.title') + ' — FindData Technology';
@@ -54,7 +60,7 @@ const lineIndex = (l: string) => PRODUCT_LINES.indexOf(l as (typeof PRODUCT_LINE
             </button>
           ))}
         </nav>
-        <div class="log" id="update-log">
+        <div class="log" id="update-log" data-locale="en" data-newest={entries[0]?.data.date ?? ""}>
           {months.map((month) => (
             <section class="log-month" data-month={month.key}>
               <h2 class="log-month-title">{monthLabel(month.key)}</h2>
@@ -98,6 +104,9 @@ const lineIndex = (l: string) => PRODUCT_LINES.indexOf(l as (typeof PRODUCT_LINE
             </section>
           ))}
         </div>
+        <p class="log-fallback" id="content-fallback" role="status" hidden>
+          {t(locale, 'updates.snapshotFallback')}
+        </p>
         <p class="log-empty" hidden>
           {t(locale, 'updates.empty')}
         </p>
@@ -112,11 +121,13 @@ const lineIndex = (l: string) => PRODUCT_LINES.indexOf(l as (typeof PRODUCT_LINE
   // Progressive enhancement: the full log renders server-side; filtering only
   // hides rows and mirrors the choice into ?line= so the view is shareable.
   const chips = document.querySelectorAll<HTMLButtonElement>('.log-chip');
-  const rows = document.querySelectorAll<HTMLElement>('.log-entry');
-  const monthBlocks = document.querySelectorAll<HTMLElement>('.log-month');
   const empty = document.querySelector<HTMLElement>('.log-empty');
 
   const apply = (line: string) => {
+    // Re-query each call: the runtime refresh below replaces #update-log's DOM,
+    // so a NodeList captured once would go stale after a live re-render.
+    const rows = document.querySelectorAll<HTMLElement>('.log-entry');
+    const monthBlocks = document.querySelectorAll<HTMLElement>('.log-month');
     let visible = 0;
     rows.forEach((row) => {
       const match = line === 'all' || row.dataset.line === line;
@@ -145,6 +156,94 @@ const lineIndex = (l: string) => PRODUCT_LINES.indexOf(l as (typeof PRODUCT_LINE
       apply(line);
     }),
   );
+
+  // Runtime refresh (serve-xingyan-updates-at-runtime): the log above is the
+  // build-time snapshot. Content edits in the CMS should show WITHOUT a full
+  // rebuild — fetch the live list from the edge /content proxy and, only when
+  // it carries a newer entry than what was baked, re-render in place. A 3s
+  // timeout and any failure (offline, 5xx, proxy down) leave the snapshot
+  // untouched and show the notice below: the page never goes blank and never
+  // 500s because the CMS is unreachable.
+  const log = document.getElementById('update-log');
+  const fallback = document.querySelector<HTMLElement>('.log-fallback');
+  if (log) {
+    const locale = log.dataset.locale === 'zh' ? 'zh' : 'en';
+    const bakedNewest = log.dataset.newest ?? '';
+    const titleKey = locale === 'zh' ? 'title_zh' : 'title_en';
+    const sumKey = locale === 'zh' ? 'summary_zh' : 'summary_en';
+    // Reuse the server-rendered chip chrome (line mark + label) per line so the
+    // JS render stays byte-identical to the static one.
+    const chipByLine = new Map<string, string>();
+    document.querySelectorAll<HTMLButtonElement>('.log-chip').forEach((c) => {
+      const line = c.dataset.line ?? '';
+      if (line !== 'all') chipByLine.set(line, c.innerHTML);
+    });
+    const monthOf = (d: string) => d.slice(0, 7);
+    const esc = (s: string) =>
+      s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch] as string);
+    const showFallback = () => {
+      if (fallback) fallback.hidden = false;
+    };
+    const hideFallback = () => {
+      if (fallback) fallback.hidden = true;
+    };
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 3000);
+
+    fetch('/content/api/updates?pagination%5BpageSize%5D=60&sort%5B0%5D=date:desc', {
+      headers: { accept: 'application/json' },
+      signal: controller.signal,
+    })
+      .then((r) => {
+        if (!r.ok) throw new Error(`content ${r.status}`);
+        return r.json();
+      })
+      .then((j) => {
+        // Strapi v5 returns `attributes`; the edge passthrough may already be
+        // flat (cms-live.ts). Accept both so the card mapping is one shape.
+        const raw: Array<Record<string, any>> = Array.isArray(j?.data) ? j.data : [];
+        const data: Array<Record<string, string>> = raw
+          .map((e) => (e && e.attributes ? e.attributes : e))
+          .filter((e) => typeof e?.date === 'string' && e.date);
+        if (!data.length) {
+          showFallback();
+          return;
+        }
+        // Same-day edits must still refresh; only an older live head is stale.
+        if (bakedNewest && data[0].date < bakedNewest) {
+          hideFallback();
+          return;
+        }
+        const months = new Map<string, Array<Record<string, string>>>();
+        for (const e of data) {
+          const k = monthOf(e.date);
+          (months.get(k) ?? months.set(k, []).get(k))!.push(e);
+        }
+        const html = [...months.entries()]
+          .map(([k, list]) => {
+            const items = list
+              .map((e) => {
+                const mark = chipByLine.get(e.line) ?? esc(e.line);
+                const ver = e.version ? `<span class="log-ver">${esc(e.version)}</span>` : '';
+                const title = e.url
+                  ? `<a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e[titleKey] ?? '')}</a>`
+                  : esc(e[titleKey] ?? '');
+                return `<li class="log-entry" data-line="${esc(e.line)}"><time class="log-date" datetime="${esc(e.date)}">${esc(e.date.slice(5))}</time><div class="log-body"><p class="log-head"><span class="log-line">${mark}</span><span class="log-kind">${esc(e.kind ?? '')}</span>${ver}</p><p class="log-title">${title}</p><p class="log-sum">${esc(e[sumKey] ?? '')}</p></div></li>`;
+              })
+              .join('');
+            return `<section class="log-month" data-month="${esc(k)}"><h2 class="log-month-title">${esc(k)}</h2><ol class="log-entries">${items}</ol></section>`;
+          })
+          .join('');
+        log.innerHTML = html;
+        hideFallback();
+        // Re-bind filtering onto the freshly rendered rows.
+        apply(new URLSearchParams(location.search).get('line') ?? 'all');
+      })
+      .catch(() => {
+        showFallback();
+      })
+      .finally(() => window.clearTimeout(timeout));
+  }
 </script>
 
 <style>
@@ -261,6 +360,14 @@ const lineIndex = (l: string) => PRODUCT_LINES.indexOf(l as (typeof PRODUCT_LINE
     color: var(--muted);
     font-family: var(--mono);
     font-size: 0.85rem;
+  }
+  .log-fallback {
+    border-left: 2px solid var(--accent);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    margin: 14px 0 0;
+    padding: 6px 0 6px 12px;
   }
   @media (max-width: 620px) {
     .log-entry {

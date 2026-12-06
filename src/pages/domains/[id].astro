@@ -10,8 +10,15 @@ const { domain } = Astro.props as { domain: any };
 const locale = 'en';
 const title = `${domain.label_en || domain.label} — FindData Technology`;
 const description = domain.tagline_en || domain.tagline;
+const canonical = `https://www.finddatatech.cloud/domains/${domain.id}/`;
+const alternates = [
+  { hreflang: 'en', href: canonical },
+  { hreflang: 'zh', href: `https://www.finddatatech.cloud/zh/domains/${domain.id}/` },
+  { hreflang: 'x-default', href: canonical },
+];
+const noindex = domain.visibility === 'internal';
 ---
 
-<Layout locale={locale} title={title} description={description}>
+<Layout locale={locale} title={title} description={description} canonical={canonical} alternates={alternates} noindex={noindex}>
   <DomainDetail locale="en" domain={domain} />
 </Layout>

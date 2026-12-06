@@ -38,6 +38,7 @@ const L = isEn
       workspace: 'Open the demo workspace', product: 'Open the product', sandbox: 'Try in the sandbox (no login)',
       account: 'Demo account', source: 'Source', asOf: 'as of', shot: 'Captured', sample: 'Real output',
       cold: 'First visit takes about', minutes: 'min', market: 'Find the bundle in the Facet market',
+      nonMeasured: 'Declared copy, not a measured result', interfaceHint: 'Interface illustration',
       fallback: 'No public demo for this domain yet — it needs sign-in or is internal.',
     }
   : {
@@ -47,6 +48,7 @@ const L = isEn
       workspace: '进入演示工作区', product: '打开产品页', sandbox: '免登录沙箱试',
       account: '演示账号', source: '来源', asOf: '截至', shot: '截图于', sample: '真实产物',
       cold: '首次进入约', minutes: '分钟', market: '去谦面市场找套装',
+      nonMeasured: '文案声明，非实测结果', interfaceHint: '界面示意',
       fallback: '这个领域暂不提供公开 demo——需要登录或属于内部能力。',
     };
 const channelLabel = (c: string) => (c === 'workspace' ? L.workspace : c === 'sandbox' ? L.sandbox : L.product);
@@ -101,7 +103,7 @@ const channelLabel = (c: string) => (c === 'workspace' ? L.workspace : c === 'sa
         ) : null}
         {cold ? (
           <p class="ddemo-note">
-            {L.stuck}: {L.cold} {Math.round((cold.typical_sec ?? 120) / 60)} {L.minutes}. {pick(cold.message_zh, cold.message_en)}
+            {L.stuck}: {cold.typical_sec! > 0 ? <>{L.cold} {Math.round(cold.typical_sec / 60)} {L.minutes}. </> : null}{pick(cold.message_zh, cold.message_en)}
           </p>
         ) : null}
       </div>
@@ -138,19 +140,26 @@ const channelLabel = (c: string) => (c === 'workspace' ? L.workspace : c === 'sa
         ) : screens.length ? (
           <figure class="ddemo-shot">
             <img src={shotSrc} alt={pick(screens[0].alt, screens[0].alt_en)} loading="lazy" />
-            <figcaption>{L.shot} {screens[0].captured_at} · {pick(screens[0].alt, screens[0].alt_en)}</figcaption>
+            <figcaption>{L.shot} {screens[0].captured_at} · {pick(screens[0].alt, screens[0].alt_en)} · {L.interfaceHint}</figcaption>
           </figure>
         ) : expected ? (
-          <p class="ddemo-note">{pick(expected.zh, expected.en)}</p>
-        ) : null}
+          <div>
+            <p class="ddemo-note">{pick(expected.zh, expected.en)}</p>
+            <p class="ddemo-source">
+              {L.source}: {expected.source}{String(expected.source).includes(expected.as_of) ? null : <> · {L.asOf} {expected.as_of}</>} · {L.nonMeasured}
+            </p>
+          </div>
+        ) : (
+          <p class="ddemo-note" data-testid="domain-empty-expected">{isEn ? 'Real return samples have not been collected yet; content below is not a verified result.' : '尚未采集到真实返回样例；标题下的内容不是实测结果。'}</p>
+        )}
       </div>
     </div>
 
     <footer class="ddemo-next">
       <p class="ddemo-label">{L.next}</p>
       <p>
-        {d.backing?.packs?.length ? (
-          <>{isEn ? 'Installable bundle: ' : '可装套装：'}<strong>{d.backing.packs.join(' · ')}</strong> · <a href={marketHref} target="_blank" rel="noopener noreferrer">{L.market} ↗</a></>
+        {d.backing?.packs?.length || (d.backing?.packBindings?.length ?? 0) ? (
+          <>{isEn ? 'Installable bundle: ' : '可装套装：'}<strong>{(d.backing?.packBindings ?? []).length ? d.backing.packBindings.map((b: any) => b.displayName).join(' · ') : d.backing.packs.map((p: any) => typeof p === 'string' ? p : p.displayName || p.packId || '').filter(Boolean).join(' · ')}</strong> · <a href={marketHref} target="_blank" rel="noopener noreferrer">{L.market} ↗</a></>
         ) : (
           <a href={demo.entry.url}>{channelLabel(channels[0])} ↗</a>
         )}

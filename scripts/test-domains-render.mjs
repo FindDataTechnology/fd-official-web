@@ -1,6 +1,9 @@
 // node --test scripts/test-domains-render.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
 import { groupDomains, domainById, evidenceState, backingKind } from './domains-render.mjs';
 
 const payload = {
@@ -43,3 +46,107 @@ test('backingKind never invents a bundle', () => {
   assert.equal(backingKind({ kind: 'none', packs: [], recipe: null }), 'none');
   assert.equal(backingKind(null), 'none');
 });
+
+// --- DomainGrid card link structure -----------------------------------------
+// The Astro template has one <li> inside the map, so this is a template check,
+// not a 16-card DOM count. It still catches the real failure mode: an <a>
+// inside the card's <a>, or the same href rendered twice.
+export function extractCardBlock(source) {
+  const match = source.match(/<li\b[^>]*domain-card[\s\S]*?<\/li>/);
+  if (!match) throw new Error('DomainGrid.astro: card <li> block not found');
+  return match[0];
+}
+
+export function auditCardBlock(block, { requireFacet = true } = {}) {
+  const tags = [...block.matchAll(/<\/?a\b[^>]*>/gi)].map((m) => m[0]);
+  const issues = [];
+  let depth = 0;
+  for (const tag of tags) {
+    if (/^<\/a/i.test(tag)) {
+      if (depth === 0) issues.push('unbalanced </a>');
+      else depth -= 1;
+    } else {
+      if (depth > 0) issues.push('nested <a>: an anchor is already open');
+      depth += 1;
+    }
+  }
+  if (depth !== 0) issues.push(`unclosed <a> (depth ${depth})`);
+
+  const anchors = tags.filter((tag) => !/^<\/a/i.test(tag));
+  const hrefs = anchors.map((tag) => {
+    const m = tag.match(/href=(?:"([^"]*)"|\{([^}]*)\})/);
+    return m ? (m[1] ?? m[2] ?? '') : '';
+  });
+  const facetHrefs = hrefs.filter((href) => href.includes('facet.finddatatech.cloud/#/domains/'));
+  const localHrefs = hrefs.filter((href) => !href.includes('facet.finddatatech.cloud/#/domains/'));
+  const seen = new Set();
+  for (const href of hrefs) {
+    if (!href) continue;
+    if (seen.has(href)) issues.push(`duplicate href: ${href}`);
+    seen.add(href);
+  }
+  if (requireFacet) {
+    if (anchors.length !== 2) issues.push(`expected 2 anchors, found ${anchors.length}`);
+    if (facetHrefs.length !== 1) issues.push(`expected 1 facet anchor, found ${facetHrefs.length}`);
+    if (localHrefs.length !== 1) issues.push(`expected 1 local detail anchor, found ${localHrefs.length}`);
+  }
+  return { anchors: anchors.length, facetHrefs: facetHrefs.length, localHrefs: localHrefs.length, issues };
+}
+
+const SELF_TEST = {
+  nested: '<li class="domain-card"><a href="local"><a href="https://facet.finddatatech.cloud/#/domains/a">facet</a></a></li>',
+  sibling: '<li class="domain-card"><div><a href="local">local</a></div><a href="https://facet.finddatatech.cloud/#/domains/a">facet</a></li>',
+  single: '<li class="domain-card"><div><a href="local">local</a></div></li>',
+};
+
+test('card link audit rejects nested anchors and duplicate facet links', () => {
+  const nested = auditCardBlock(SELF_TEST.nested);
+  assert.ok(nested.issues.some((x) => x.includes('nested <a>')));
+  const sibling = auditCardBlock(SELF_TEST.sibling);
+  assert.deepEqual(sibling.issues, []);
+});
+
+test('card link audit requires the local detail and one facet link', () => {
+  const single = auditCardBlock(SELF_TEST.single);
+  assert.ok(single.issues.some((x) => x.includes('expected 2 anchors')));
+  assert.equal(single.facetHrefs, 0);
+});
+
+function runSelfTest() {
+  const cases = [
+    ['nested + duplicate facet', SELF_TEST.nested, false],
+    ['sibling local + facet', SELF_TEST.sibling, true],
+    ['single local (feature not landed)', SELF_TEST.single, false],
+  ];
+  let failed = 0;
+  for (const [name, block, wantGreen] of cases) {
+    const { issues } = auditCardBlock(block);
+    const green = issues.length === 0;
+    const ok = green === wantGreen;
+    console.log(`${ok ? '✓' : '✗'} ${name}: ${green ? 'green' : 'red'}${issues.length ? ` (${issues.join('; ')})` : ''}`);
+    if (!ok) failed += 1;
+  }
+  if (failed) {
+    console.error(`self-test 失败 ${failed}/${cases.length}`);
+    return 1;
+  }
+  console.log(`self-test 绿 (${cases.length}/${cases.length})`);
+  return 0;
+}
+
+function runCheck() {
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+  const source = readFileSync(resolve(root, 'src/components/DomainGrid.astro'), 'utf8');
+  const block = extractCardBlock(source);
+  const result = auditCardBlock(block);
+  console.log(`card template: ${result.anchors} anchors · facet ${result.facetHrefs} · local ${result.localHrefs}`);
+  if (result.issues.length) {
+    for (const issue of result.issues) console.error(`✗ ${issue}`);
+    return 1;
+  }
+  console.log('✓ card links legal: one local detail + one facet link, no nesting');
+  return 0;
+}
+
+if (process.argv.includes('--self-test')) process.exit(runSelfTest());
+if (process.argv.includes('--check')) process.exit(runCheck());

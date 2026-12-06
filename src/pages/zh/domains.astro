@@ -6,11 +6,18 @@ import { t } from '../../i18n';
 // 领域解决方案（中文面）——每个规划中的领域一条入口，按产品线分组。
 // 目录与「可试」读数在工作区侧生成（见 openspec/changes/domain-catalog-display），本页只渲染。
 const locale = 'zh';
+const description = t(locale, 'domains.metaDescription');
 const title = `${t(locale, 'domains.title')} — FindData Technology`;
+const canonical = 'https://www.finddatatech.cloud/zh/domains/';
+const alternates = [
+  { hreflang: 'en', href: 'https://www.finddatatech.cloud/domains/' },
+  { hreflang: 'zh', href: canonical },
+  { hreflang: 'x-default', href: 'https://www.finddatatech.cloud/domains/' },
+];
 ---
 
-<Layout locale={locale} title={title} description={t(locale, 'domains.sub')}>
+<Layout locale={locale} title={title} description={description} canonical={canonical} alternates={alternates}>
   <h1 class="page">{t(locale, 'domains.title')}</h1>
-  <p class="page-sub">{t(locale, 'domains.sub')}</p>
+  <p class="page-sub">{description}</p>
   <DomainGrid locale="zh" />
 </Layout>

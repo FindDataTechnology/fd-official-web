@@ -96,12 +96,34 @@ echo "== deploy: rsync -> $DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH =="
 if [ "$DEPLOY_HOST" = "127.0.0.1" ] || [ "$DEPLOY_HOST" = "localhost" ] || [ "$DEPLOY_HOST" = "$(hostname)" ] || [ "$DEPLOY_HOST" = "$(hostname -s)" ]; then
   DEPLOY_DIR="$(dirname "$DEPLOY_PATH")"
   rm -rf "$DEPLOY_DIR/dist.prev" && cp -r "$DEPLOY_PATH" "$DEPLOY_DIR/dist.prev"
-  rsync -a --delete "$WORK/dist/" "$DEPLOY_PATH/"
+  rsync -a --delete "$WORK/dist/client/" "$DEPLOY_PATH/"
 else
   sshpass -p "$FD_WEB_DEPLOY_PASS" ssh -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_HOST" \
     'rm -rf '"$(dirname "$DEPLOY_PATH")"'/dist.prev && cp -r '"$DEPLOY_PATH"' '"$(dirname "$DEPLOY_PATH")"'/dist.prev'
   sshpass -p "$FD_WEB_DEPLOY_PASS" rsync -a --delete -e "ssh -o StrictHostKeyChecking=no" \
-    "$WORK/dist/" "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
+    "$WORK/dist/client/" "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
+fi
+
+# ── SSR service (serve-*-at-runtime) ────────────────────────────────────────
+# The CMS-driven routes (updates, research/*) are prerender=false, so dist/
+# splits into client/ (static) + server/ (an on-demand Node app). Static files
+# stay served by Caddy from dist/client; the CMS routes reverse-proxy to this
+# long-lived server. Restart it here so a deploy also ships new server code.
+SSR_NAME="fd-web-ssr"
+SSR_PORT="${SSR_PORT:-8899}"
+SSR_DIR="$WORK/dist/server"
+if [ -f "$SSR_DIR/entry.mjs" ]; then
+  echo "== SSR service: $SSR_NAME on 127.0.0.1:$SSR_PORT =="
+  docker rm -f "$SSR_NAME" >/dev/null 2>&1 || true
+  docker run -d --name "$SSR_NAME" --restart unless-stopped --network host \
+    -e HOST=127.0.0.1 -e PORT="$SSR_PORT" \
+    -e STRAPI_URL="${STRAPI_URL:-}" -e STRAPI_READ_TOKEN="${STRAPI_READ_TOKEN:-}" \
+    -e NODE_ENV=production \
+    -v "$WORK":/app:ro -w /app "$NODE_IMAGE" node dist/server/entry.mjs >/dev/null
+  sleep 2
+  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 8 "http://127.0.0.1:$SSR_PORT/updates/" || echo 000)
+  echo "   SSR /updates/ -> $code"
+  [ "$code" = "200" ] || { echo "SSR service did not come up (see: docker logs $SSR_NAME)" >&2; exit 1; }
 fi
 echo "== $(date -u +%FT%TZ) deploy done: $(git -C "$WORK" rev-parse --short=8 HEAD) =="
 # 裸域 finddatatech.cloud 打不开是另一个独立问题（证书不含裸域），与发版无关：

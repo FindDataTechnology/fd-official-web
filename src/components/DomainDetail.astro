@@ -2,8 +2,10 @@
 // One domain's solution page v2. Content comes from the committed
 // src/data/domains.json (derived at workspace level); this file only renders.
 import { getRelativeLocaleUrl } from 'astro:i18n';
+import { t } from '../i18n';
 import domainsData from '../data/domains.json';
 import DomainDemo from './DomainDemo.astro';
+import { cardEvidenceState } from '../lib/evidenceFilter';
 
 interface Props {
   locale: 'en' | 'zh';
@@ -33,6 +35,7 @@ const L = isEn
       included: 'What is included', demo: 'Try it', boundaries: 'Boundaries', faq: 'FAQ',
       exchange: 'One real run', related: 'Related domains', status: 'Status',
       available: 'Available', internal: 'Internal', stale: 'Needs re-check',
+      web: 'Open', none: 'No public entry', unknown: 'Unknown access', tool: 'Tool face / API', login: 'Sign-in',
       lastVerified: 'Last verified', never: 'not yet verified', time: 'First warm-up',
       minutes: 'min', packs: 'packs', skills: 'skills', mcp: 'MCP', tools: 'tools',
       source: 'Source', entry: 'Entry', open: 'Open', internalEntry: 'Internal trial — no public entry is offered yet.',
@@ -47,6 +50,7 @@ const L = isEn
       included: '包含什么', demo: '现场试', boundaries: '边界与不做', faq: '常见问题',
       exchange: '一次真实运行', related: '相关领域', status: '状态',
       available: '可用', internal: '内部', stale: '待复测',
+      web: '可直接打开', none: '无公开入口', unknown: '未知访问方式', tool: '工具面 / API', login: '需登录',
       lastVerified: '上次实测', never: '尚未实测', time: '首次准备',
       minutes: '分钟', packs: '套装', skills: '技能', mcp: 'MCP', tools: '工具',
       source: '来源', entry: '入口', open: '打开', internalEntry: '内部试用，暂不提供对外入口。',
@@ -55,7 +59,16 @@ const L = isEn
       ask: '发这句话', run: '一次真实运行', seeTutorial: '看完整走法', noRun: '能力摘要',
       distinct: '不同之处', solves: '它解决什么', evidence: '证据', uses: '用到的能力域', noFace: '没有独立门脸——通过下面的入口可达。',
     };
-const statusLabel = status.kind === 'available' ? L.available : status.kind === 'stale' ? L.stale : L.internal;
+const cls = cardEvidenceState(d as any);
+const access = d.access as string | undefined;
+const statusLabel = cls === 'available' ? L.available
+  : cls === 'stale' ? L.stale
+  : cls === 'internal' ? L.internal
+  : access === 'web' ? L.web
+  : access === 'none' ? L.none
+  : access === 'tool' ? L.tool
+  : ['public', 'login', 'auth'].includes(access ?? '') ? L.login
+  : L.unknown;
 const heroFallback = pick(d.dossier?.outcomes?.[0]?.zh, d.dossier?.outcomes?.[0]?.en)
   || (d.demo?.sample ? pick(d.demo.sample.body, d.demo.sample.body_en).slice(0, 180) : '')
   || pick(d.tagline, d.tagline_en);
@@ -73,7 +86,7 @@ const heroSource = heroSample
     ? heroSample.source
     : `${heroSample.source} · ${heroSample.as_of}`
   : lineLabel;
-const canLink = status.kind === 'available' && (d.access === 'public' || d.access === 'login');
+const canLink = cls === 'available' && (d.access === 'public' || d.access === 'login');
 // Three orthogonal axes (decouple-capability-solution-faces). A solution's door
 // is its `faces`; an empty list means "no standalone front door", which is NOT
 // the same as an internal capability.
@@ -93,6 +106,7 @@ const faceLabel = (kind: string) => pick(FACE_LABEL[kind]?.zh, FACE_LABEL[kind]?
 const uses: string[] = d.uses ?? [];
 const capById = new Map<string, any>(((domainsData as any).capabilities ?? []).map((c: any) => [c.id, c]));
 const usedCaps = uses.map((id) => capById.get(id)).filter(Boolean);
+const usesReason: { zh?: string; en?: string } | null = dossier?.uses_reason ?? null;
 const distinct = d.distinct ? pick(d.distinct.zh, d.distinct.en) : '';
 const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; evidence_en?: string }[] = d.solves ?? [];
 ---
@@ -112,7 +126,7 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
       <div class="dd-hero-cta">
         {canLink ? <a class="dd-cta" href={d.entry.url} target="_blank" rel="noopener noreferrer">{L.open} ↗</a> : null}
         {d.demo ? <a class="dd-ghost" href="#demo">{L.demo} ↓</a> : null}
-        <a class="dd-ghost" href={`https://facet.finddatatech.cloud/#/domains/${encodeURIComponent(d.id)}`} target="_blank" rel="noopener noreferrer">{isEn ? 'Open in Facet ↗' : '在谦面查看完整方案 ↗'}</a>
+        <a class="dd-ghost" href={`https://facet.finddatatech.cloud/#/domains/${encodeURIComponent(d.id)}`} target="_blank" rel="noopener noreferrer">{t(locale, 'domains.facetLink')} ↗</a>
       </div>
     </div>
     <aside class="dd-hero-visual dd-console" data-kind={status.kind}>
@@ -160,13 +174,16 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
     </section>
   ) : null}
 
+  {/* 九段第 4 段「怎么做到」（spec domain-solution-surface:95）。数据早就在载荷里
+      （`dossier.how_it_works`，16 域齐备、每域 3 步 zh/en），2026-12-03 的改版只删了
+      渲染块没删数据，于是九段在这里断了第三个月——顺序闸 `check_domain_section_order.py`
+      正因此判红。这里按载荷原样渲染，不做二次派生：SPA 的「三步解法」是带 evidence 的
+      另一种形状，两者不是同一段。 */}
   {dossier?.how_it_works?.length ? (
     <section class="dd-block dd-how-block">
       <h2>{L.how}</h2>
-      <ol class="dd-how">
-        {dossier.how_it_works.map((s: any, i: number) => (
-          <li><span class="dd-num">{i + 1}</span><span>{pick(s.zh, s.en)}</span></li>
-        ))}
+      <ol class="dd-how-list">
+        {dossier.how_it_works.map((s2: any) => <li>{pick(s2.zh, s2.en)}</li>)}
       </ol>
     </section>
   ) : null}
@@ -199,7 +216,12 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
         {dossier.boundaries.map((b: any) => <li>{pick(b.zh, b.en)}</li>)}
       </ul>
     </section>
-  ) : null}
+  ) : (
+    <section class="dd-block dd-boundaries" data-testid="domain-empty-boundaries">
+      <h2>{L.boundaries}</h2>
+      <p>{isEn ? 'Boundaries have not been registered yet; do not infer limits from this absence.' : '尚未登记明确边界；不要据此推断没有限制。'}</p>
+    </section>
+  )}
 
   {faq.length ? (
     <section class="dd-block dd-faq-block">
@@ -213,7 +235,12 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
         ))}
       </div>
     </section>
-  ) : null}
+  ) : (
+    <section class="dd-block dd-faq-block" data-testid="domain-empty-faq">
+      <h2>{L.faq}</h2>
+      <p>{isEn ? 'FAQ has not been compiled yet; you can verify by trying it live.' : '尚未整理常见问题；可用现场试验证。'}</p>
+    </section>
+  )}
 
   {ex?.turns?.length ? (
     <section class="dd-block dd-exchange">
@@ -228,7 +255,12 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
       </div>
       <p class="dd-source">{L.source}: {ex.source} · {ex.as_of}</p>
     </section>
-  ) : null}
+  ) : (
+    <section class="dd-block dd-exchange" data-testid="domain-empty-realRun">
+      <h2>{L.exchange}</h2>
+      <p>{isEn ? 'Real-run evidence has not been collected yet — this does not mean the capability is absent. You can try it live.' : '尚未采集到真实运行证据，不代表没有能力；可先现场试。'}</p>
+    </section>
+  )}
 
   <section class="dd-block dd-entry">
     <h2>{L.entry}</h2>
@@ -242,12 +274,12 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
           </li>
         ))}
       </ul>
-    ) : isInternal ? (
-      <p>{L.internalEntry}</p>
-    ) : isStale ? (
-      <p>{L.staleEntry}</p>
+    ) : cls === 'internal' ? (
+      <p data-testid="domain-empty-faces">{L.internalEntry}</p>
+    ) : cls === 'stale' ? (
+      <p data-testid="domain-empty-faces">{L.staleEntry}</p>
     ) : (
-      <p>{L.noFace}</p>
+      <p data-testid="domain-empty-faces">{L.noFace}</p>
     )}
   </section>
 
@@ -272,17 +304,21 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
     </section>
   ) : null}
 
-  {usedCaps.length ? (
+  {(usedCaps.length || usesReason) ? (
     <section class="dd-block dd-uses">
       <h2>{L.uses}</h2>
-      <ul class="dd-uses-list">
-        {usedCaps.map((c) => (
-          <li>
-            <span class="dd-use-name">{pick(c.label, c.label_en)}</span>
-            <span class="dd-use-tagline">{pick(c.tagline, c.tagline_en)}</span>
-          </li>
-        ))}
-      </ul>
+      {usedCaps.length ? (
+        <ul class="dd-uses-list">
+          {usedCaps.map((c) => (
+            <li>
+              <span class="dd-use-name">{pick(c.label, c.label_en)}</span>
+              <span class="dd-use-tagline">{pick(c.tagline, c.tagline_en)}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="dd-use-tagline">{pick(usesReason?.zh, usesReason?.en)}</p>
+      )}
     </section>
   ) : null}
 
@@ -367,12 +403,19 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
   .dd-face-kind { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); min-width: 5.5em; }
   .dd-face-verified { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
   .dd-solves-list { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 14px; }
+  .dd-how-list { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 10px; }
   .dd-solve-problem { margin: 0 0 4px; font-weight: 600; }
   .dd-solve-evidence { margin: 0; color: var(--muted); font-size: 0.92rem; }
   .dd-solve-evidence span { font-family: var(--mono); font-size: 0.7rem; color: var(--accent-2); margin-right: 8px; }
   .dd-uses-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   .dd-use-name { font-weight: 600; margin-right: 10px; }
   .dd-use-tagline { color: var(--muted); font-size: 0.9rem; }
+  /* Three axes (decouple-capability-solution-faces): sections added into the
+     12-col .dd-support grid need explicit spans, else each defaults to 1/12
+     and long prose wraps one word per line. */
+  .dd-support .dd-distinct { grid-column: span 5; }
+  .dd-support .dd-solves { grid-column: span 7; }
+  .dd-support .dd-uses { grid-column: span 12; }
   .dd-support .dd-related-block { grid-column: span 12; }
 
   .dd-block { border-top: 1px solid var(--border); padding-top: 18px; margin: 0 0 38px; }

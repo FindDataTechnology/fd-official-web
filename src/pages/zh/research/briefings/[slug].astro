@@ -1,5 +1,5 @@
 ---
-import { render } from 'astro:content';
+export const prerender = false; // CMS-live
 import Layout from '../../../../components/Layout.astro';
 import XingyanEntry from '../../../../components/XingyanEntry.astro';
 import XingyanJsonLd from '../../../../components/XingyanJsonLd.astro';
@@ -8,14 +8,12 @@ import { loadXingyanSurface, slugOf, type XingyanLocale } from '../../../../lib/
 
 // 内参详情页——/zh/research/briefings/<slug>。加载即跑双语 twins 门：缺 en 侧
 // 对应条目时构建直接失败并指名 slug（lib/xingyan.ts）。
-export async function getStaticPaths() {
-  const { briefings } = await loadXingyanSurface();
-  return briefings.zh.map((entry) => ({ params: { slug: slugOf(entry) }, props: { entry } }));
-}
 
 const locale: XingyanLocale = 'zh';
-const { entry } = Astro.props;
-const { Content } = await render(entry);
+const { slug } = Astro.params;
+const surf = await loadXingyanSurface();
+const entry = surf.briefings.zh.find((e) => slugOf(e) === slug);
+if (!entry) return Astro.redirect('/404');
 const title = `${entry.data.title} — FindData Technology`;
 ---
 
@@ -43,6 +41,6 @@ const title = `${entry.data.title} — FindData Technology`;
     tags={entry.data.tags}
     sources={entry.data.sources}
   >
-    <Content />
+    <Fragment set:html={entry.body} />
   </XingyanEntry>
 </Layout>
