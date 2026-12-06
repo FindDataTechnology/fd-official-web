@@ -22,7 +22,7 @@
 
 ## 4. feed/机器面不丢
 
-- [ ] 4.1 Xingyan 页脚提到的 `briefings.json`/RSS：要么继续静态生成（构建期快照），要么由 `/content` 派生；二者都要在产物里可访问且相互指认（`check-discoverable` 绿）。
+- [x] 4.1 Xingyan 页脚提到的 `briefings.json`/RSS：要么继续静态生成（构建期快照），要么由 `/content` 派生；二者都要在产物里可访问且相互指认（`check-discoverable` 绿）。证据（2026-12-06 11:30，worktree 基线 `origin/main 8c0a081`，本条走「继续静态生成」）：源在 `src/pages/briefings.json.ts`、`src/pages/academy.json.ts`、`src/pages/research.json.ts`、`src/pages/research/feed.xml.ts`；`STRAPI_URL= npx astro build` → `[build] Complete!`；`npm run discoverable:check` → 「✓ 可发现面机检通过（robots / llms.txt / sitemap / 三个 feed 均在产物中且相互指认）」；产物 `dist/client/briefings.json`(23345B, 4 条) / `academy.json`(232151B, 14 门) / `research.json`(90206B, 5 篇) / `research/feed.xml`(18258B, RSS 2.0) / `llms.txt`(2830B)，`llms.txt:7-10` 同时列三 feed + `research/feed.xml`；Xingyan 页脚 `src/components/XingyanResearch.astro:228` 仍 `href="/briefings.json"`；线上 `GET /briefings.json /academy.json /research.json /research/feed.xml /llms.txt` 全 **200**（24339 / 268032 / 98407 / 18258 / 2830 B）。
 
 ## 5. 验收
 
@@ -30,4 +30,4 @@
 - [ ] 5.2 Strapi 停机/`/content` 500 → 页面回落构建期快照且显提示（不空、不白屏、不 500）。
 - [ ] 5.3 负例：匿名直连 `https://cms.finddatatech.cloud/api/updates` 仍 403（不因本 change 把 Strapi 整个开公）；`/content` 不泄露 token、不透传 POST。
 - [ ] 5.4 缓存：45s 内重复点命中缓存（不每点都打 Strapi）；刷新过期后取新。
-- [ ] 5.5 回归：`/products`、`/domains`、`/repos` 等静态面不受影响；`check-discoverable` 绿。
+- [x] 5.5 回归：`/products`、`/domains`、`/repos` 等静态面不受影响；`check-discoverable` 绿。证据（2026-12-06 11:30–11:34，同上基线 `8c0a081`）：`STRAPI_URL= npx astro build` 0 error；`npm run content:check` 绿（content-integrity 245 files 0 hits / line-blurb 5×en-zh / solution-parity ok / domains:render:test 5 passed）；三页仍在产物内且独立可访 —— `dist/client/{products 16241B, domains 24498B, repos 30597B}/index.html`（`<h1>` 分别为 Products / Domain solutions / Open-source projects），本地 `node dist/server/entry.mjs` 后 `curl /products/ /domains/ /repos/ /zh/products/` 均 **200**（16241 / 24498 / 30597 / 15752 B）；`dist/client/sitemap.xml` 含六个 loc（en/zh × products/domains/repos）；线上 `/products/`、`/domains/`、`/repos/` 均 **200**（首测 `/products/` 遇 EdgeOne 限速 403+15671B HTML，退避 4s 后连续三次 200，非路由缺失）；本 change 三个提交 `b92ee31`/`1d4219b`/`8c0a081` 只改 `src/i18n.ts`、`src/lib/cms-live.ts`、`src/pages/updates.astro`、`src/pages/zh/updates.astro` 与本 tasks.md，未触及三静态面源码。
