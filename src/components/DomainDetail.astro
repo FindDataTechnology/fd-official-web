@@ -34,6 +34,7 @@ const L = isEn
       included: 'What is included', demo: 'Try it', boundaries: 'Boundaries', faq: 'FAQ',
       exchange: 'One real run', related: 'Related domains', status: 'Status',
       available: 'Available', internal: 'Internal', stale: 'Needs re-check',
+      web: 'Open', none: 'No public entry', unknown: 'Unknown access', tool: 'Tool face / API', login: 'Sign-in',
       lastVerified: 'Last verified', never: 'not yet verified', time: 'First warm-up',
       minutes: 'min', packs: 'packs', skills: 'skills', mcp: 'MCP', tools: 'tools',
       source: 'Source', entry: 'Entry', open: 'Open', internalEntry: 'Internal trial — no public entry is offered yet.',
@@ -48,6 +49,7 @@ const L = isEn
       included: '包含什么', demo: '现场试', boundaries: '边界与不做', faq: '常见问题',
       exchange: '一次真实运行', related: '相关领域', status: '状态',
       available: '可用', internal: '内部', stale: '待复测',
+      web: '可直接打开', none: '无公开入口', unknown: '未知访问方式', tool: '工具面 / API', login: '需登录',
       lastVerified: '上次实测', never: '尚未实测', time: '首次准备',
       minutes: '分钟', packs: '套装', skills: '技能', mcp: 'MCP', tools: '工具',
       source: '来源', entry: '入口', open: '打开', internalEntry: '内部试用，暂不提供对外入口。',
@@ -57,7 +59,15 @@ const L = isEn
       distinct: '不同之处', solves: '它解决什么', evidence: '证据', uses: '用到的能力域', noFace: '没有独立门脸——通过下面的入口可达。',
     };
 const cls = cardEvidenceState(d as any);
-const statusLabel = cls === 'available' ? L.available : cls === 'stale' ? L.stale : cls === 'internal' ? L.internal : L.internal;
+const access = d.access as string | undefined;
+const statusLabel = cls === 'available' ? L.available
+  : cls === 'stale' ? L.stale
+  : cls === 'internal' ? L.internal
+  : access === 'web' ? L.web
+  : access === 'none' ? L.none
+  : access === 'tool' ? L.tool
+  : ['public', 'login', 'auth'].includes(access ?? '') ? L.login
+  : L.unknown;
 const heroFallback = pick(d.dossier?.outcomes?.[0]?.zh, d.dossier?.outcomes?.[0]?.en)
   || (d.demo?.sample ? pick(d.demo.sample.body, d.demo.sample.body_en).slice(0, 180) : '')
   || pick(d.tagline, d.tagline_en);
@@ -95,6 +105,7 @@ const faceLabel = (kind: string) => pick(FACE_LABEL[kind]?.zh, FACE_LABEL[kind]?
 const uses: string[] = d.uses ?? [];
 const capById = new Map<string, any>(((domainsData as any).capabilities ?? []).map((c: any) => [c.id, c]));
 const usedCaps = uses.map((id) => capById.get(id)).filter(Boolean);
+const usesReason: { zh?: string; en?: string } | null = dossier?.uses_reason ?? null;
 const distinct = d.distinct ? pick(d.distinct.zh, d.distinct.en) : '';
 const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; evidence_en?: string }[] = d.solves ?? [];
 ---
@@ -291,17 +302,21 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
     </section>
   ) : null}
 
-  {usedCaps.length ? (
+  {(usedCaps.length || usesReason) ? (
     <section class="dd-block dd-uses">
       <h2>{L.uses}</h2>
-      <ul class="dd-uses-list">
-        {usedCaps.map((c) => (
-          <li>
-            <span class="dd-use-name">{pick(c.label, c.label_en)}</span>
-            <span class="dd-use-tagline">{pick(c.tagline, c.tagline_en)}</span>
-          </li>
-        ))}
-      </ul>
+      {usedCaps.length ? (
+        <ul class="dd-uses-list">
+          {usedCaps.map((c) => (
+            <li>
+              <span class="dd-use-name">{pick(c.label, c.label_en)}</span>
+              <span class="dd-use-tagline">{pick(c.tagline, c.tagline_en)}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="dd-use-tagline">{pick(usesReason?.zh, usesReason?.en)}</p>
+      )}
     </section>
   ) : null}
 
