@@ -100,6 +100,9 @@ const lineIndex = (l: string) => PRODUCT_LINES.indexOf(l as (typeof PRODUCT_LINE
             </section>
           ))}
         </div>
+        <p class="log-fallback" id="content-fallback" role="status" hidden>
+          {t(locale, 'updates.snapshotFallback')}
+        </p>
         <p class="log-empty" hidden>
           {t(locale, 'updates.empty')}
         </p>
@@ -151,8 +154,9 @@ const lineIndex = (l: string) => PRODUCT_LINES.indexOf(l as (typeof PRODUCT_LINE
 
   // Runtime refresh (serve-xingyan-updates-at-runtime): snapshot above is the
   // build-time fallback; fetch the live list and re-render only if newer.
-  // Any failure leaves the snapshot intact.
+  // A 3s timeout and any failure leave the snapshot intact and show the notice.
   const log = document.getElementById('update-log');
+  const fallback = document.querySelector<HTMLElement>('.log-fallback');
   if (log) {
     const locale = log.dataset.locale === 'zh' ? 'zh' : 'en';
     const bakedNewest = log.dataset.newest ?? '';
@@ -166,13 +170,39 @@ const lineIndex = (l: string) => PRODUCT_LINES.indexOf(l as (typeof PRODUCT_LINE
     const monthOf = (d: string) => d.slice(0, 7);
     const esc = (s: string) =>
       s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch] as string);
+    const showFallback = () => {
+      if (fallback) fallback.hidden = false;
+    };
+    const hideFallback = () => {
+      if (fallback) fallback.hidden = true;
+    };
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 3000);
 
-    fetch('/content/api/updates?pagination%5BpageSize%5D=60&sort%5B0%5D=date:desc', { headers: { accept: 'application/json' } })
-      .then((r) => (r.ok ? r.json() : null))
+    fetch('/content/api/updates?pagination%5BpageSize%5D=60&sort%5B0%5D=date:desc', {
+      headers: { accept: 'application/json' },
+      signal: controller.signal,
+    })
+      .then((r) => {
+        if (!r.ok) throw new Error(`content ${r.status}`);
+        return r.json();
+      })
       .then((j) => {
-        const data: Array<Record<string, string>> = j?.data ?? [];
-        if (!data.length) return;
-        if (bakedNewest && data[0].date <= bakedNewest) return;
+        // Strapi v5 returns `attributes`; the edge passthrough may already be
+        // flat (cms-live.ts). Accept both so the card mapping is one shape.
+        const raw: Array<Record<string, any>> = Array.isArray(j?.data) ? j.data : [];
+        const data: Array<Record<string, string>> = raw
+          .map((e) => (e && e.attributes ? e.attributes : e))
+          .filter((e) => typeof e?.date === 'string' && e.date);
+        if (!data.length) {
+          showFallback();
+          return;
+        }
+        // Same-day edits must still refresh; only an older live head is stale.
+        if (bakedNewest && data[0].date < bakedNewest) {
+          hideFallback();
+          return;
+        }
         const months = new Map<string, Array<Record<string, string>>>();
         for (const e of data) {
           const k = monthOf(e.date);
@@ -194,11 +224,13 @@ const lineIndex = (l: string) => PRODUCT_LINES.indexOf(l as (typeof PRODUCT_LINE
           })
           .join('');
         log.innerHTML = html;
+        hideFallback();
         apply(new URLSearchParams(location.search).get('line') ?? 'all');
       })
       .catch(() => {
-        /* offline / proxy down: keep the build-time snapshot */
-      });
+        showFallback();
+      })
+      .finally(() => window.clearTimeout(timeout));
   }
 </script>
 
@@ -316,6 +348,14 @@ const lineIndex = (l: string) => PRODUCT_LINES.indexOf(l as (typeof PRODUCT_LINE
     color: var(--muted);
     font-family: var(--mono);
     font-size: 0.85rem;
+  }
+  .log-fallback {
+    border-left: 2px solid var(--accent);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    margin: 14px 0 0;
+    padding: 6px 0 6px 12px;
   }
   @media (max-width: 620px) {
     .log-entry {

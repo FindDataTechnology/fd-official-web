@@ -15,6 +15,14 @@ import { marked } from 'marked';
 
 const BASE = (import.meta.env.STRAPI_URL ?? process.env.STRAPI_URL ?? '').replace(/\/+$/, '');
 
+// Strapi v5 can return `{ id, documentId, attributes: {...} }` or a flat row
+// depending on the endpoint/serializer. Normalize once here so every reader
+// maps the same fields (and the browser /content path can accept both too).
+const fieldsOf = (row: Record<string, unknown>): Record<string, unknown> => {
+  const attrs = row?.attributes;
+  return attrs && typeof attrs === 'object' ? (attrs as Record<string, unknown>) : row;
+};
+
 /** Strapi REST path → rows, or null when the CMS is unreachable/not configured. */
 async function api(path: string): Promise<Array<Record<string, unknown>> | null> {
   if (!BASE) return null;
@@ -25,7 +33,7 @@ async function api(path: string): Promise<Array<Record<string, unknown>> | null>
     });
     if (!res.ok) return null;
     const j = (await res.json()) as { data?: Array<Record<string, unknown>> };
-    return Array.isArray(j?.data) ? j.data : null;
+    return Array.isArray(j?.data) ? j.data.map(fieldsOf) : null;
   } catch {
     return null;
   }
