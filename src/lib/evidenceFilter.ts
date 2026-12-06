@@ -43,3 +43,49 @@ function _accessFallback(access?: string): Exclude<CardClassification, "stale"> 
   if (access === "login" || access === "auth") return "login";
   return "unknown";
 }
+
+/** Mirror of domainsRender.ts::backingKind — pack/recipe with real bindings counts. */
+export function backingKind(b: { kind?: string; packs?: string[]; recipe?: unknown } | null | undefined): "pack" | "recipe" | "none" {
+  if (!b) return "none";
+  if (b.kind === "pack" && (b.packs?.length ?? 0) > 0) return "pack";
+  if (b.kind === "recipe" && b.recipe) return "recipe";
+  return "none";
+}
+
+export type CoverageCount = { covered: number; total: number };
+export type CoverageStats = {
+  total: number;
+  dossier: CoverageCount;
+  realRun: CoverageCount;
+  demo: CoverageCount;
+  evidencePresent: CoverageCount;
+  evidenceFresh: CoverageCount;
+  backing: CoverageCount;
+};
+
+/** Mirror of domainsRender.ts::coverageStats. evidenceFresh recomputes at the
+ *  caller's clock; realRun needs example_exchange with source + as_of. */
+export function coverageStats(
+  domains: Array<{
+    dossier?: { example_exchange?: { source?: string; as_of?: string } } | null;
+    demo?: unknown;
+    evidence?: { present?: boolean; checked_at?: string | null } | null;
+    backing?: { kind?: string; packs?: string[]; recipe?: unknown } | null;
+  }>,
+  nowMs = Date.now(),
+): CoverageStats {
+  const total = domains.length;
+  let dossier = 0, realRun = 0, demo = 0, evidencePresent = 0, evidenceFresh = 0, backing = 0;
+  for (const d of domains) {
+    if (d.dossier) dossier++;
+    const ex = d.dossier?.example_exchange;
+    if (ex && ex.source && ex.as_of) realRun++;
+    if (d.demo) demo++;
+    if (d.evidence?.present) evidencePresent++;
+    if (evidenceState(d.evidence?.checked_at, nowMs) === "fresh") evidenceFresh++;
+    const k = backingKind(d.backing);
+    if (k === "pack" || k === "recipe") backing++;
+  }
+  const c = (n: number): CoverageCount => ({ covered: n, total });
+  return { total, dossier: c(dossier), realRun: c(realRun), demo: c(demo), evidencePresent: c(evidencePresent), evidenceFresh: c(evidenceFresh), backing: c(backing) };
+}

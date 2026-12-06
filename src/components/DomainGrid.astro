@@ -6,7 +6,7 @@
 // never drops the reader on a 401 JSON or an MCP endpoint.
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { t } from '../i18n';
-import { cardEvidenceState } from '../lib/evidenceFilter';
+import { cardEvidenceState, coverageStats } from '../lib/evidenceFilter';
 import domainsData from '../data/domains.json';
 
 interface Props {
@@ -72,10 +72,29 @@ const groups = domainsData.lines
       }),
   }))
   .filter((g) => g.items.length > 0);
+
+// Coverage summary row (mirror of paas DomainsPage coverage band).
+const cov = coverageStats(domainsData.domains as any, Date.now());
+const coverageItems = [
+  { label: isEn ? 'Domains' : '领域总数', value: String(cov.total), strong: true },
+  { label: isEn ? 'Dossier' : '完整方案', value: `${cov.dossier.covered}/${cov.dossier.total}` },
+  { label: isEn ? 'Real-run' : '真跑证据', value: `${cov.realRun.covered}/${cov.realRun.total}` },
+  { label: isEn ? 'Demo' : '可演示', value: `${cov.demo.covered}/${cov.demo.total}` },
+  { label: isEn ? 'Evidence' : '证据已备', value: `${cov.evidencePresent.covered}/${cov.evidencePresent.total}` },
+  { label: isEn ? 'Fresh' : '证据新鲜', value: `${cov.evidenceFresh.covered}/${cov.evidenceFresh.total}` },
+  { label: isEn ? 'Pack-backed' : '套装支撑', value: `${cov.backing.covered}/${cov.backing.total}` },
+];
 ---
 
 <p class="page-note">{isEn ? HOWTO.en : HOWTO.zh}</p>
 <p class="snapshot-note">{isEn ? 'Status snapshot at build time' : '状态快照于构建时刻'}</p>
+<div class="domain-coverage" aria-label={isEn ? 'Coverage summary' : '覆盖统计'}>
+  {
+    coverageItems.map((c) => (
+      <span>{c.label} {c.strong ? <strong>{c.value}</strong> : c.value}</span>
+    ))
+  }
+</div>
 <div class="dd-filters" role="group" aria-label={isEn ? 'Filter domains' : '筛选领域'}>
   <button type="button" data-filter="all" class="is-active">{isEn ? 'All' : '全部'}</button>
   <button type="button" data-filter="available">{isEn ? 'Try now' : '现在能试'}</button>
@@ -146,8 +165,9 @@ const groups = domainsData.lines
     border-radius: 10px; background: var(--bg-soft); color: var(--muted);
     font-size: 0.88rem; line-height: 1.55;
   }
-  .dd-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 26px; }
-  .dd-filters button {
+  .domain-coverage { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 18px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-soft); font-family: var(--mono); font-size: 0.76rem; color: var(--muted); }
+  .domain-coverage strong { color: var(--text); }
+  .dd-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 26px; }  .dd-filters button {
     border: 1px solid var(--border); background: transparent; color: var(--muted);
     border-radius: 999px; padding: 5px 12px; font-size: 0.78rem; cursor: pointer;
     font-family: var(--mono); letter-spacing: 0.01em; transition: color .15s, border-color .15s, background .15s;
