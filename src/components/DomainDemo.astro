@@ -142,15 +142,17 @@ const channelLabel = (c: string) => (c === 'workspace' ? L.workspace : c === 'sa
           </figure>
         ) : expected ? (
           <p class="ddemo-note">{pick(expected.zh, expected.en)}</p>
-        ) : null}
+        ) : (
+          <p class="ddemo-note" data-testid="domain-empty-expected">{isEn ? 'Real return samples have not been collected yet; content below is not a verified result.' : '尚未采集到真实返回样例；标题下的内容不是实测结果。'}</p>
+        )}
       </div>
     </div>
 
     <footer class="ddemo-next">
       <p class="ddemo-label">{L.next}</p>
       <p>
-        {d.backing?.packs?.length ? (
-          <>{isEn ? 'Installable bundle: ' : '可装套装：'}<strong>{d.backing.packs.join(' · ')}</strong> · <a href={marketHref} target="_blank" rel="noopener noreferrer">{L.market} ↗</a></>
+        {d.backing?.packs?.length || (d.backing?.packBindings?.length ?? 0) ? (
+          <>{isEn ? 'Installable bundle: ' : '可装套装：'}<strong>{(d.backing?.packBindings ?? []).length ? d.backing.packBindings.map((b: any) => b.displayName).join(' · ') : d.backing.packs.map((p: any) => typeof p === 'string' ? p : p.displayName || p.packId || '').filter(Boolean).join(' · ')}</strong> · <a href={marketHref} target="_blank" rel="noopener noreferrer">{L.market} ↗</a></>
         ) : (
           <a href={demo.entry.url}>{channelLabel(channels[0])} ↗</a>
         )}

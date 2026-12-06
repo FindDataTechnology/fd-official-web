@@ -4,6 +4,7 @@
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import domainsData from '../data/domains.json';
 import DomainDemo from './DomainDemo.astro';
+import { cardEvidenceState } from '../lib/evidenceFilter';
 
 interface Props {
   locale: 'en' | 'zh';
@@ -55,7 +56,8 @@ const L = isEn
       ask: '发这句话', run: '一次真实运行', seeTutorial: '看完整走法', noRun: '能力摘要',
       distinct: '不同之处', solves: '它解决什么', evidence: '证据', uses: '用到的能力域', noFace: '没有独立门脸——通过下面的入口可达。',
     };
-const statusLabel = status.kind === 'available' ? L.available : status.kind === 'stale' ? L.stale : L.internal;
+const cls = cardEvidenceState(d as any);
+const statusLabel = cls === 'available' ? L.available : cls === 'stale' ? L.stale : cls === 'internal' ? L.internal : L.internal;
 const heroFallback = pick(d.dossier?.outcomes?.[0]?.zh, d.dossier?.outcomes?.[0]?.en)
   || (d.demo?.sample ? pick(d.demo.sample.body, d.demo.sample.body_en).slice(0, 180) : '')
   || pick(d.tagline, d.tagline_en);
@@ -73,7 +75,7 @@ const heroSource = heroSample
     ? heroSample.source
     : `${heroSample.source} · ${heroSample.as_of}`
   : lineLabel;
-const canLink = status.kind === 'available' && (d.access === 'public' || d.access === 'login');
+const canLink = cls === 'available' && (d.access === 'public' || d.access === 'login');
 // Three orthogonal axes (decouple-capability-solution-faces). A solution's door
 // is its `faces`; an empty list means "no standalone front door", which is NOT
 // the same as an internal capability.
@@ -201,7 +203,12 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
         {dossier.boundaries.map((b: any) => <li>{pick(b.zh, b.en)}</li>)}
       </ul>
     </section>
-  ) : null}
+  ) : (
+    <section class="dd-block dd-boundaries" data-testid="domain-empty-boundaries">
+      <h2>{L.boundaries}</h2>
+      <p>{isEn ? 'Boundaries have not been registered yet; do not infer limits from this absence.' : '尚未登记明确边界；不要据此推断没有限制。'}</p>
+    </section>
+  )}
 
   {faq.length ? (
     <section class="dd-block dd-faq-block">
@@ -215,7 +222,12 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
         ))}
       </div>
     </section>
-  ) : null}
+  ) : (
+    <section class="dd-block dd-faq-block" data-testid="domain-empty-faq">
+      <h2>{L.faq}</h2>
+      <p>{isEn ? 'FAQ has not been compiled yet; you can verify by trying it live.' : '尚未整理常见问题；可用现场试验证。'}</p>
+    </section>
+  )}
 
   {ex?.turns?.length ? (
     <section class="dd-block dd-exchange">
@@ -230,7 +242,12 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
       </div>
       <p class="dd-source">{L.source}: {ex.source} · {ex.as_of}</p>
     </section>
-  ) : null}
+  ) : (
+    <section class="dd-block dd-exchange" data-testid="domain-empty-realRun">
+      <h2>{L.exchange}</h2>
+      <p>{isEn ? 'Real-run evidence has not been collected yet — this does not mean the capability is absent. You can try it live.' : '尚未采集到真实运行证据，不代表没有能力；可先现场试。'}</p>
+    </section>
+  )}
 
   <section class="dd-block dd-entry">
     <h2>{L.entry}</h2>
@@ -244,12 +261,12 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
           </li>
         ))}
       </ul>
-    ) : isInternal ? (
-      <p>{L.internalEntry}</p>
-    ) : isStale ? (
-      <p>{L.staleEntry}</p>
+    ) : cls === 'internal' ? (
+      <p data-testid="domain-empty-faces">{L.internalEntry}</p>
+    ) : cls === 'stale' ? (
+      <p data-testid="domain-empty-faces">{L.staleEntry}</p>
     ) : (
-      <p>{L.noFace}</p>
+      <p data-testid="domain-empty-faces">{L.noFace}</p>
     )}
   </section>
 
