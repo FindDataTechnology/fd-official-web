@@ -159,6 +159,20 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
     </section>
   ) : null}
 
+  {/* 九段第 4 段「怎么做到」（spec domain-solution-surface:95）。数据早就在载荷里
+      （`dossier.how_it_works`，16 域齐备、每域 3 步 zh/en），2026-12-03 的改版只删了
+      渲染块没删数据，于是九段在这里断了第三个月——顺序闸 `check_domain_section_order.py`
+      正因此判红。这里按载荷原样渲染，不做二次派生：SPA 的「三步解法」是带 evidence 的
+      另一种形状，两者不是同一段。 */}
+  {dossier?.how_it_works?.length ? (
+    <section class="dd-block dd-how-block">
+      <h2>{L.how}</h2>
+      <ol class="dd-how-list">
+        {dossier.how_it_works.map((s2: any) => <li>{pick(s2.zh, s2.en)}</li>)}
+      </ol>
+    </section>
+  ) : null}
+
   <section class="dd-block dd-included-block">
     <h2>{L.included}</h2>
     <div class="dd-included">
@@ -355,6 +369,7 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
   .dd-face-kind { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); min-width: 5.5em; }
   .dd-face-verified { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
   .dd-solves-list { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 14px; }
+  .dd-how-list { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 10px; }
   .dd-solve-problem { margin: 0 0 4px; font-weight: 600; }
   .dd-solve-evidence { margin: 0; color: var(--muted); font-size: 0.92rem; }
   .dd-solve-evidence span { font-family: var(--mono); font-size: 0.7rem; color: var(--accent-2); margin-right: 8px; }
