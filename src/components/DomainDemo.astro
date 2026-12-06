@@ -16,6 +16,7 @@ const pretty = (v: unknown) => {
 };
 const demo = d.demo;
 const channels: string[] = demo?.channels ?? [];
+const channelEvidence = demo?.channel_evidence ?? {};
 const account = demo?.account;
 const screens = demo?.screens ?? [];
 // EdgeOne cached some pre-rename asset URLs as 403; a non-empty query key
@@ -39,6 +40,7 @@ const L = isEn
       account: 'Demo account', source: 'Source', asOf: 'as of', shot: 'Captured', sample: 'Real output',
       cold: 'First visit takes about', minutes: 'min', market: 'Find the bundle in the Facet market',
       nonMeasured: 'Declared copy, not a measured result', interfaceHint: 'Interface illustration',
+      channelVerified: 'Verified', channelEvidence: 'Evidence',
       fallback: 'No public demo for this domain yet — it needs sign-in or is internal.',
     }
   : {
@@ -49,6 +51,7 @@ const L = isEn
       account: '演示账号', source: '来源', asOf: '截至', shot: '截图于', sample: '真实产物',
       cold: '首次进入约', minutes: '分钟', market: '去谦面市场找套装',
       nonMeasured: '文案声明，非实测结果', interfaceHint: '界面示意',
+      channelVerified: '已验证', channelEvidence: '证据',
       fallback: '这个领域暂不提供公开 demo——需要登录或属于内部能力。',
     };
 const channelLabel = (c: string) => (c === 'workspace' ? L.workspace : c === 'sandbox' ? L.sandbox : L.product);
@@ -96,6 +99,19 @@ const channelLabel = (c: string) => (c === 'workspace' ? L.workspace : c === 'sa
             </a>
           ))}
         </div>
+        {Object.keys(channelEvidence).length ? (
+          <div class="ddemo-channel-evidence">
+            {channels.map((c) => {
+              const ev = channelEvidence[c];
+              if (!ev) return null;
+              return (
+                <p class="ddemo-channel-evidence-row">
+                  {L.channelVerified}: {ev.verified_at} · {L.channelEvidence}: {ev.evidence}
+                </p>
+              );
+            })}
+          </div>
+        ) : null}
         {account ? (
           <p class="ddemo-account">
             {L.account}: <code>{account.email}</code> · <code>{account.password}</code>
@@ -209,6 +225,8 @@ const channelLabel = (c: string) => (c === 'workspace' ? L.workspace : c === 'sa
   .ddemo-primary:hover { text-decoration: none; filter: brightness(1.05); }
   .ddemo-secondary { display: inline-flex; align-items: center; border: 1px solid var(--border-strong); border-radius: 10px; padding: 9px 14px; font-size: 0.86rem; color: var(--text); }
   .ddemo-secondary:hover { text-decoration: none; border-color: var(--accent); }
+  .ddemo-channel-evidence { margin: 10px 0 0; }
+  .ddemo-channel-evidence-row { font-family: var(--mono); font-size: 0.66rem; color: var(--muted); line-height: 1.6; margin: 0; }
   .ddemo-account { margin: 14px 0 0; font-size: 0.8rem; color: var(--muted); }
   .ddemo-account code { font-family: var(--mono); color: var(--text); }
   .ddemo-note { margin: 10px 0 0; font-size: 0.8rem; color: var(--muted); line-height: 1.65; }
