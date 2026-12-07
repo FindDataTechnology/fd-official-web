@@ -37,3 +37,30 @@ export function backingKind(b) {
   if (b.kind === "recipe" && b.recipe) return "recipe";
   return "none";
 }
+
+/** Coverage stats computed at render time from the payload.
+ *  Returns an object with `total` (denominator = payload.domains.length) and
+ *  six metrics each as `{covered, total}`. Pure function — no side effects. */
+export function coverageStats(payload, nowMs = Date.now()) {
+  const domains = payload.domains ?? [];
+  const total = domains.length;
+  const stats = {
+    total,
+    dossier: { covered: 0, total },
+    realRun: { covered: 0, total },
+    demo: { covered: 0, total },
+    evidencePresent: { covered: 0, total },
+    evidenceFresh: { covered: 0, total },
+    backing: { covered: 0, total },
+  };
+  for (const d of domains) {
+    if (d.dossier) stats.dossier.covered++;
+    const ex = d.dossier?.example_exchange;
+    if (ex && ex.source && ex.as_of) stats.realRun.covered++;
+    if (d.demo && (d.demo.agent || (d.demo.screens && d.demo.screens.length))) stats.demo.covered++;
+    if (d.evidence?.present) stats.evidencePresent.covered++;
+    if (evidenceState(d.evidence, nowMs) === "fresh") stats.evidenceFresh.covered++;
+    if (backingKind(d.backing) !== "none") stats.backing.covered++;
+  }
+  return stats;
+}

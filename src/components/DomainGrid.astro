@@ -6,8 +6,8 @@
 // never drops the reader on a 401 JSON or an MCP endpoint.
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { t } from '../i18n';
-import { cardEvidenceState, coverageStats } from '../lib/evidenceFilter';
 import domainsData from '../data/domains.json';
+import { coverageStats } from '../../scripts/domains-render.mjs';
 
 interface Props {
   locale: 'en' | 'zh';
@@ -16,19 +16,45 @@ const { locale } = Astro.props;
 const isEn = locale === 'en';
 
 const pick = (zh: string, en: string | undefined) => (isEn ? en || zh : zh);
+const ACCESS: Record<string, { zh: string; en: string }> = {
+  public: { zh: '可直接打开', en: 'Open' },
+  login: { zh: '需登录', en: 'Sign-in' },
+  auth: { zh: '需登录', en: 'Sign-in' },
+  tool: { zh: '工具面 / API', en: 'Tool face / API' },
+  internal: { zh: '内部', en: 'Internal' },
+};
 const STATUS: Record<string, { zh: string; en: string }> = {
   available: { zh: '现在能试', en: 'Try now' },
   login: { zh: '需登录', en: 'Sign-in' },
   stale: { zh: '待复测', en: 'Needs re-check' },
   internal: { zh: '内部', en: 'Internal' },
-  web: { zh: '可直接打开', en: 'Open' },
-  none: { zh: '无公开入口', en: 'No public entry' },
-  unknown: { zh: '未知访问方式', en: 'Unknown access' },
 };
 const HOWTO = {
   zh: '怎么试：标「可直接打开 / 需登录」的点击进产品页；标「工具面 / API」的是给 agent 调用的接口，最快用一句话在 demo 沙箱试，或经 MCP 调用。',
   en: "'Open' / 'Sign-in' cards go to the real page; 'Tool face / API' cards are agent-callable interfaces — try them in one line at the demo sandbox, or call them over MCP.",
 };
+
+// Coverage stats (computed at build time from the committed domains.json)
+const coverage = coverageStats(domainsData);
+const COVERAGE_LABELS = isEn
+  ? {
+      total: 'Domains',
+      dossier: 'Dossier',
+      realRun: 'Real-run evidence',
+      demo: 'Runnable demo',
+      evidencePresent: 'Probe readings',
+      evidenceFresh: 'Fresh readings',
+      backing: 'Backed by pack/recipe',
+    }
+  : {
+      total: '可展示领域',
+      dossier: '有档案',
+      realRun: '真实运行证据',
+      demo: '可执行演示',
+      evidencePresent: '有探针读数',
+      evidenceFresh: '读数新鲜',
+      backing: '有套装背书',
+    };
 
 const groups = domainsData.lines
   .map((line) => ({
@@ -38,67 +64,75 @@ const groups = domainsData.lines
     items: domainsData.domains
       .filter((d) => d.line === line.id)
       .map((d) => {
-        const cls = cardEvidenceState(d as any);
-        const filter = cls;
+        const access = (d as { access?: string }).access ?? 'login';
+        const sk = (d as { status?: { kind?: string } }).status?.kind ?? 'internal';
+        const filter = sk === 'available' ? (access === 'public' ? 'available' : 'login') : sk === 'stale' ? 'stale' : 'internal';
         // A card's door is its `faces`, not the legacy entry.kind: no face means
         // "no standalone front door", which is not the same as internal.
         const faces = ((d as { faces?: { kind: string; url: string }[] }).faces ?? []);
         const usesCount = ((d as { uses?: string[] }).uses ?? []).length;
         const demo = (d as { demo?: { agent?: { name?: string; name_en?: string } } }).demo;
         const outcomes = (d as { dossier?: { outcomes?: { zh: string; en?: string }[] } }).dossier?.outcomes ?? [];
-        const outcome = outcomes[0] ? pick(outcomes[0].zh, outcomes[0].en) : '';
-        const intro = pick((d as { intro?: string }).intro ?? d.tagline, (d as { intro_en?: string }).intro_en);
-        const taglineText = pick(d.tagline, d.tagline_en);
-        const accessValue = (d as { access?: string }).access ?? 'login';
         return {
           id: d.id,
           href: getRelativeLocaleUrl(locale, `domains/${d.id}`),
           name: pick(d.label, d.label_en),
-          // tagline is "what it is"; the outcome below is "what you get". Both
-          // are card fields (openspec domain-card-field-parity) — but when the
-          // payload reuses one sentence for both (bench · zh), print it once.
-          tagline: taglineText && taglineText !== (outcome || intro) ? taglineText : '',
-          intro,
-          access: accessValue,
-          clickable: cls === 'available' || cls === 'login' || cls === 'stale' || cls === 'web',
+          tagline: pick(d.tagline, d.tagline_en),
+          intro: pick((d as { intro?: string }).intro ?? d.tagline, (d as { intro_en?: string }).intro_en),
+          access,
+          clickable: access === 'public' || access === 'login',
           faces,
           usesCount,
+          badge: ACCESS[access] ?? ACCESS.login,
           filter,
           status: STATUS[filter] ?? STATUS.internal,
           agent: demo?.agent ? pick(demo.agent.name ?? '', demo.agent.name_en) : '',
-          outcome,
+          outcome: outcomes[0] ? pick(outcomes[0].zh, outcomes[0].en) : '',
           shot: (d as { demo?: { screens?: { src: string; alt: string; alt_en?: string }[] } }).demo?.screens?.[0] ?? null,
         };
       }),
   }))
   .filter((g) => g.items.length > 0);
-
-// Coverage summary row (mirror of paas DomainsPage coverage band).
-const cov = coverageStats(domainsData.domains as any, Date.now());
-const coverageItems = [
-  { label: isEn ? 'Domains' : '领域总数', value: String(cov.total), strong: true },
-  { label: isEn ? 'Dossier' : '完整方案', value: `${cov.dossier.covered}/${cov.dossier.total}` },
-  { label: isEn ? 'Real-run' : '真跑证据', value: `${cov.realRun.covered}/${cov.realRun.total}` },
-  { label: isEn ? 'Demo' : '可演示', value: `${cov.demo.covered}/${cov.demo.total}` },
-  { label: isEn ? 'Evidence' : '证据已备', value: `${cov.evidencePresent.covered}/${cov.evidencePresent.total}` },
-  { label: isEn ? 'Fresh' : '证据新鲜', value: `${cov.evidenceFresh.covered}/${cov.evidenceFresh.total}` },
-  { label: isEn ? 'Pack-backed' : '套装支撑', value: `${cov.backing.covered}/${cov.backing.total}` },
-];
 ---
 
 <p class="page-note">{isEn ? HOWTO.en : HOWTO.zh}</p>
-<p class="snapshot-note">{isEn ? 'Status snapshot at build time' : '状态快照于构建时刻'}</p>
-<div class="domain-coverage" aria-label={isEn ? 'Coverage summary' : '覆盖统计'}>
-  {
-    coverageItems.map((c) => (
-      <span>{c.label} {c.strong ? <strong>{c.value}</strong> : c.value}</span>
-    ))
-  }
+
+<!-- Coverage stats row — compact, mono numbers, mint dot only for real-run evidence -->
+<div class="coverage-stats" data-testid="domains-coverage-stats">
+  <div class="coverage-row">
+    <span class="coverage-label">{COVERAGE_LABELS.total}</span>
+    <span class="coverage-value font-mono">{coverage.total}</span>
+  </div>
+  <div class="coverage-row">
+    <span class="coverage-label">{COVERAGE_LABELS.dossier}</span>
+    <span class="coverage-value font-mono">{coverage.dossier.covered}/{coverage.dossier.total}</span>
+  </div>
+  <div class="coverage-row real-run">
+    <span class="coverage-label">{COVERAGE_LABELS.realRun}</span>
+    <span class="coverage-value font-mono">{coverage.realRun.covered}/{coverage.realRun.total}</span>
+    <span class="mint-dot" aria-hidden="true"></span>
+  </div>
+  <div class="coverage-row">
+    <span class="coverage-label">{COVERAGE_LABELS.demo}</span>
+    <span class="coverage-value font-mono">{coverage.demo.covered}/{coverage.demo.total}</span>
+  </div>
+  <div class="coverage-row">
+    <span class="coverage-label">{COVERAGE_LABELS.evidencePresent}</span>
+    <span class="coverage-value font-mono">{coverage.evidencePresent.covered}/{coverage.evidencePresent.total}</span>
+  </div>
+  <div class="coverage-row">
+    <span class="coverage-label">{COVERAGE_LABELS.evidenceFresh}</span>
+    <span class="coverage-value font-mono">{coverage.evidenceFresh.covered}/{coverage.evidenceFresh.total}</span>
+  </div>
+  <div class="coverage-row">
+    <span class="coverage-label">{COVERAGE_LABELS.backing}</span>
+    <span class="coverage-value font-mono">{coverage.backing.covered}/{coverage.backing.total}</span>
+  </div>
 </div>
+
 <div class="dd-filters" role="group" aria-label={isEn ? 'Filter domains' : '筛选领域'}>
   <button type="button" data-filter="all" class="is-active">{isEn ? 'All' : '全部'}</button>
   <button type="button" data-filter="available">{isEn ? 'Try now' : '现在能试'}</button>
-  <button type="button" data-filter="stale">{isEn ? 'Needs re-check' : '待复测'}</button>
   <button type="button" data-filter="login">{isEn ? 'Sign-in' : '需登录'}</button>
   <button type="button" data-filter="internal">{isEn ? 'Internal' : '内部'}</button>
 </div>
@@ -111,11 +145,11 @@ const coverageItems = [
         <ul class="domain-grid">
           {g.items.map((d) => (
             <li class={`domain-card${d.clickable ? '' : ' is-readonly'}`} data-status={d.filter}>
-              <div class="card-inner">
+              <a class="card-inner" href={d.href}>
                 {d.shot ? <span class="thumb-wrap"><img class="thumb" src={d.shot.src} alt={d.shot.alt_en || d.shot.alt} loading="lazy" /></span> : <span class="thumb-wrap thumb-empty" aria-hidden="true"></span>}
                 <span class="name lines-name">{d.name}</span>
+                <a class="grid-facet-cta" href={`https://facet.finddatatech.cloud/#/domains/${encodeURIComponent(d.id)}`} target="_blank" rel="noopener noreferrer">{t(locale, 'domains.facetLink')} ↗</a>
                 {d.agent ? <span class="agent">{d.agent}</span> : null}
-                {d.tagline ? <span class="tagline">{d.tagline}</span> : null}
                 <span class="desc">{d.outcome || d.intro}</span>
                 {d.faces.length ? (
                   <span class="faces">{isEn ? 'Faces' : '对外形态'}: {d.faces.map((f: { kind: string }) => f.kind).join(' · ')}</span>
@@ -126,10 +160,12 @@ const coverageItems = [
                     <span class="dot" aria-hidden="true" />
                     {d.status[isEn ? 'en' : 'zh']}
                   </span>
-                  <a class="open" href={d.href}>{isEn ? 'Read the solution →' : '看完整方案 →'}</a>
+                  <span class="open">{isEn ? 'Read the solution →' : '看完整方案 →'}</span>
                 </span>
-              </div>
-              <a class="facet-cta" href={`https://facet.finddatatech.cloud/#/domains/${encodeURIComponent(d.id)}`} target="_blank" rel="noopener noreferrer">{t(locale, 'domains.facetLink')} ↗</a>
+                <span class="facet-cta">
+                  <a href={`https://facet.finddatatech.cloud/#/domains/${encodeURIComponent(d.id)}`} target="_blank" rel="noopener noreferrer">{isEn ? 'Open in Facet' : '在谦面查看'} ↗</a>
+                </span>
+              </a>
             </li>
           ))}
         </ul>
@@ -165,9 +201,8 @@ const coverageItems = [
     border-radius: 10px; background: var(--bg-soft); color: var(--muted);
     font-size: 0.88rem; line-height: 1.55;
   }
-  .domain-coverage { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 18px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-soft); font-family: var(--mono); font-size: 0.76rem; color: var(--muted); }
-  .domain-coverage strong { color: var(--text); }
-  .dd-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 26px; }  .dd-filters button {
+  .dd-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 26px; }
+  .dd-filters button {
     border: 1px solid var(--border); background: transparent; color: var(--muted);
     border-radius: 999px; padding: 5px 12px; font-size: 0.78rem; cursor: pointer;
     font-family: var(--mono); letter-spacing: 0.01em; transition: color .15s, border-color .15s, background .15s;
@@ -190,7 +225,7 @@ const coverageItems = [
     align-items: stretch;
   }
   ul.domain-grid .domain-card {
-    display: flex; flex-direction: column;
+    display: flex;
     background: var(--panel); border: 1px solid var(--border);
     border-radius: 12px; overflow: hidden;
     transition: border-color .15s, transform .15s;
@@ -198,7 +233,7 @@ const coverageItems = [
   ul.domain-grid .domain-card:hover { border-color: var(--border-strong); }
   ul.domain-grid .domain-card.is-readonly { background: var(--bg-soft); }
   ul.domain-grid .domain-card .card-inner {
-    display: flex; flex-direction: column; gap: 7px; flex: 1;
+    display: flex; flex-direction: column; gap: 7px;
     padding: 14px; width: 100%; color: inherit; text-decoration: none;
   }
   ul.domain-grid .domain-card .card-inner:hover { text-decoration: none; }
@@ -216,10 +251,6 @@ const coverageItems = [
 
   ul.domain-grid .domain-card .name { font-weight: 700; font-family: var(--mono); color: var(--text); font-size: 0.98rem; line-height: 1.3; }
   ul.domain-grid .domain-card .agent { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); }
-  /* One muted line between the name and the outcome: "what it is" above
-     "what you get". Smaller and quieter than .desc so the two never read as
-     one paragraph. */
-  ul.domain-grid .domain-card .tagline { color: var(--muted); font-size: 0.78rem; line-height: 1.5; }
   ul.domain-grid .domain-card .desc { color: var(--muted); font-size: 0.9rem; line-height: 1.55; }
   ul.domain-grid .domain-card .faces,
   ul.domain-grid .domain-card .uses { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); opacity: 0.85; }
@@ -239,18 +270,32 @@ const coverageItems = [
   .badge-login .dot { background: var(--accent-2, #6aa6ff); }
   .badge-stale .dot { background: var(--muted); }
   .badge-internal .dot { background: var(--muted); }
-  ul.domain-grid .domain-card .open {
-    font-family: var(--mono); font-size: 0.74rem; color: var(--accent-2, #6aa6ff);
-    margin-left: auto; text-decoration: none;
-  }
-  ul.domain-grid .domain-card .open:hover { text-decoration: underline; }
-  ul.domain-grid .domain-card .facet-cta {
-    padding: 0 14px 14px; font-family: var(--mono); font-size: 0.72rem;
-    color: var(--accent); text-decoration: none;
-  }
-  ul.domain-grid .domain-card .facet-cta:hover { text-decoration: underline; }
+  ul.domain-grid .domain-card .open { font-family: var(--mono); font-size: 0.74rem; color: var(--accent-2, #6aa6ff); margin-left: auto; }
 
   @media (max-width: 560px) {
     ul.domain-grid { grid-template-columns: 1fr; }
+  }
+  .grid-facet-cta { display: inline-block; margin-top: 6px; font-size: 0.78rem; color: var(--accent); text-decoration: none; }
+  ul.domain-grid .domain-card .facet-cta { margin-top: 4px; }
+  ul.domain-grid .domain-card .facet-cta a { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); text-decoration: none; }
+  ul.domain-grid .domain-card .facet-cta a:hover { text-decoration: underline; }
+
+  /* Coverage stats — compact row above filters, mono numbers, one mint accent */
+  .coverage-stats {
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center;
+    margin: 0 0 20px; padding: 10px 14px; border: 1px solid var(--border);
+    border-radius: 10px; background: var(--bg-soft); color: var(--muted);
+    font-size: 0.82rem; line-height: 1.5;
+  }
+  .coverage-row { display: inline-flex; align-items: center; gap: 6px; }
+  .coverage-label { font-size: 0.82rem; color: var(--muted); }
+  .coverage-value { font-family: var(--mono); color: var(--text); }
+  .coverage-row.real-run .mint-dot {
+    width: 7px; height: 7px; border-radius: 999px; background: var(--accent);
+    flex-shrink: 0; margin-left: 4px;
+  }
+  @media (max-width: 560px) {
+    .coverage-stats { gap: 10px; font-size: 0.78rem; }
+    .coverage-label { font-size: 0.78rem; }
   }
 </style>
