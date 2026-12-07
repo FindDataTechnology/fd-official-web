@@ -96,6 +96,7 @@ const groups = domainsData.lines
 ---
 
 <p class="page-note">{isEn ? HOWTO.en : HOWTO.zh}</p>
+<p class="snapshot-note">{isEn ? 'Status snapshot at build time' : '状态快照于构建时刻'}</p>
 
 <!-- Coverage stats row — compact, mono numbers, mint dot only for real-run evidence -->
 <div class="coverage-stats" data-testid="domains-coverage-stats">
@@ -133,6 +134,7 @@ const groups = domainsData.lines
 <div class="dd-filters" role="group" aria-label={isEn ? 'Filter domains' : '筛选领域'}>
   <button type="button" data-filter="all" class="is-active">{isEn ? 'All' : '全部'}</button>
   <button type="button" data-filter="available">{isEn ? 'Try now' : '现在能试'}</button>
+  <button type="button" data-filter="stale">{isEn ? 'Needs re-check' : '待复测'}</button>
   <button type="button" data-filter="login">{isEn ? 'Sign-in' : '需登录'}</button>
   <button type="button" data-filter="internal">{isEn ? 'Internal' : '内部'}</button>
 </div>
@@ -200,6 +202,10 @@ const groups = domainsData.lines
     margin: 0 0 24px; padding: 10px 14px; border: 1px solid var(--border);
     border-radius: 10px; background: var(--bg-soft); color: var(--muted);
     font-size: 0.88rem; line-height: 1.55;
+  }
+  .snapshot-note {
+    margin: -8px 0 18px; color: var(--muted); font-size: 0.78rem;
+    font-family: var(--mono); letter-spacing: 0.01em;
   }
   .dd-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 26px; }
   .dd-filters button {
