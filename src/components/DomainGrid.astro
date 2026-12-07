@@ -67,9 +67,10 @@ const groups = domainsData.lines
       .filter((d) => d.line === line.id)
       .map((d) => {
         const access = (d as { access?: string }).access ?? 'login';
-        // Build-time freshness: age out evidence by wall clock, not by the
-        // stale status frozen into the committed payload.
-        const filter = cardEvidenceState(d as any, Date.now());
+        // 卡片状态与详情页、能力域卡同一判据（evidence 24h 窗口 + status.kind 兜底）。
+        // 只读 `status.kind` 时它只有 available/internal，而过期事实记在 `evidence`，
+        // 于是「待复测」筛选恒空、卡片恒显示"现在能试"——正是本次回归的形态。
+        const filter = cardEvidenceState(d as Parameters<typeof cardEvidenceState>[0]);
         // A card's door is its `faces`, not the legacy entry.kind: no face means
         // "no standalone front door", which is not the same as internal.
         const faces = ((d as { faces?: { kind: string; url: string }[] }).faces ?? []);
