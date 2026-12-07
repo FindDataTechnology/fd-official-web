@@ -8,6 +8,7 @@ import { getRelativeLocaleUrl } from 'astro:i18n';
 import { t } from '../i18n';
 import domainsData from '../data/domains.json';
 import { coverageStats } from '../../scripts/domains-render.mjs';
+import { cardEvidenceState } from '../lib/evidenceFilter';
 
 interface Props {
   locale: 'en' | 'zh';
@@ -65,8 +66,10 @@ const groups = domainsData.lines
       .filter((d) => d.line === line.id)
       .map((d) => {
         const access = (d as { access?: string }).access ?? 'login';
-        const sk = (d as { status?: { kind?: string } }).status?.kind ?? 'internal';
-        const filter = sk === 'available' ? (access === 'public' ? 'available' : 'login') : sk === 'stale' ? 'stale' : 'internal';
+        // 卡片状态与详情页、能力域卡同一判据（evidence 24h 窗口 + status.kind 兜底）。
+        // 只读 `status.kind` 时它只有 available/internal，而过期事实记在 `evidence`，
+        // 于是「待复测」筛选恒空、卡片恒显示"现在能试"——正是本次回归的形态。
+        const filter = cardEvidenceState(d as Parameters<typeof cardEvidenceState>[0]);
         // A card's door is its `faces`, not the legacy entry.kind: no face means
         // "no standalone front door", which is not the same as internal.
         const faces = ((d as { faces?: { kind: string; url: string }[] }).faces ?? []);
