@@ -7,6 +7,7 @@
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { t } from '../i18n';
 import domainsData from '../data/domains.json';
+import { cardEvidenceState } from '../lib/evidenceFilter';
 import { coverageStats } from '../../scripts/domains-render.mjs';
 
 interface Props {
@@ -27,6 +28,7 @@ const STATUS: Record<string, { zh: string; en: string }> = {
   available: { zh: '现在能试', en: 'Try now' },
   login: { zh: '需登录', en: 'Sign-in' },
   stale: { zh: '待复测', en: 'Needs re-check' },
+  tool: { zh: '工具面 / API', en: 'Tool face / API' },
   internal: { zh: '内部', en: 'Internal' },
 };
 const HOWTO = {
@@ -65,8 +67,9 @@ const groups = domainsData.lines
       .filter((d) => d.line === line.id)
       .map((d) => {
         const access = (d as { access?: string }).access ?? 'login';
-        const sk = (d as { status?: { kind?: string } }).status?.kind ?? 'internal';
-        const filter = sk === 'available' ? (access === 'public' ? 'available' : 'login') : sk === 'stale' ? 'stale' : 'internal';
+        // Build-time freshness: age out evidence by wall clock, not by the
+        // stale status frozen into the committed payload.
+        const filter = cardEvidenceState(d as any, Date.now());
         // A card's door is its `faces`, not the legacy entry.kind: no face means
         // "no standalone front door", which is not the same as internal.
         const faces = ((d as { faces?: { kind: string; url: string }[] }).faces ?? []);
