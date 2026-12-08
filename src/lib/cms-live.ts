@@ -11,9 +11,27 @@
 // Failure posture: a CMS outage must not blank the site. Each reader returns
 // null on transport/HTTP failure and the page falls back to its build-time
 // snapshot (getCollection) — the same fallback the /updates client refresh uses.
+//
+// SERVER-ONLY INVARIANT (design route b): this module is imported only from
+// .astro frontmatter / other server-side libs, never from a client <script>.
+// The read token is read from the SSR/runtime process environment
+// (`process.env.STRAPI_READ_TOKEN`) here and attached to the server-side fetch;
+// it is never passed to the page data, rendered into HTML, or referenced from
+// any browser bundle. Do not import this file from client code, and do not
+// serialize the token into the response.
+//
+// Transition state: when STRAPI_READ_TOKEN is unset the reader keeps the legacy
+// anonymous request (the current online deployment is route a-ish: the public
+// role is anonymously readable on the four editorial types, proxy direct, no
+// token). The read-only token is provisioned but not yet wired into the code
+// path; see tasks 1.2 / BLOCKED_EXTERNAL.
 import { marked } from 'marked';
 
 const BASE = (import.meta.env.STRAPI_URL ?? process.env.STRAPI_URL ?? '').replace(/\/+$/, '');
+
+// Read-only Strapi API token. Process env only — never `import.meta.env.*`, so
+// it cannot be folded into a client bundle. Empty string = anonymous fallback.
+const READ_TOKEN = process.env.STRAPI_READ_TOKEN ?? '';
 
 // Strapi v5 can return `{ id, documentId, attributes: {...} }` or a flat row
 // depending on the endpoint/serializer. Normalize once here so every reader
@@ -28,7 +46,13 @@ async function api(path: string): Promise<Array<Record<string, unknown>> | null>
   if (!BASE) return null;
   try {
     const res = await fetch(`${BASE}/api/${path}`, {
-      headers: { accept: 'application/json' },
+      headers: {
+        accept: 'application/json',
+        // Server-side bearer only (route b); omitted when the token env is
+        // absent, which keeps the legacy anonymous fallback alive in dev and
+        // during the transition.
+        ...(READ_TOKEN ? { Authorization: `Bearer ${READ_TOKEN}` } : {}),
+      },
       signal: AbortSignal.timeout(4000),
     });
     if (!res.ok) return null;

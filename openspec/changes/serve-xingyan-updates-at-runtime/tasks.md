@@ -3,15 +3,16 @@
 ## 1. 决定读权限路线（先定，影响其余）
 
 - [x] 1.1 选 **(b)**：边缘 `content-proxy`/反代用服务端 `STRAPI_READ_TOKEN`（Strapi 匿名仍全禁）。理由、代价、回滚与跨仓前置已记入 `design.md`「Decision（2026-12-06，已授权）」（沿用 proposal.md:20 的 b 默认倾向）。证据：`design.md:3-30`；取证命令 `git show origin/main:src/lib/cms-live.ts`（服务端匿名直连 Strapi、失败回落 `getCollection` 快照）。
-- [ ] 1.2 若 (b)：在 fd-strapi 造一个只读、仅 `updates`+`research` 的 API token；把 token 放 secret（边缘 `STRAPI_READ_TOKEN`），不进仓。**阻塞（跨仓前置，本仓不可独立完成）**：依赖 `fd-strapi` 仓造 token + `fd-infra-deploy` edge secret 落位；fd-official-web 侧无文件可改，故不勾。
+- [ ] 1.2 **BLOCKED_EXTERNAL**（跨仓前置，本仓不可独立完成）：在 fd-strapi 造一个只读、仅 `updates`+`research-articles` 的 API token；把 token 放 secret（边缘 `STRAPI_READ_TOKEN`），不进仓。**解除条件**：① fd-strapi 仓产出只读 token（权限面仅两个类型、无写）；② token 写入 edge/SSR 运行时 secret（不进仓、不进镜像层）；③ 边缘 `/content` 反代按 Caddyfile 注释位启用 `header_up Authorization "Bearer {env.STRAPI_READ_TOKEN}"`。现状（2026-12-08）：cheap1 `/opt/fd-strapi/.read-token` 与 `fd-web-build.env`/SSR env 已备 `STRAPI_READ_TOKEN`，但改前代码路径不发 Authorization、token POST 仍 403，权限面待收口。
+- [ ] 1.3 **BLOCKED_EXTERNAL**（路线 b 收尾项，fd-strapi 仓）：撤回 public 角色对 `updates` / `research-articles` / `briefings` / `courses` 四个编辑类型的匿名 `find/findOne` 读权限，回到「public 全禁」姿态。**解除条件**：1.2 的只读 token 上线并经真机验证 `/content` 经代理可读后，再撤 public 读；撤权后由分片 D 复测匿名直连 `cms.finddatatech.cloud/api/…` 应 401/403。**注意**：当前线上四个类型匿名 GET 仍 200（a-ish 过渡态），在 1.2/1.3 完成前不得记作已全禁。
 
 ## 2. 边缘内容反代
 
-> **阻塞（跨仓）**：本节全部在 `fd-infra-deploy/edge` 落地，依赖 1.2 的只读 token 与 edge secret；fd-official-web 仓内不做，先不勾。
+> **进度（2026-12-08 分片 C）**：worktree 代码/配置已备，待部署出片；真机验收（2.3）与 token 注入依赖 1.2 的 edge secret，未到前不勾。
 
-- [ ] 2.1 `fd-infra-deploy/edge/Caddyfile` apex/www 块加 `handle /content/*`：剥前缀 → 反代 Strapi `GET /api/updates|research`（`?populate=&pagination=&locale=`），(a) 直连 (b) 经 content-proxy 注 token。
-- [ ] 2.2 `/content/*` 只放 GET/HEAD；`Cache-Control: public, max-age=45`；不得把写方法透传。
-- [ ] 2.3 真机：`curl https://www.finddatatech.cloud/content/updates?locale=en` → 200 JSON。
+- [ ] 2.1 **worktree 配置已备，待部署出片**：`fd-infra-deploy/edge/Caddyfile` apex/www 块 `handle /content/*`：剥前缀 `/content` → 反代 Strapi `100.64.0.11:1337`，白名单路径 `/api/updates*`、`/api/research-articles*`（查询参数保留）。证据：`/tmp/fdin-main-wt/edge/Caddyfile:1020-1039`；`caddy adapt` 通过，适配 JSON 确认 strip prefix + 白名单 matcher + 上游 dial。bearer 注入位以注释预留，待 1.2 secret 落位启用。**未勾**：边缘配置尚未部署到 cheap1，线上仍是旧块。
+- [ ] 2.2 **worktree 配置已备，待部署出片**：`/content/*` 只放 GET/HEAD；其余方法 → 405；白名单外路径 → 403；保留 `Cache-Control: public, max-age=45`；写方法不透传。证据：同上 Caddyfile 块；`caddy adapt` JSON 中 `@allowed` matcher `method: [GET, HEAD]` + 两条路径，403/405 两个拒绝分支状态码数值正确（本地修正了 `respond` body/status 参数顺序）。**未勾**：未上线，线上方法/路径收口待真机复验。
+- [ ] 2.3 **部分线上已证，worktree 新配置待部署后复验**。现状（2026-12-08 分片 D 实测，`web-negative-cases.txt` / `web-DIGEST.txt`）：当前线上边缘 `GET /content/api/updates?pagination[pageSize]=2` → **200 JSON（1741B，2 条）**，`cache-control: public, max-age=45`；HEAD 200。但这是**旧边缘块**（直连、无白名单 matcher）的表现；worktree 新白名单（`/api/updates*`、`/api/research-articles*`）+ 405/403 收口尚未部署出片，上线后需在真机复验白名单路径 200、越界路径 403、写方法 405，故保持 `[ ]`。
 
 ## 3. 前端运行时取数 + 快照兜底
 
@@ -26,8 +27,16 @@
 
 ## 5. 验收
 
-- [ ] 5.1 改一条 update（CMS）→ 不跑整站 build → 刷新 `/updates/` 即见新条目；`git` 无内容提交、无 rsync。
-- [ ] 5.2 Strapi 停机/`/content` 500 → 页面回落构建期快照且显提示（不空、不白屏、不 500）。
-- [ ] 5.3 负例：匿名直连 `https://cms.finddatatech.cloud/api/updates` 仍 403（不因本 change 把 Strapi 整个开公）；`/content` 不泄露 token、不透传 POST。
-- [ ] 5.4 缓存：45s 内重复点命中缓存（不每点都打 Strapi）；刷新过期后取新。
+- [ ] 5.1 **BLOCKED：内容层已证，部署隔离被并发重部署混淆**。改一条 update（CMS）→ 不跑整站 build → 刷新 `/updates/` 即见新条目；`git` 无内容提交、无 rsync。
+  - **内容层通过**（证据 `web-cms-runtime.txt`；截图 `web-updates-live.png`、`web-updates-zh-live.png`）：验收条目 uid `api::update.update`、documentId `u2h4prh0578fh47iak2bii89`、slug `runtime-content-check-serve-xingyan-20261208`，en/zh 真机 `/updates/`、`/zh/updates/` 置顶可见，兜底节点 `hidden=true` 未误显；REST 旁证首条即该 documentId。本分片无 git 提交、未执行 commit/push/rsync。
+  - **隔离偏差（如实记录，未勾）**：写入后约 2 分钟，另一 lane（domains/sh4，构建 HEAD `9103063`）并发整站构建重部署 `fd-web-ssr`（StartedAt `04:46:00Z`、PID 768473），「SSR 容器零重建 / 无 rsync」这一隔离观测被部分混淆，不能在本窗口宣称容器全程未重启。
+  - **解除条件**：在无并发构建窗口复测，确认写入前后 SSR 容器 `StartedAt`/PID 不变、无 docker events 与 build/rsync 进程；或按宿主机容器事件 / 部署日志核对重启触发源确为并发 lane 而非 CMS 写入。
+  - **回退**：该条目仍 published，下架/删除步骤见 `web-cms-runtime.txt` 第 4 节（unpublish → 必要时 delete 该 documentId）；证据未落任何密码/token。
+- [x] 5.2 回落快照：Strapi 停机/`/content` 500 → 页面回落构建期快照且显提示（不空、不白屏、不 500）。**线上真机证据（2026-12-08 分片 D，`web-fallback.txt`；截图 `web-fallback-en.png` mock 500、`web-fallback-zh.png` mock 超时 abort）**：en `/updates/` mock HTTP 500、zh `/zh/updates/` fetch 挂起至 3s `AbortController` abort，两语快照 **7 条 `.log-entry`** 保留未被清空，兜底文案逐字可见——en「Live content is temporarily unavailable — showing the most recent snapshot.」/ zh「内容暂时拉不到，显示的是最近快照。」；`readyState: complete`、控制台 `errs: []` 0 异常、文档 200 不抛整页 500，`/content/` 请求未真实出站。本地负例旁证（`web-local-negative.txt` C1/C2）：上游拒连与上游 401+错误 bearer 两种情形，SSR `/updates/`、`/zh/updates/` 均 **200 / 19181B / 快照条目在位**。**备注**：生产 Strapi 健康、未真实停机；500/超时为浏览器侧 mock，覆盖的是同一 `catch`/`AbortController` 回落路径（`src/pages/updates.astro:190-245`、`src/pages/zh/updates.astro:179-231`）。
+- [ ] 5.3 **BLOCKED 依赖 1.3 撤权；当前线上真实状态不得写成 403**。设计预期（路线 b 完成后）：匿名直连 `https://cms.finddatatech.cloud/api/updates` 应 401/403；`/content` 不泄露 token、不透传写方法。
+  - **边缘 `/content/*` 实测（2026-12-08 分片 D，`web-negative-cases.txt` + `web-negative-raw.txt`）**：`GET /content/api/updates?pagination[pageSize]=2` **200** JSON（1741B）、`HEAD` **200**、`POST` **403**、`PUT` **405**、`DELETE` **405**、无 `/api` 前缀 `/content/updates` **404**；响应头与 body 扫描无 `Authorization`/`Bearer`/`X-Strapi-*`/`api-token`/`secret` 命中，token 不下发浏览器。
+  - **CMS 匿名直连实测（路线 a 残留偏差，未转红）**：`/api/updates`、`/api/research-articles`、`/api/courses`、`/api/briefings` 仍 **200**，`/api/products` **404**，`POST /api/updates` **403**。四个集合匿名读未收回，与 design 路线 b「public 全禁」不符；在 1.3 撤权完成前不得记为匿名全禁。
+  - 本地旁证（`web-local-negative.txt` A/B）：代理白名单外 GET → 403、POST → 405，且 403/405 请求不打到上游；bearer 只由服务端注入，响应 HTML 与 `dist/client` 均无 token 命中。匿名全禁负例须等 1.3 撤权后由分片 D 复测。
+- [ ] 5.4 **部分通过：45s 内命中已证，过期回源未独立证实**。缓存：45s 内重复点命中缓存（不每点都打 Strapi）；刷新过期后取新。证据 `web-cache.txt` + `web-cache-raw.txt`（2026-12-08 分片 D，`/content/api/updates?pagination[pageSize]=2`）：5s 内二次请求 `eo-cache-status: HIT`、`cache-control: public, max-age=45`、body 同为 **1741B**，未在 5s 内重复回源。**缺口**：全程未抓到一次 `eo-cache-status: MISS`；「过期必回源」仅由 `Age` 重置（#1 age 41 → #4 age 14）间接推断，未独立证实；EdgeOne 节点 TTL 是否遵循 origin `max-age=45` 待核。**解除条件**：抓到一次 MISS（或在 Strapi 侧访问日志核对过期后回源），或核对 EdgeOne 节点 TTL 遵循 origin max-age=45。
 - [x] 5.5 回归：`/products`、`/domains`、`/repos` 等静态面不受影响；`check-discoverable` 绿。证据（2026-12-06 11:30–11:34，同上基线 `8c0a081`）：`STRAPI_URL= npx astro build` 0 error；`npm run content:check` 绿（content-integrity 245 files 0 hits / line-blurb 5×en-zh / solution-parity ok / domains:render:test 5 passed）；三页仍在产物内且独立可访 —— `dist/client/{products 16241B, domains 24498B, repos 30597B}/index.html`（`<h1>` 分别为 Products / Domain solutions / Open-source projects），本地 `node dist/server/entry.mjs` 后 `curl /products/ /domains/ /repos/ /zh/products/` 均 **200**（16241 / 24498 / 30597 / 15752 B）；`dist/client/sitemap.xml` 含六个 loc（en/zh × products/domains/repos）；线上 `/products/`、`/domains/`、`/repos/` 均 **200**（首测 `/products/` 遇 EdgeOne 限速 403+15671B HTML，退避 4s 后连续三次 200，非路由缺失）；本 change 三个提交 `b92ee31`/`1d4219b`/`8c0a081` 只改 `src/i18n.ts`、`src/lib/cms-live.ts`、`src/pages/updates.astro`、`src/pages/zh/updates.astro` 与本 tasks.md，未触及三静态面源码。
+  - **2026-12-08 分片 C 本地复跑**（worktree `/tmp/fdweb-main-wt`，base `8939823`，证据 `.scratch/change-digest-2026-12-08/evidence/infra-web/web-local-build.txt`）：`STRAPI_URL= npx astro build` → `Complete!` exit 0；`npm run content:check` 绿（content-integrity 248 files 0 hits / line-blurb 5×en-zh / solution-parity ok / domains:render:test 7 passed）；`npm run discoverable:check` → 「✓ 可发现面机检通过」；本地 SSR 冒烟 `/products/` 200/16241B（h1 Products）、`/domains/` 200（h1 Domain solutions，23 张领域卡）、`/repos/` 200/30597B（h1 Open-source projects，73 条 li）、`/zh/products/` 200/15752B、`/updates/` 200/19181B、`/zh/updates/` 200/19226B、`/research/` 200/26006B；feed 产物 `briefings.json` 23345B / `academy.json` 232151B / `research.json` 90206B / `research/feed.xml` 18258B / `llms.txt` 2830B 均在；bundle 泄漏扫描 `dist/client` 无 `STRAPI_READ_TOKEN`、无 `cms-live`/`liveUpdates` 命中。

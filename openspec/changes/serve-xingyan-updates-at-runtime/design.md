@@ -24,3 +24,16 @@
 ### 路线 a 备查（不采用）
 
 给 public 角色授 `api::updates`/`api::research` 的 `find/findOne`（只读、仅这两个类型）。优点是省去代理层与 token 管理；缺点是匿名面可直接拉 CMS、授权粒度误扩风险高，且与「public 全禁」既有姿态冲突。仅在 b 的跨仓前置被证明不可行时再回退评估。
+
+## 路线偏差实况（2026-12-08，分片 C 本地核对 + 分片 D 线上实测）
+
+设计选定 **(b)**，但线上当前**尚未走到 b**，处于 **(a)-ish 过渡态**，如实记录、不做假勾：
+
+- **线上实况（2026-12-08 分片 D 实测）**：public 角色对 `updates` / `research-articles` / `briefings` / `courses` 四个编辑类型匿名 GET 200；边缘 `/content/*` 直连 Strapi（`100.64.0.11:1337`），不带 Bearer；`POST /api/updates` 403。匿名 `https://cms.finddatatech.cloud/api/updates`、`/api/research-articles`、`/api/courses`、`/api/briefings` 均 200，`/api/products` 404。
+- **token 已备未用**：只读 token 已在 cheap1 `/opt/fd-strapi/.read-token`；`/opt/fd/fd-web-build.env` 与 SSR 容器环境均已设 `STRAPI_READ_TOKEN`，但改前代码路径不发 Authorization（POST 带 token 仍 403，token 权限面待 1.2 收口）。
+- **本分片已备的代码/配置（worktree，待部署出片）**：
+  - `src/lib/cms-live.ts`：服务端 `api()` 读取 `process.env.STRAPI_READ_TOKEN`，存在时带 `Authorization: Bearer <token>`；token 仅服务端使用，不进浏览器 bundle、不序列化进页面数据（本地构建后 `dist/client` 无 `STRAPI_READ_TOKEN`/`cms-live`/`liveUpdates` 命中）。无 token 时保持匿名回落——即上述过渡态行为。
+  - 边缘 `edge/Caddyfile` `/content/*` 块：仅放行 GET/HEAD + 路径白名单 `/api/updates*`、`/api/research-articles*`；其余方法 405、其余路径 403；保留 `Cache-Control: public, max-age=45`。bearer 注入位以注释预留（`header_up Authorization "Bearer {env.STRAPI_READ_TOKEN}"`），待 1.2 secret 落位后启用。
+  - `server/content-proxy.mjs`：本地联调用薄代理（仿 `server/demo-proxy.mjs`），服务端注 bearer、同样的方法/路径收口；**不接入生产部署脚本**。
+- **切到 b 的前置（BLOCKED_EXTERNAL，见 tasks 1.2 / 1.3）**：fd-strapi 造只读 token（仅 `updates`+`research-articles`）、token 落 edge secret；随后撤回 public 角色对四个编辑类型的匿名读。在该前置完成前，**不得**把线上匿名 GET 描述成「已 403/已全禁」；5.3 负例以当时真实线上状态为准回填。
+- **已知本地构建口径**：SSR 产物在 build 时把 `STRAPI_URL` 烘进 server bundle（`import.meta.env.STRAPI_URL` 静态替换）；运行时容器改 `STRAPI_URL` env 不会覆盖已烘空的 BASE。`STRAPI_READ_TOKEN` 仍在运行时从 `process.env` 读取，不烘进 bundle。此口径属既有部署链行为，本分片未改。
