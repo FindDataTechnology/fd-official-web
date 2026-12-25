@@ -1,13 +1,13 @@
 ---
 name: "Wanxing"
-tagline: "The serving platform for agents — deploy, host, expose, meter, and observe them as standard A2A services."
-kind: "Agent serving platform"
+tagline: "AI-native cloud infrastructure — responsible for AI's online running: residency, facade, metering and observability; it also manages the online running of other AI-native infrastructure."
+kind: "AI-native cloud infrastructure"
 demoUrl: "https://wanxing.finddatatech.cloud"
 line: constellation
 order: 5
 ---
 
-The Constellation line (寻数·萬星) points at people connected through their own agents — autonomous gatherers that work together; FindDataRouter is the first star. Wanxing is the layer where those agents actually go online: deployed onto a fleet, resident and running, exposed through a standard endpoint, and settled by usage. The public catalog is open to everyone; deployers sign in with a FindData account to run the fleet from the console.
+The Constellation line (寻数·萬星) points at people connected through their own agents — autonomous gatherers that work together; FindDataRouter is the first star. Wanxing is AI-native cloud infrastructure: it runs AI online — deploys AI workloads onto a fleet, keeps them resident, exposes them through a standard endpoint, and settles by usage — and brings the online running of other AI-native infrastructure onto the same plane, over contracts without taking ownership. The public catalog is open to everyone; deployers sign in with a FindData account to run the fleet from the console.
 
 ## Deploy and stay resident
 
@@ -24,6 +24,12 @@ Billing is by call duration, rounded up to the minute, settled as each turn ends
 ## Fleet observability
 
 The console gives deployers the full fleet view: per-runner deployment levels, 24-hour turn counts, queue and lag, plus a lifecycle timeline per agent — admission, turn start, wake, settlement, one causal chain you can drill into. Deployer identity runs on FindData accounts (Logto); private data stays private.
+
+## Managing other AI-native infrastructure
+
+In progress: other AI-native infrastructure does not move and keeps its ownership; it joins the Wanxing plane over a contract (HTTP + re-pointable env) so inventory, health, capacity, cost, SLA and lifecycle are watched from one operator surface. First in line: the agent-runner fleet → token / model gateways → memory and shared workspaces → sandboxes / executors → crawl / data jobs.
+
+Wanxing only runs AI online; it does not do general IaaS, model training or fine-tuning hosting, build-orchestration (Yizuo), or marketplace distribution (Qianmian).
 
 ## Try it
 

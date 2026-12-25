@@ -82,7 +82,7 @@ export const ui = {
     'line.constellation': 'Constellation',
     'line.base.desc': 'The full-featured agent workbench — web, mini-program, and desktop, with private deployment.',
     'line.facet.desc': 'The open, harness-agnostic execution substrate: one layer for skills, tool-faces, portable memory, and capability domains, with state on machines you choose — core open source.',
-    'line.constellation.desc': 'People connected through their agents — autonomous gatherers that keep working together. Wanxing turns an agent from a one-off chat into a durable service: hosted residency, standard A2A / chat / embed entry points, metered billing, and fleet-wide observation — elastic across machines, wired to the model and connector gateways.',
+    'line.constellation.desc': 'People connected through their agents — autonomous gatherers that keep working together. Wanxing is AI-native cloud infrastructure: it runs AI online — hosted residency, standard A2A / chat / embed entry points, metered billing, and fleet-wide observation, elastic across machines — and manages the online running of other AI-native infrastructure.',
     'line.constellation.tag': 'Growing line',
     'cx.entry.catalog': 'Browse the agent catalog',
     'cx.entry.catalog.sub': 'Every agent currently deployed and open for calls — chat in the browser or call it over A2A.',
@@ -97,7 +97,7 @@ export const ui = {
     'line.base.landing.kicker': 'The base line · your full-featured workbench',
     'line.base.landing.hero.title': 'Compose, manage, iterate, share — your agent workbench, always on',
     'line.base.landing.hero.sub':
-      'Yizuo is the full-featured agent workbench: compose, manage, iterate, and share your own agent clusters — stream the full agent loop on the hosted cloud, self-host with three commands, or install the desktop app. Wanxing puts your clusters online as durable services — resident, reachable by people and programs, elastic across machines.',
+      'Yizuo is the full-featured agent workbench: compose, manage, iterate, and share your own agent clusters — stream the full agent loop on the hosted cloud, self-host with three commands, or install the desktop app. Wanxing is the AI-native cloud infrastructure that takes your clusters online — resident, reachable by people and programs, elastic across machines.',
     'line.base.landing.cloud.title': 'Hosted cloud',
     'line.base.landing.cloud.body':
       'Base Online runs on managed infrastructure — full agent streaming and document RAG, no setup.',
@@ -444,7 +444,7 @@ export const ui = {
     'line.constellation': '寻数·萬星',
     'line.base.desc': '全功能的 agent 工作台，覆盖网页、小程序与桌面端，支持私有化部署。',
     'line.facet.desc': '开源、脱离具体 harness 的执行底座：技能、工具面、可移植记忆与能力域收为一层，状态放在你选的机器上。',
-    'line.constellation.desc': '人与人经由各自的智能体相连——它们持续采集、自主协作。萬星把智能体从一次性对话变成长期在线的服务：托管驻留、A2A/对话/嵌入三类标准入口、按量计费与机群观测，可跨多台机器弹性运行，接通模型与连接器网关。',
+    'line.constellation.desc': '人与人经由各自的智能体相连——它们持续采集、自主协作。萬星是 AI 原生云端基础设施：负责 AI 的线上运行——托管驻留、A2A/对话/嵌入三类标准入口、按量计费与机群观测，可跨多台机器弹性运行，并纳管其他 AI 原生基础设施的线上运行。',
     'line.constellation.tag': '生长中',
     'cx.entry.catalog': '进 agent 目录',
     'cx.entry.catalog.sub': '当前已部署、对外开放的每一个 agent——浏览器里直接对话，或用 A2A 调用。',
@@ -459,7 +459,7 @@ export const ui = {
     'line.base.landing.kicker': '壹座线 · 全功能工作台',
     'line.base.landing.hero.title': '组建、管理、迭代、分享——你的 agent 工作台，长期在线',
     'line.base.landing.hero.sub':
-      '壹座是全功能的 agent 工作台：组建、管理、迭代、分享你自己的 agent 集群——云端登录即用，本地三行命令自部署，也可下载桌面客户端。萬星让你的集群上线成为长期在线的服务——托管驻留、可被访客与程序调用、跨多台机器弹性运行。',
+      '壹座是全功能的 agent 工作台：组建、管理、迭代、分享你自己的 agent 集群——云端登录即用，本地三行命令自部署，也可下载桌面客户端。萬星是 AI 原生云端基础设施——让你的集群上线运行、托管驻留、可被访客与程序调用、跨多台机器弹性运行。',
     'line.base.landing.cloud.title': '云端托管',
     'line.base.landing.cloud.body': '壹座线上版跑在托管基础设施上——完整智能体流式执行、文档 RAG，开箱即用。',
     'line.base.landing.cloud.cta': '进入云端版',
