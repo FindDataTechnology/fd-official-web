@@ -39,7 +39,7 @@
     },
     {
       "name": "platform",
-      "description": "壹座 Base / Platform — 开源执行底座，让用户构建自己的 Harness（本地优先、可自托管）。",
+      "description": "壹座 Base — 开源执行底座，让用户构建自己的 Harness（本地优先、可自托管）。",
       "language": "JavaScript",
       "stars": 2,
       "updated": "2026-12-29",

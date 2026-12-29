@@ -18,10 +18,9 @@ const path = Astro.url.pathname.replace(/^\/zh(?=\/|$)/, '') || '/';
 
 // Primary navigation is audience-grouped and capped at six entries (ui-refine
 // D5); the sunk surfaces (indicators / roadmap / releases) live in the footer.
-// Xingyan (星研) sits directly after Products — a research line parallel to the
-// five, not a sixth product tab (xingyan-research-line).
+// The old five-line /products catalogue is a legacy compatibility surface and
+// lives in the footer as "Product archive", not in the primary nav.
 const nav = [
-  { href: getRelativeLocaleUrl(locale, 'products'), key: 'nav.apps' },
   { href: getRelativeLocaleUrl(locale, 'domains'), key: 'nav.domains' },
   { href: getRelativeLocaleUrl(locale, 'research'), key: 'nav.research' },
   { href: getRelativeLocaleUrl(locale, 'updates'), key: 'nav.updates' },
@@ -38,6 +37,7 @@ const sunk = [
   { href: getRelativeLocaleUrl(locale, 'docs'), key: 'nav.docs' },
   { href: getRelativeLocaleUrl(locale, 'roadmap'), key: 'nav.roadmap' },
   { href: getRelativeLocaleUrl(locale, 'releases'), key: 'nav.releases' },
+  { href: getRelativeLocaleUrl(locale, 'products'), key: 'nav.legacyProducts' },
   // Solution package (reanchor-solution-package D5): footer-only on purpose.
   // site-shell pins the header to three entries; this page is a "read the whole
   // picture" surface, not a product tab. It is a static asset (public/solution/),
