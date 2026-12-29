@@ -7,7 +7,7 @@ line: constellation
 order: 5
 ---
 
-The Constellation line (寻数·萬星) points at people connected through their own agents — autonomous gatherers that work together; FindDataRouter is the first star. Wanxing is AI-native cloud infrastructure: it runs AI online — deploys AI workloads onto a fleet, keeps them resident, exposes them through a standard endpoint, and settles by usage — and brings the online running of other AI-native infrastructure onto the same plane, over contracts without taking ownership. The public catalog is open to everyone; deployers sign in with a FindData account to run the fleet from the console.
+The Constellation line (寻数·万星) points at people connected through their own agents — autonomous gatherers that work together; FindDataRouter is the first star. Wanxing is AI-native cloud infrastructure: it runs AI online — deploys AI workloads onto a fleet, keeps them resident, exposes them through a standard endpoint, and settles by usage — and brings the online running of other AI-native infrastructure onto the same plane, over contracts without taking ownership. The public catalog is open to everyone; deployers sign in with a FindData account to run the fleet from the console.
 
 ## Deploy and stay resident
 

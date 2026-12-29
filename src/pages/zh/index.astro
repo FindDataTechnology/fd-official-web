@@ -1,10 +1,8 @@
 ---
 import Layout from '../../components/Layout.astro';
-import LineMark from '../../components/LineMark.astro';
 import { t } from '../../i18n';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { getCollection } from 'astro:content';
-import { PRODUCT_LINES, LADDER_CHARS, LADDER_NUMERALS } from '../../content.config';
 // 首页数字与 /indicators、/repos 同源（content-integrity：不手写）。
 import indicatorData from '../../data/indicators.json';
 import reposJson from '../../data/repos.json';
@@ -17,7 +15,13 @@ const statConcepts = raw.active_concepts ?? null;
 const statTools = raw.tools_count ?? null;
 const statRepos = (reposJson as { repos: unknown[] }).repos.length;
 const fmt = (n: number) => n.toLocaleString(locale);
-const lineHref = (l: string) => getRelativeLocaleUrl(locale, `products/${l}`);
+const pillars = [
+  { key: 'yizuo', href: getRelativeLocaleUrl(locale, 'products/base'), external: false },
+  { key: 'facet', href: getRelativeLocaleUrl(locale, 'products/facet'), external: false },
+  { key: 'tide', href: 'https://github.com/FindDataTechnology/facet-tide', external: true },
+  { key: 'wanxing', href: getRelativeLocaleUrl(locale, 'products/constellation'), external: false },
+  { key: 'solutions', href: getRelativeLocaleUrl(locale, 'domains'), external: false },
+];
 ---
 
 <Layout locale={locale} title={title} description={t(locale, 'hero.sub')}>
@@ -44,17 +48,16 @@ const lineHref = (l: string) => getRelativeLocaleUrl(locale, `products/${l}`);
     <h2><a href={getRelativeLocaleUrl(locale, 'products')}>{t(locale, 'home.lines.title')}</a></h2>
     <p class="sub">{t(locale, 'home.lines.sub')}</p>
     <p class="ladder-rail-label">{t(locale, 'apps.ladder.brand')}</p>
-    <ul class="grid ladder-rail">
+    <ul class="grid ladder-rail pillars-grid">
       {
-        PRODUCT_LINES.map((l, i) => (
+        pillars.map((p) => (
           <li class="card">
-            <a class="card-main" href={lineHref(l)}>
+            <a class="card-main" href={p.href} {...(p.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
               <span class="rung-top">
-                <LineMark char={LADDER_CHARS[i]} name={t(locale, `line.${l}`)} size="md" />
-                <span class="rung-numeral" aria-hidden="true">{LADDER_NUMERALS[i]}</span>
+                <span class="rung-numeral pillar-tag">{t(locale, `pillar.${p.key}.tag`)}</span>
               </span>
-              <span class="name lines-name">{t(locale, `line.${l}`)}</span>
-              <span class="why">{t(locale, `line.${l}.why`)}</span>
+              <span class="name lines-name">{t(locale, `pillar.${p.key}.name`)}</span>
+              <span class="why">{t(locale, `pillar.${p.key}.why`)}</span>
             </a>
           </li>
         ))

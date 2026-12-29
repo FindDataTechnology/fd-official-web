@@ -19,7 +19,7 @@ const { locale, line } = Astro.props;
 const apps = (await getCollection('apps'))
   .filter((a) => a.id.startsWith(`${locale}/`) && a.data.line === line)
   .sort((a, b) => (a.data.order ?? 100) - (b.data.order ?? 100));
-// 萬星 line entry strip (surface-constellation-entry-strip): the line's four
+// 万星 line entry strip (surface-constellation-entry-strip): the line's four
 // products share one platform, so the line page needs ONE place to enter it.
 // Figures come from the build-time snapshot; a missing figure is omitted, never
 // rendered as 0 (a fresh checkout with an empty export must not claim "0 agents").
@@ -77,7 +77,7 @@ const title = t(locale, 'apps.title') + ' — FindData Technology';
     )
   }
   {
-    // 萬星 line only (surface-constellation-entry-strip): the line page used to
+    // 万星 line only (surface-constellation-entry-strip): the line page used to
     // end at four app cards with no line-level way in. Three entries into the
     // platform itself, plus the two running figures — a static page carrying a
     // live-ish readout needs to say when it was taken, so the snapshot date is
@@ -148,7 +148,7 @@ const title = t(locale, 'apps.title') + ' — FindData Technology';
   .wire-entry .button-secondary {
     margin-top: 10px;
   }
-  /* 萬星入口带（surface-constellation-entry-strip）：复用 wire-entry 的间距与按钮，
+  /* 万星入口带（surface-constellation-entry-strip）：复用 wire-entry 的间距与按钮，
      只加两件事——两个次按钮并排，以及一行等宽的运行数字。 */
   .cx-links {
     display: flex;

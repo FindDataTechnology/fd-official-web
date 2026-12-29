@@ -214,6 +214,10 @@ ul.grid .card .card-demo:hover { text-decoration: none; filter: brightness(1.08)
   font-size: 2rem; line-height: 1; color: var(--border-strong);
   opacity: 0.55; user-select: none; margin-top: 2px;
 }
+.pillar-tag {
+  font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.02em;
+  opacity: 1; color: var(--accent); margin-top: 0; line-height: 1.4;
+}
 /* one rung per line on wide screens: the ladder must read 一 → 万 left to right */
 @media (min-width: 1080px) {
   .lines-strip:has(.ladder-rail) { max-width: 1080px; }

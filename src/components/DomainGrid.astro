@@ -7,7 +7,8 @@
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { t } from '../i18n';
 import domainsData from '../data/domains.json';
-import { coverageStats } from '../../scripts/domains-render.mjs';
+import solutionFamilies from '../data/solution-families.json';
+import { coverageStats, groupBySolutionFamily } from '../../scripts/domains-render.mjs';
 
 interface Props {
   locale: 'en' | 'zh';
@@ -56,43 +57,42 @@ const COVERAGE_LABELS = isEn
       backing: '有套装背书',
     };
 
-const groups = domainsData.lines
-  .map((line) => ({
-    id: line.id,
-    label: pick(line.label, line.label_en),
-    note: pick(line.note, line.note_en),
-    items: domainsData.domains
-      .filter((d) => d.line === line.id)
-      .map((d) => {
-        const access = (d as { access?: string }).access ?? 'login';
-        const sk = (d as { status?: { kind?: string } }).status?.kind ?? 'internal';
-        const filter = sk === 'available' ? (access === 'public' ? 'available' : 'login') : sk === 'stale' ? 'stale' : 'internal';
-        // A card's door is its `faces`, not the legacy entry.kind: no face means
-        // "no standalone front door", which is not the same as internal.
-        const faces = ((d as { faces?: { kind: string; url: string }[] }).faces ?? []);
-        const usesCount = ((d as { uses?: string[] }).uses ?? []).length;
-        const demo = (d as { demo?: { agent?: { name?: string; name_en?: string } } }).demo;
-        const outcomes = (d as { dossier?: { outcomes?: { zh: string; en?: string }[] } }).dossier?.outcomes ?? [];
-        return {
-          id: d.id,
-          href: getRelativeLocaleUrl(locale, `domains/${d.id}`),
-          name: pick(d.label, d.label_en),
-          tagline: pick(d.tagline, d.tagline_en),
-          intro: pick((d as { intro?: string }).intro ?? d.tagline, (d as { intro_en?: string }).intro_en),
-          access,
-          clickable: access === 'public' || access === 'login',
-          faces,
-          usesCount,
-          badge: ACCESS[access] ?? ACCESS.login,
-          filter,
-          status: STATUS[filter] ?? STATUS.internal,
-          agent: demo?.agent ? pick(demo.agent.name ?? '', demo.agent.name_en) : '',
-          outcome: outcomes[0] ? pick(outcomes[0].zh, outcomes[0].en) : '',
-          shot: (d as { demo?: { screens?: { src: string; alt: string; alt_en?: string }[] } }).demo?.screens?.[0] ?? null,
-        };
-      }),
-  }))
-  .filter((g) => g.items.length > 0);
+const hydrated = domainsData.domains.map((d) => {
+  const access = (d as { access?: string }).access ?? 'login';
+  const sk = (d as { status?: { kind?: string } }).status?.kind ?? 'internal';
+  const filter = sk === 'available' ? (access === 'public' ? 'available' : 'login') : sk === 'stale' ? 'stale' : 'internal';
+  // A card's door is its `faces`, not the legacy entry.kind: no face means
+  // "no standalone front door", which is not the same as internal.
+  const faces = ((d as { faces?: { kind: string; url: string }[] }).faces ?? []);
+  const usesCount = ((d as { uses?: string[] }).uses ?? []).length;
+  const demo = (d as { demo?: { agent?: { name?: string; name_en?: string } } }).demo;
+  const outcomes = (d as { dossier?: { outcomes?: { zh: string; en?: string }[] } }).dossier?.outcomes ?? [];
+  return {
+    id: d.id,
+    href: getRelativeLocaleUrl(locale, `domains/${d.id}`),
+    name: pick(d.label, d.label_en),
+    tagline: pick(d.tagline, d.tagline_en),
+    intro: pick((d as { intro?: string }).intro ?? d.tagline, (d as { intro_en?: string }).intro_en),
+    access,
+    clickable: access === 'public' || access === 'login',
+    faces,
+    usesCount,
+    badge: ACCESS[access] ?? ACCESS.login,
+    filter,
+    status: STATUS[filter] ?? STATUS.internal,
+    agent: demo?.agent ? pick(demo.agent.name ?? '', demo.agent.name_en) : '',
+    outcome: outcomes[0] ? pick(outcomes[0].zh, outcomes[0].en) : '',
+    shot: (d as { demo?: { screens?: { src: string; alt: string; alt_en?: string }[] } }).demo?.screens?.[0] ?? null,
+  };
+});
+
+// User-facing grouping: by business problem, not by internal product line.
+const groups = groupBySolutionFamily({ ...domainsData, domains: hydrated }, solutionFamilies).map((g) => ({
+  id: g.id,
+  label: pick(g.name.zh, g.name.en),
+  note: '',
+  items: g.items,
+}));
 ---
 
 <p class="page-note">{isEn ? HOWTO.en : HOWTO.zh}</p>
@@ -163,7 +163,7 @@ const groups = domainsData.lines
                   <span class="open">{isEn ? 'Read the solution →' : '看完整方案 →'}</span>
                 </span>
                 <span class="facet-cta">
-                  <a href={`https://facet.finddatatech.cloud/#/domains/${encodeURIComponent(d.id)}`} target="_blank" rel="noopener noreferrer">{isEn ? 'Open in Facet' : '在谦面查看'} ↗</a>
+                  <a href={`https://facet.finddatatech.cloud/#/domains/${encodeURIComponent(d.id)}`} target="_blank" rel="noopener noreferrer">{isEn ? 'Open in Facet' : '在千面查看'} ↗</a>
                 </span>
               </a>
             </li>

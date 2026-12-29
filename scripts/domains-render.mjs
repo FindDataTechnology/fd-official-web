@@ -23,6 +23,33 @@ export function domainById(payload, id) {
   return payload.domains.find((d) => d.id === id) ?? null;
 }
 
+/** Group solutions by the user-facing business families in solution-families.json.
+ *  Keeps any unmatched domains in a fallback group instead of dropping them. */
+export function groupBySolutionFamily(payload, families) {
+  const groups = (families.groups ?? []).map((group) => ({
+    id: group.id,
+    name: group.name,
+    items: [],
+  }));
+  const byId = new Map(payload.domains.map((d) => [d.id, d]));
+  const seen = new Set();
+  for (const group of families.groups ?? []) {
+    const g = groups.find((x) => x.id === group.id);
+    for (const id of group.domainIds ?? []) {
+      const d = byId.get(id);
+      if (d && !seen.has(id)) {
+        seen.add(id);
+        g.items.push(d);
+      }
+    }
+  }
+  const orphans = payload.domains.filter((d) => !seen.has(d.id));
+  if (orphans.length) {
+    groups.push({ id: "__other", name: families.fallback ?? { zh: "其他领域方案", en: "Other solutions" }, items: orphans });
+  }
+  return groups.filter((g) => g.items.length > 0);
+}
+
 /** Freshness at render time: a page opened a day later must not stay green. */
 export function evidenceState(e, nowMs = Date.now()) {
   if (!e || !e.present || !e.checked_at) return "none";

@@ -1,21 +1,21 @@
 {
-  "generated_at": "2026-11-21T20:24:52.238Z",
+  "generated_at": "2026-12-29T03:04:04.241Z",
   "repos": [
     {
       "name": "fd-open-data-mcp",
-      "description": "Open-data ontology MCP: a semantic concept layer over multi-datasource financial/economic data (akshare, yfinance, edgar, wbgapi, cn-report, cn-gov).",
+      "description": "柏讯 · Wire turns open data into dependable, metered data capabilities for applications and agents. · 柏讯把开放数据变成应用与智能体可稳定调用、可计量的数据能力。",
       "language": "Python",
       "stars": 0,
-      "updated": "2026-11-12",
+      "updated": "2026-12-29",
       "url": "https://github.com/FindDataTechnology/fd-open-data-mcp",
       "hasReadme": true
     },
     {
       "name": "fd-open-data-protocol",
-      "description": "The open-data datasource protocol: a manifest contract a datasource exposes to be ingested by fd-open-data-mcp.",
+      "description": "柏讯 · Wire turns open data into dependable, metered data capabilities for applications and agents. · 柏讯把开放数据变成应用与智能体可稳定调用、可计量的数据能力。",
       "language": "Python",
       "stars": 0,
-      "updated": "2026-11-12",
+      "updated": "2026-12-29",
       "url": "https://github.com/FindDataTechnology/fd-open-data-protocol",
       "hasReadme": true
     },
@@ -23,36 +23,549 @@
       "name": "fd-cn-report",
       "description": "Chinese financial report MCP server — Shenwan industry AI rule system, outline extraction, AI structured extraction, Elasticsearch store + search.",
       "language": "Python",
-      "stars": 3,
-      "updated": "2026-11-09",
+      "stars": 4,
+      "updated": "2026-12-19",
       "url": "https://github.com/FindDataTechnology/fd-cn-report",
       "hasReadme": true
     },
     {
+      "name": "fd-paper-trading",
+      "description": "柏讯 · Multi-tenant paper-trading service with simulated fills, MCP server, and quant strategy sandbox",
+      "language": "Python",
+      "stars": 2,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/fd-paper-trading",
+      "hasReadme": true
+    },
+    {
       "name": "platform",
-      "description": "Local-first AI assistant platform on the DeepSeek Harness (dsh) runtime — streaming agent chat, document RAG, and MCP extensibility across web and desktop.",
+      "description": "壹座 Base / Platform — 开源执行底座，让用户构建自己的 Harness（本地优先、可自托管）。",
       "language": "JavaScript",
-      "stars": 1,
-      "updated": "2026-11-10",
+      "stars": 2,
+      "updated": "2026-12-29",
       "url": "https://github.com/FindDataTechnology/platform",
       "hasReadme": true
     },
     {
-      "name": "scraw-ops",
-      "description": "[wire] Crawl operations — the shared crawl service (queue + scheduler) every crawler project deploys into",
+      "name": "fd-repo-readiness",
+      "description": "壹座 · Repo readiness tooling: what should not be published (worktree vs history), plus three OpenSpec hygiene guards",
       "language": "Python",
       "stars": 0,
-      "updated": "2026-11-21",
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/fd-repo-readiness",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-strapi",
+      "description": "壹座 · Content service behind the public site — Strapi with an internal-identifier gate on publish",
+      "language": "TypeScript",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/fd-strapi",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-file-service",
+      "description": "壹座 · File ingest, storage and text extraction — S3-backed object store, Gotenberg conversion, parsers with a defined failure taxonomy",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/fd-file-service",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-agent-run",
+      "description": "壹座 · Agent run ledger and board — what an agent did, turn by turn, with a verifiable record",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/fd-agent-run",
+      "hasReadme": true
+    },
+    {
+      "name": "scraw-ops",
+      "description": "柏讯 · Crawl operations — the shared crawl service (queue + scheduler) every crawler project deploys into",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-29",
       "url": "https://github.com/FindDataTechnology/scraw-ops",
       "hasReadme": true
     },
     {
-      "name": "mcp-gateway-registry",
-      "description": "Private fork of agentic-community/mcp-gateway-registry with finddatatech/Logto production patches",
+      "name": "fd-proxy-service",
+      "description": "壹座 · Proxy pool — provider registry, circuit breaker, rate limits and per-source routing for outbound fetches",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/fd-proxy-service",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-source-probe",
+      "description": "柏讯 · Source probe — checks whether an upstream source is reachable and what it returns",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/fd-source-probe",
+      "hasReadme": true
+    },
+    {
+      "name": "finddata-skills",
+      "description": "柏讯 · Skill sources for the wire presets — one SKILL.md per capability, assembled into suite snapshots",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/finddata-skills",
+      "hasReadme": true
+    },
+    {
+      "name": "wire-ops-mcp",
+      "description": "柏讯 · AI operation surface for the Wire customer plane — demands, workorders and metering, exposed as agent tools",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/wire-ops-mcp",
+      "hasReadme": true
+    },
+    {
+      "name": "wire-build-mcp",
+      "description": "柏讯 · Artifact build MCP — create and publish data-entry forms and record views from specs, draft-first write discipline",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/wire-build-mcp",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-wire",
+      "description": "柏讯 · Wire turns open data into dependable, metered data capabilities for applications and agents. · 柏讯把开放数据变成应用与智能体可稳定调用、可计量的数据能力。",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/fd-wire",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-find-data-business-mcp",
+      "description": "柏讯 · Business MCP — wenshu judgment documents and domain federation over the open-data platform",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/fd-find-data-business-mcp",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-source-scouting",
+      "description": "柏讯 · Data source scouting — discovery and evaluation notes for candidate upstream sources",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/fd-source-scouting",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-info",
+      "description": "柏讯 · Information-stream index: unified entry contract, idempotent ingest, cursor queries, evidence addressing",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/fd-info",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-text-core",
+      "description": "柏讯 · Text engine — corpus ingest, chunked retrieval and domain verticals (news, papers) served as a retrieval API",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/fd-text-core",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-scraw-harness",
+      "description": "柏讯 · Crawl harness — shared scaffolding for source adapters: retries, pacing, evidence capture",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/fd-scraw-harness",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-daas-mcp",
+      "description": "柏讯 · Wire turns open data into dependable, metered data capabilities for applications and agents. · 柏讯把开放数据变成应用与智能体可稳定调用、可计量的数据能力。",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/fd-daas-mcp",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-appliance",
+      "description": "寻数 fd-appliance — 本地真源镜像。",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/fd-appliance",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-official-web",
+      "description": "寻数科技官网 — 使命、平台支柱（壹座、千面 FACET、Tide、万星）、领域解决方案、开源仓库与在线体验的统一入口。",
+      "language": "Astro",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/fd-official-web",
+      "hasReadme": true
+    },
+    {
+      "name": "facet-marketplace",
+      "description": "千面 FACET 功能集市场仓（由 facet 投影）。",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/facet-marketplace",
+      "hasReadme": false
+    },
+    {
+      "name": "mcp-registry-publish",
+      "description": "将千面公开 MCP 服务发布到官方 MCP Registry（io.github.FindDataTechnology/*）的发布设施。",
+      "language": "JavaScript",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/mcp-registry-publish",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-data-quality",
+      "description": "柏讯 · 数据质量基线 — 观测目录上的每源不变量与回归闸。",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/fd-data-quality",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-ontology-kernel",
+      "description": "壹座 · 本体内核 — 本体面共享机制：统一写路径、只追加事件轨迹、封闭词表与一致性闸。",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/fd-ontology-kernel",
+      "hasReadme": true
+    },
+    {
+      "name": "supply-annotations",
+      "description": "千面 · Supply 注解 — 跨语言 supply 领域事实注记词表。",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/supply-annotations",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-agent-graph",
+      "description": "千面 · Agent 图 — 声明式 Agent 舰队拓扑：节点、边与校验闸。",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/fd-agent-graph",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-capability-catalog",
+      "description": "千面 · 能力目录 — 联邦能力索引与模型 C 授权解析。",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/fd-capability-catalog",
+      "hasReadme": true
+    },
+    {
+      "name": "wanxing-ops-mcp",
+      "description": "万星 · Agent 舰队运行面 — 舰队看板、运行账本与舰队健康巡检。",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/wanxing-ops-mcp",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-vertical-packs",
+      "description": "万星 · 领域 Agent 包。",
+      "language": null,
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/fd-vertical-packs",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-bot",
+      "description": "壹座 · 全功能智能体工作台 — 在网页、桌面与私有部署中组合、管理、迭代并分享你的 AI 工作。",
+      "language": "JavaScript",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/fd-bot",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-erp-ledger-mcp",
+      "description": "壹座 · ERP 账本 MCP — 账本记录核心之上的追加式账簿，对智能体暴露工具。",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/fd-erp-ledger-mcp",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-erp-vertical-templates",
+      "description": "壹座 · ERP 行业模板 — 行业记录布局与词表。",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/fd-erp-vertical-templates",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-erp",
+      "description": "壹座 · ERP 账本内核 — 行业中立复式记账事件内核与行业模板资产，提供 REST 与 MCP 接口。",
+      "language": "HTML",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/fd-erp",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-erp-vertical-api",
+      "description": "壹座 · ERP 行业 API — 行业记录 schema 与账本内核之上的 REST 接口。",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/fd-erp-vertical-api",
+      "hasReadme": true
+    },
+    {
+      "name": "facet-ops-mcp",
+      "description": "千面 FACET — 开源、跨 Harness 的执行底座：技能、记忆与能力域运行在你选择的机器上。",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/facet-ops-mcp",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-memory",
+      "description": "永忆 YongYi — 面向 AI 智能体和多智能体系统的长期记忆服务（可自托管、BYO model budget）。",
+      "language": "TypeScript",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/fd-memory",
+      "hasReadme": true
+    },
+    {
+      "name": "sub2api",
+      "description": "万星词元 — 万星内部的模型/Token 接入模块（sub2api 增量谱系 fork）。",
+      "language": "Go",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/sub2api",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-wanxing",
+      "description": "万星 Constellation — Agent 云端部署、运行与交互平台。",
+      "language": "JavaScript",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/fd-wanxing",
+      "hasReadme": true
+    },
+    {
+      "name": "facet-tide",
+      "description": "Tide — 跑在千面 FACET 之上的核心 Coding 旗舰：Multi-Harness × BDD Coding。",
+      "language": "JavaScript",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/facet-tide",
+      "hasReadme": true
+    },
+    {
+      "name": "facet",
+      "description": "千面 FACET — Multi-Harness 与多智能体协同基础设施，也是 AI-native 领域解决方案底座。",
+      "language": "JavaScript",
+      "stars": 0,
+      "updated": "2026-12-29",
+      "url": "https://github.com/FindDataTechnology/facet",
+      "hasReadme": false
+    },
+    {
+      "name": "fd-pages",
+      "description": "fd-pages: controlled sharing of user-built static pages under pages.finddatatech.cloud",
+      "language": "JavaScript",
+      "stars": 0,
+      "updated": "2026-12-28",
+      "url": "https://github.com/FindDataTechnology/fd-pages",
+      "hasReadme": true
+    },
+    {
+      "name": "zhiyantai-internal",
+      "description": "[lex] Law made understandable — for practitioners and the public alike. · 让法律变得可理解——既为从业者，也为公众。",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-25",
+      "url": "https://github.com/FindDataTechnology/zhiyantai-internal",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-mcp-gateway",
+      "description": "Local-first MCP gateway + catalog store: one Node process, one PostgreSQL database, no human console.",
+      "language": "JavaScript",
+      "stars": 0,
+      "updated": "2026-12-23",
+      "url": "https://github.com/FindDataTechnology/fd-mcp-gateway",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-recruitment-bridge",
+      "description": "用户本机招聘投递执行器（fd-recruitment-bridge）",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-06",
+      "url": "https://github.com/FindDataTechnology/fd-recruitment-bridge",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-recruitment-mcp",
+      "description": null,
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-06",
+      "url": "https://github.com/FindDataTechnology/fd-recruitment-mcp",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-commitment-registry",
+      "description": "承诺登记与裁决账：让「通过」成为可复算、可过期、不可自证的记录（承诺市场板块服务实现）",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-05",
+      "url": "https://github.com/FindDataTechnology/fd-commitment-registry",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-knowledge",
+      "description": "知库 — 可独立安装的知识库核心与存储端口",
+      "language": "JavaScript",
+      "stars": 0,
+      "updated": "2026-12-03",
+      "url": "https://github.com/FindDataTechnology/fd-knowledge",
+      "hasReadme": true
+    },
+    {
+      "name": ".github",
+      "description": "FindData organization profile (five product lines index)",
+      "language": null,
+      "stars": 0,
+      "updated": "2026-12-02",
+      "url": "https://github.com/FindDataTechnology/.github",
+      "hasReadme": false
+    },
+    {
+      "name": "fd-shilun",
+      "description": "[lex] Law made understandable — for practitioners and the public alike. · 让法律变得可理解——既为从业者，也为公众。",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-02",
+      "url": "https://github.com/FindDataTechnology/fd-shilun",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-lex",
+      "description": "[lex] Law made understandable — for practitioners and the public alike. · 让法律变得可理解——既为从业者，也为公众。",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-02",
+      "url": "https://github.com/FindDataTechnology/fd-lex",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-infra-blueprint",
+      "description": "脱敏的 k3s + ArgoCD GitOps 蓝图：通用服务 chart、示例与约定",
+      "language": "Go Template",
+      "stars": 0,
+      "updated": "2026-12-02",
+      "url": "https://github.com/FindDataTechnology/fd-infra-blueprint",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-line-auth",
+      "description": "Offline verification of FindData per-line (gate K) tokens, shared by every line",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-12-01",
+      "url": "https://github.com/FindDataTechnology/fd-line-auth",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-conversation-kit",
+      "description": "Transport-agnostic conversation model for AI chat surfaces: one turn/block shape, WS and A2A adapters, host context, controller seam.",
+      "language": "TypeScript",
+      "stars": 0,
+      "updated": "2026-11-30",
+      "url": "https://github.com/FindDataTechnology/fd-conversation-kit",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-workspace-mcp",
+      "description": "Collaborative dev workspace: POSIX-atomic claim/lease + shared fact tree, as CLI and MCP tools. Multi-device, multi-agent, multi-session coding without stepping on each other.",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-11-29",
+      "url": "https://github.com/FindDataTechnology/fd-workspace-mcp",
+      "hasReadme": true
+    },
+    {
+      "name": "run-card",
+      "description": null,
+      "language": "JavaScript",
+      "stars": 0,
+      "updated": "2026-11-28",
+      "url": "https://github.com/FindDataTechnology/run-card",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-shop-directory",
+      "description": null,
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-11-25",
+      "url": "https://github.com/FindDataTechnology/fd-shop-directory",
+      "hasReadme": true
+    },
+    {
+      "name": "meeting-agent-worker",
+      "description": null,
+      "language": "JavaScript",
+      "stars": 0,
+      "updated": "2026-11-23",
+      "url": "https://github.com/FindDataTechnology/meeting-agent-worker",
+      "hasReadme": true
+    },
+    {
+      "name": "livekit-image",
+      "description": null,
+      "language": "Dockerfile",
+      "stars": 0,
+      "updated": "2026-11-23",
+      "url": "https://github.com/FindDataTechnology/livekit-image",
+      "hasReadme": true
+    },
+    {
+      "name": "fd-zhesi-reference",
+      "description": "[lex] Zhesi reference — the philosophical-reference corpus the zhesi worldview tool retrieves against",
       "language": "Python",
       "stars": 0,
       "updated": "2026-11-21",
-      "url": "https://github.com/FindDataTechnology/mcp-gateway-registry",
+      "url": "https://github.com/FindDataTechnology/fd-zhesi-reference",
       "hasReadme": true
     },
     {
@@ -74,15 +587,6 @@
       "hasReadme": true
     },
     {
-      "name": "fd-bot",
-      "description": "IM transport service: platform protocols and connections only, no business semantics",
-      "language": "JavaScript",
-      "stars": 0,
-      "updated": "2026-11-20",
-      "url": "https://github.com/FindDataTechnology/fd-bot",
-      "hasReadme": true
-    },
-    {
       "name": "fd-qicai-web",
       "description": "[lex] 启材 Qicai — 判过许可的教育素材目录",
       "language": "Astro",
@@ -99,15 +603,6 @@
       "updated": "2026-11-19",
       "url": "https://github.com/FindDataTechnology/fd-erp-vertical-api-images",
       "hasReadme": false
-    },
-    {
-      "name": "fd-wire",
-      "description": "柏讯 Wire — B2B data platform",
-      "language": "Python",
-      "stars": 0,
-      "updated": "2026-11-19",
-      "url": "https://github.com/FindDataTechnology/fd-wire",
-      "hasReadme": true
     },
     {
       "name": "mattermost-image",
@@ -128,84 +623,12 @@
       "hasReadme": true
     },
     {
-      "name": "fd-data-quality",
-      "description": "[wire] Data quality baselines — per-source invariants and regression gates over the observation catalogue",
-      "language": "Python",
-      "stars": 0,
-      "updated": "2026-11-19",
-      "url": "https://github.com/FindDataTechnology/fd-data-quality",
-      "hasReadme": true
-    },
-    {
-      "name": "finddata-skills",
-      "description": "[wire] Skill sources for the wire presets — one SKILL.md per capability, assembled into suite snapshots",
-      "language": "Python",
-      "stars": 0,
-      "updated": "2026-11-19",
-      "url": "https://github.com/FindDataTechnology/finddata-skills",
-      "hasReadme": true
-    },
-    {
-      "name": "fd-text-core",
-      "description": "[wire] Text engine — corpus ingest, chunked retrieval and domain verticals (news, papers) served as a retrieval API",
-      "language": "Python",
-      "stars": 0,
-      "updated": "2026-11-19",
-      "url": "https://github.com/FindDataTechnology/fd-text-core",
-      "hasReadme": true
-    },
-    {
-      "name": "wire-ops-mcp",
-      "description": "[wire] AI operation surface for the Wire customer plane — demands, workorders and metering, exposed as agent tools",
-      "language": "Python",
-      "stars": 0,
-      "updated": "2026-11-19",
-      "url": "https://github.com/FindDataTechnology/wire-ops-mcp",
-      "hasReadme": true
-    },
-    {
-      "name": "wanxing-ops-mcp",
-      "description": "[constellation] AI operation surface for the agent fleet — fleet board, run ledger and fleet-health inspection",
-      "language": "Python",
-      "stars": 0,
-      "updated": "2026-11-19",
-      "url": "https://github.com/FindDataTechnology/wanxing-ops-mcp",
-      "hasReadme": true
-    },
-    {
       "name": "lex-ops-mcp",
       "description": "[lex] AI operation surface for the Lex line — meter audit, metering and line-native key tracks, exposed as agent tools",
       "language": "Python",
       "stars": 0,
       "updated": "2026-11-19",
       "url": "https://github.com/FindDataTechnology/lex-ops-mcp",
-      "hasReadme": true
-    },
-    {
-      "name": "law-bench-internal",
-      "description": "[lex] LawBench workbench — clause corpus, taxonomy-driven contract assembly and LLM evaluation",
-      "language": "Python",
-      "stars": 0,
-      "updated": "2026-11-19",
-      "url": "https://github.com/FindDataTechnology/law-bench-internal",
-      "hasReadme": true
-    },
-    {
-      "name": "fd-erp",
-      "description": "[base] ERP board — industry-neutral double-entry event core plus vertical template assets, served as REST and MCP surfaces",
-      "language": "Python",
-      "stars": 0,
-      "updated": "2026-11-19",
-      "url": "https://github.com/FindDataTechnology/fd-erp",
-      "hasReadme": true
-    },
-    {
-      "name": "fd-find-data-business-mcp",
-      "description": "[wire] Business MCP — wenshu judgment documents and domain federation over the open-data platform",
-      "language": "Python",
-      "stars": 0,
-      "updated": "2026-11-19",
-      "url": "https://github.com/FindDataTechnology/fd-find-data-business-mcp",
       "hasReadme": true
     },
     {
@@ -218,93 +641,12 @@
       "hasReadme": true
     },
     {
-      "name": "fd-proxy-service",
-      "description": "[base] Proxy pool — provider registry, circuit breaker, rate limits and per-source routing for outbound fetches",
-      "language": "Python",
-      "stars": 0,
-      "updated": "2026-11-19",
-      "url": "https://github.com/FindDataTechnology/fd-proxy-service",
-      "hasReadme": true
-    },
-    {
-      "name": "fd-lex",
-      "description": "[lex] Legal workbench platform — matter management, metering and metering audit, served as REST and MCP surfaces",
-      "language": "Python",
-      "stars": 0,
-      "updated": "2026-11-19",
-      "url": "https://github.com/FindDataTechnology/fd-lex",
-      "hasReadme": true
-    },
-    {
-      "name": "fd-erp-ledger-mcp",
-      "description": "[base] ERP ledger MCP — append-only books over the ERP record core, exposed as agent tools",
-      "language": "Python",
-      "stars": 0,
-      "updated": "2026-11-18",
-      "url": "https://github.com/FindDataTechnology/fd-erp-ledger-mcp",
-      "hasReadme": true
-    },
-    {
-      "name": "fd-strapi",
-      "description": "[base] Content service behind the public site — Strapi with an internal-identifier gate on publish",
-      "language": "TypeScript",
-      "stars": 0,
-      "updated": "2026-11-18",
-      "url": "https://github.com/FindDataTechnology/fd-strapi",
-      "hasReadme": true
-    },
-    {
       "name": "fd-bench-web",
       "description": "[lex] Bench web — browser workbench for contract drafting and evaluation",
       "language": "Astro",
       "stars": 0,
       "updated": "2026-11-18",
       "url": "https://github.com/FindDataTechnology/fd-bench-web",
-      "hasReadme": true
-    },
-    {
-      "name": "fd-source-scouting",
-      "description": "[wire] Data source scouting — discovery and evaluation notes for candidate upstream sources",
-      "language": "Python",
-      "stars": 0,
-      "updated": "2026-11-18",
-      "url": "https://github.com/FindDataTechnology/fd-source-scouting",
-      "hasReadme": true
-    },
-    {
-      "name": "fd-agent-graph",
-      "description": "[facet] Agent graph — declarative topology for agent fleets: nodes, edges, and the gate that checks them",
-      "language": "Python",
-      "stars": 0,
-      "updated": "2026-11-18",
-      "url": "https://github.com/FindDataTechnology/fd-agent-graph",
-      "hasReadme": true
-    },
-    {
-      "name": "fd-erp-vertical-templates",
-      "description": "[base] ERP vertical templates — industry-specific record layouts and vocabularies",
-      "language": "Python",
-      "stars": 0,
-      "updated": "2026-11-18",
-      "url": "https://github.com/FindDataTechnology/fd-erp-vertical-templates",
-      "hasReadme": true
-    },
-    {
-      "name": "fd-erp-vertical-api",
-      "description": "[base] ERP vertical API — per-industry record schemas and a REST surface over the ledger core",
-      "language": "Python",
-      "stars": 0,
-      "updated": "2026-11-18",
-      "url": "https://github.com/FindDataTechnology/fd-erp-vertical-api",
-      "hasReadme": true
-    },
-    {
-      "name": "fd-agent-run",
-      "description": "[base] Agent run ledger and board — what an agent did, turn by turn, with a verifiable record",
-      "language": "Python",
-      "stars": 0,
-      "updated": "2026-11-18",
-      "url": "https://github.com/FindDataTechnology/fd-agent-run",
       "hasReadme": true
     },
     {
@@ -326,102 +668,12 @@
       "hasReadme": true
     },
     {
-      "name": "fd-source-probe",
-      "description": "[wire] Source probe — checks whether an upstream source is reachable and what it returns",
-      "language": "Python",
-      "stars": 0,
-      "updated": "2026-11-18",
-      "url": "https://github.com/FindDataTechnology/fd-source-probe",
-      "hasReadme": true
-    },
-    {
-      "name": "supply-annotations",
-      "description": "[facet] Supply annotations — cross-language annotation vocabulary for supply-domain facts",
-      "language": "Python",
-      "stars": 0,
-      "updated": "2026-11-18",
-      "url": "https://github.com/FindDataTechnology/supply-annotations",
-      "hasReadme": true
-    },
-    {
-      "name": "fd-scraw-harness",
-      "description": "[wire] Crawl harness — shared scaffolding for source adapters: retries, pacing, evidence capture",
-      "language": "Python",
-      "stars": 0,
-      "updated": "2026-11-18",
-      "url": "https://github.com/FindDataTechnology/fd-scraw-harness",
-      "hasReadme": true
-    },
-    {
       "name": "fd-legal-kg",
       "description": "[lex] Legal knowledge graph — concept extraction and relation building over legal corpora",
       "language": "Python",
       "stars": 0,
       "updated": "2026-11-18",
       "url": "https://github.com/FindDataTechnology/fd-legal-kg",
-      "hasReadme": true
-    },
-    {
-      "name": "fd-file-service",
-      "description": "[base] File ingest, storage and text extraction — S3-backed object store, Gotenberg conversion, parsers with a defined failure taxonomy",
-      "language": "Python",
-      "stars": 0,
-      "updated": "2026-11-18",
-      "url": "https://github.com/FindDataTechnology/fd-file-service",
-      "hasReadme": true
-    },
-    {
-      "name": "wire-build-mcp",
-      "description": "[wire] Artifact build MCP — create and publish data-entry forms and record views from specs, draft-first write discipline",
-      "language": "Python",
-      "stars": 0,
-      "updated": "2026-11-18",
-      "url": "https://github.com/FindDataTechnology/wire-build-mcp",
-      "hasReadme": true
-    },
-    {
-      "name": "facet-ops-mcp",
-      "description": "[facet] AI operation surface for the facet registry and pack marketplace — browse and publish packs, manage agent-card catalogue entries",
-      "language": "Python",
-      "stars": 0,
-      "updated": "2026-11-18",
-      "url": "https://github.com/FindDataTechnology/facet-ops-mcp",
-      "hasReadme": true
-    },
-    {
-      "name": "fd-info",
-      "description": "[wire] Information-stream index: unified entry contract, idempotent ingest, cursor queries, evidence addressing",
-      "language": "Python",
-      "stars": 0,
-      "updated": "2026-11-18",
-      "url": "https://github.com/FindDataTechnology/fd-info",
-      "hasReadme": true
-    },
-    {
-      "name": "fd-ontology-kernel",
-      "description": "[base] Shared mechanisms behind ontology surfaces: one write path, append-only event trail, closed vocabularies, conformance gate",
-      "language": "Python",
-      "stars": 0,
-      "updated": "2026-11-18",
-      "url": "https://github.com/FindDataTechnology/fd-ontology-kernel",
-      "hasReadme": true
-    },
-    {
-      "name": "fd-repo-readiness",
-      "description": "[base] Repo readiness tooling: what should not be published (worktree vs history), plus three OpenSpec hygiene guards",
-      "language": "Python",
-      "stars": 0,
-      "updated": "2026-11-18",
-      "url": "https://github.com/FindDataTechnology/fd-repo-readiness",
-      "hasReadme": true
-    },
-    {
-      "name": "fd-zhesi-reference",
-      "description": null,
-      "language": "Python",
-      "stars": 0,
-      "updated": "2026-11-18",
-      "url": "https://github.com/FindDataTechnology/fd-zhesi-reference",
       "hasReadme": true
     },
     {
@@ -452,48 +704,12 @@
       "hasReadme": true
     },
     {
-      "name": "fd-shilun",
-      "description": "实论（Shilun）—— 识律家族成员：论文检索与严肃写作。检索与引文能力经 fd-text-core，每个结果带出处。",
-      "language": "Python",
-      "stars": 0,
-      "updated": "2026-11-18",
-      "url": "https://github.com/FindDataTechnology/fd-shilun",
-      "hasReadme": true
-    },
-    {
       "name": "fd-caas",
       "description": "CaaS — Communicate as a Service: turn a demand into something seen or heard (video, articles, charts, documents, voice), delivered in the form each recipient can read.",
       "language": "Python",
       "stars": 0,
       "updated": "2026-11-18",
       "url": "https://github.com/FindDataTechnology/fd-caas",
-      "hasReadme": true
-    },
-    {
-      "name": "sub2api",
-      "description": "萬星·词元 (ciyuan) — sub2api 增量谱系 fork（ADR-0024）：三车道 audio/rerank/websearch + 月度跟上游",
-      "language": "Go",
-      "stars": 0,
-      "updated": "2026-11-18",
-      "url": "https://github.com/FindDataTechnology/sub2api",
-      "hasReadme": true
-    },
-    {
-      "name": "fd-appliance",
-      "description": "寻数 fd-appliance（本地真源镜像，2026-11-12 建）",
-      "language": "Python",
-      "stars": 0,
-      "updated": "2026-11-18",
-      "url": "https://github.com/FindDataTechnology/fd-appliance",
-      "hasReadme": true
-    },
-    {
-      "name": "fd-wanxing",
-      "description": "萬星（Constellation 线）—— 智能体服务的对外运行与服务平台：部署、驻留、门面、计费与机群观测。A2A 服务化、多机机群、线副驾嵌入协议。",
-      "language": "JavaScript",
-      "stars": 0,
-      "updated": "2026-11-18",
-      "url": "https://github.com/FindDataTechnology/fd-wanxing",
       "hasReadme": true
     },
     {
@@ -506,39 +722,12 @@
       "hasReadme": true
     },
     {
-      "name": "fd-memory",
-      "description": null,
-      "language": "TypeScript",
-      "stars": 0,
-      "updated": "2026-11-12",
-      "url": "https://github.com/FindDataTechnology/fd-memory",
-      "hasReadme": true
-    },
-    {
-      "name": "fd-vertical-packs",
-      "description": "Vertical pack entry skills + cloud agents catalog for the FindData platform market.",
-      "language": null,
-      "stars": 0,
-      "updated": "2026-11-12",
-      "url": "https://github.com/FindDataTechnology/fd-vertical-packs",
-      "hasReadme": true
-    },
-    {
       "name": "scraw-fd-open-data-mcp",
       "description": "Unified concept-driven crawler for fd-open-data-mcp — consumes a CrawlPlan, fetches via the shared adapter registry, warms the read cache.",
       "language": "Python",
       "stars": 0,
       "updated": "2026-11-12",
       "url": "https://github.com/FindDataTechnology/scraw-fd-open-data-mcp",
-      "hasReadme": true
-    },
-    {
-      "name": "fd-paper-trading",
-      "description": "[wire] Multi-tenant paper-trading service with simulated fills, MCP server, and quant strategy sandbox",
-      "language": "Python",
-      "stars": 0,
-      "updated": "2026-11-12",
-      "url": "https://github.com/FindDataTechnology/fd-paper-trading",
       "hasReadme": true
     },
     {
@@ -578,24 +767,6 @@
       "hasReadme": true
     },
     {
-      "name": "fd-official-web",
-      "description": "Official website of FindData Technology (寻数科技) — the public facade of the five product lines: products, open-source repos, docs, and a live MCP demo.",
-      "language": "Astro",
-      "stars": 0,
-      "updated": "2026-11-12",
-      "url": "https://github.com/FindDataTechnology/fd-official-web",
-      "hasReadme": true
-    },
-    {
-      "name": "fd-daas-mcp",
-      "description": "DAAS — Data As a Service: the local one-SQLite-file data platform behind a consolidated MCP server (161 tools) + 18 Claude skills.",
-      "language": "Python",
-      "stars": 0,
-      "updated": "2026-11-09",
-      "url": "https://github.com/FindDataTechnology/fd-daas-mcp",
-      "hasReadme": true
-    },
-    {
       "name": "fd-mcp-registry",
       "description": "FindData's independent lineage of mcp-gateway-registry (from upstream 1.32.0): per-user long-lived keys, fail-closed quota preflight, community tier call grants, console i18n",
       "language": "Python",
@@ -605,39 +776,12 @@
       "hasReadme": true
     },
     {
-      "name": "mcp-registry-publish",
-      "description": "Publishes 谦面 public MCP servers to the official MCP Registry (io.github.FindDataTechnology/*) via GitHub OIDC. Plumbing only — no application code.",
-      "language": "JavaScript",
-      "stars": 0,
-      "updated": "2026-10-31",
-      "url": "https://github.com/FindDataTechnology/mcp-registry-publish",
-      "hasReadme": true
-    },
-    {
-      "name": "facet-marketplace",
-      "description": "谦面 facet 功能集市场仓（WorkBuddy/CodeBuddy 插件市场 Git 源；由 facet 投影，勿手改）",
-      "language": "Python",
-      "stars": 0,
-      "updated": "2026-10-30",
-      "url": "https://github.com/FindDataTechnology/facet-marketplace",
-      "hasReadme": false
-    },
-    {
       "name": "fd-cn-gov",
       "description": "Ministry open-information scrapers + datasource registry.",
       "language": "Python",
       "stars": 0,
       "updated": "2026-10-13",
       "url": "https://github.com/FindDataTechnology/fd-cn-gov",
-      "hasReadme": true
-    },
-    {
-      "name": "fd-knowledge",
-      "description": null,
-      "language": "JavaScript",
-      "stars": 0,
-      "updated": "2026-12-03",
-      "url": "https://github.com/FindDataTechnology/fd-knowledge",
       "hasReadme": true
     }
   ]

@@ -1,5 +1,5 @@
 ---
-name: "萬星连接器"
+name: "万星连接器"
 tagline: "连一次账户，agent 得到千只手——1500+ 外部服务、万级预置动作，统一凭据库，可控可审计。"
 kind: "Agent 连接网关"
 demoUrl: "https://connector.finddatatech.cloud"
@@ -8,7 +8,7 @@ order: 15
 ---
 
 外部 SaaS 的账户和凭据散落在各个工具里，agent 想代你操作它们，缺的是一个统一的
-连接层。萬星连接器就是这个层：用 OAuth 或 API key 把 GitHub、飞书、钉钉、Gmail、
+连接层。万星连接器就是这个层：用 OAuth 或 API key 把 GitHub、飞书、钉钉、Gmail、
 Notion、Slack、企查查、高德、小红书、Airtable 等 1500+ 外部服务连一次，agent
 从此获得万级预置动作——发消息、查工商信息、读表格、抓物流，直接可执行。
 
@@ -38,5 +38,5 @@ Notion、Slack、企查查、高德、小红书、Airtable 等 1500+ 外部服�
 
 ## 在线体验
 
-[打开萬星连接器控制台](https://connector.finddatatech.cloud)，用寻数账号登录
+[打开万星连接器控制台](https://connector.finddatatech.cloud)，用寻数账号登录
 后即可连接你的第一个外部服务。

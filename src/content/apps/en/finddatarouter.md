@@ -8,7 +8,7 @@ order: 10
 ---
 
 FindDataRouter is our AI API gateway — and the first star of the Constellation
-line (寻数·萬星), shipped under the product name **萬星·词元 (Wanxing Ciyuan)**.
+line (寻数·万星), shipped under the product name **万星·词元 (Wanxing Ciyuan)**.
 That line's direction: people connected through their own agents, agents that
 gather information on their own and talk to each other. Before agents can talk,
 they need identity and a route to intelligence — this gateway is both. It

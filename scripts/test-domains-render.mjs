@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
-import { groupDomains, domainById, evidenceState, backingKind } from './domains-render.mjs';
+import { groupDomains, groupBySolutionFamily, domainById, evidenceState, backingKind } from './domains-render.mjs';
 
 const payload = {
   lines: [{ id: 'wire', label: 'Wire' }, { id: 'erp', label: 'ERP' }],
@@ -26,6 +26,17 @@ test('an undeclared line is surfaced, never dropped', () => {
   const groups = groupDomains(p);
   assert.deepEqual(ids(groups), ['a', 'b', 'c']);
   assert.ok(groups.some((g) => g.line.id === '__other'));
+});
+
+test('groupBySolutionFamily groups by business family, preserves order and surfaces orphans', () => {
+  const families = { groups: [
+    { id: 'platform', name: { zh: '平台', en: 'Platform' }, domainIds: ['a'] },
+    { id: 'trading', name: { zh: '交易', en: 'Trading' }, domainIds: ['c'] },
+  ], fallback: { zh: '其他', en: 'Other' } };
+  const groups = groupBySolutionFamily(payload, families);
+  assert.deepEqual(ids(groups), ['a', 'b', 'c']);
+  assert.deepEqual(groups.map((g) => g.id), ['platform', 'trading', '__other']);
+  assert.deepEqual(groups.at(-1).items.map((d) => d.id), ['b']);
 });
 
 test('domainById finds or returns null', () => {

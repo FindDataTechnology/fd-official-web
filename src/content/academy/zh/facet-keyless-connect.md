@@ -4,7 +4,7 @@ summary: "在 WorkBuddy 里添加市场源、安装功能集、用一条命令�
 order: 7
 level: build
 updated: "2026-10-31"
-source_material: "谦面 CLI facet 0.3.0（facet auth 三道选道）、facet-marketplace 市场仓投影（2026-10-31，75 个功能集 / 54 个含数据引用）、WorkBuddy 5.9.3 客户端产物核定"
+source_material: "千面 CLI facet 0.3.0（facet auth 三道选道）、facet-marketplace 市场仓投影（2026-10-31，75 个功能集 / 54 个含数据引用）、WorkBuddy 5.9.3 客户端产物核定"
 pack_url: ''
 ---
 

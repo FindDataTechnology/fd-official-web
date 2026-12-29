@@ -6,7 +6,7 @@ line: constellation
 order: 20
 ---
 
-Vertical packs are the industry entry points of the Constellation (萬星) line:
+Vertical packs are the industry entry points of the Constellation (万星) line:
 each pack is one skill that turns the platform's chat surface into a
 domain-workflow assistant — not a generic chatbot with a system prompt, but a
 curated workflow with data tools behind it.
