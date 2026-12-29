@@ -75,6 +75,16 @@ const ghPath =
     {alternates?.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
     {noindex ? <meta name="robots" content="noindex, nofollow" /> : null}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline>
+      window.__fdImgRetry = function (img) {
+        var n = Number(img.getAttribute('data-retry') || '0');
+        if (n >= 3) return;
+        img.setAttribute('data-retry', String(n + 1));
+        var u = new URL(img.src, location.href);
+        u.searchParams.set('r', String(n + 1));
+        setTimeout(function () { img.src = u.toString(); }, 250 * (n + 1));
+      };
+    </script>
     <style is:inline set:html={globalCss}></style>
   </head>
   <body>

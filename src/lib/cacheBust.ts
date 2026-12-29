@@ -1,7 +1,7 @@
 // EdgeOne holds compressed HTML variants far longer than the origin TTL, and
 // 522s on cold asset misses. Internal links carry an explicit build version so
 // every page reached from a fresh page also hits a fresh edge object.
-export const CACHE_BUST_VERSION = '20261229';
+export const CACHE_BUST_VERSION = '20261229b';
 
 export function bust(path: string): string {
   const hashAt = path.indexOf('#');

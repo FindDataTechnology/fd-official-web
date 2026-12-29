@@ -68,7 +68,7 @@ const statusClass = solution.status === 'available' ? 'lp-status-ok' : 'lp-statu
           </div>
         </div>
         <figure class="lp-hero-art">
-          <img src={bust(`/domain-covers/${solution.id}.svg`)} alt={`${name} 解决方案封面`} width="1200" height="675" loading="eager" data-testid="lp-cover" />
+          <img src={bust(`/domain-covers/${solution.id}.svg`)} alt={`${name} 解决方案封面`} width="1200" height="675" loading="eager" data-testid="lp-cover" onerror="window.__fdImgRetry&&window.__fdImgRetry(this)" />
           <figcaption><span>FINDATA</span><span>千面 FACET · SOLUTION COVER</span></figcaption>
         </figure>
       </div>

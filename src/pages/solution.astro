@@ -194,7 +194,7 @@ const governance = ['证据', '权限', '安全', '观测', '边界'];
                 return (
                   <a class="sol-card" href={bust(getRelativeLocaleUrl('zh', `lp/${s.id}`))} data-solution-id={s.id} data-family={s.family} data-search={searchText}>
                     <span class="sol-card-cover">
-                      <img src={bust(`/domain-covers/${s.id}.svg`)} alt={`${s.names?.zh} 解决方案封面`} width="1200" height="675" loading="lazy" />
+                      <img src={bust(`/domain-covers/${s.id}.svg`)} alt={`${s.names?.zh} 解决方案封面`} width="1200" height="675" loading="lazy" onerror="window.__fdImgRetry&&window.__fdImgRetry(this)" />
                     </span>
                     <div class="sol-card-top">
                       <span class="sol-card-family">{familyById.get(s.family)?.name?.zh}</span>

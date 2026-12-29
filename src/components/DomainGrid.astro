@@ -141,7 +141,7 @@ const heroLead = isEn
   <div class="hero-art" aria-hidden="true">
     {heroCovers.map((c, i) => (
       <figure class={`hero-art-card hero-art-${i}`}>
-        <img src={c.src} alt="" width="1200" height="675" loading="eager" />
+        <img src={c.src} alt="" width="1200" height="675" loading="eager" onerror="window.__fdImgRetry&&window.__fdImgRetry(this)" />
       </figure>
     ))}
     <span class="hero-art-glow"></span>
@@ -222,7 +222,7 @@ const heroLead = isEn
               <div class="card-inner">
                 <a class="card-main" href={d.lp} data-lp-link data-testid="domain-card-lp">
                   <span class="thumb-wrap">
-                    <img class="thumb" src={d.cover} alt={`${d.name} ${isEn ? 'solution cover' : '解决方案封面'}`} width="1200" height="675" loading="lazy" />
+                    <img class="thumb" src={d.cover} alt={`${d.name} ${isEn ? 'solution cover' : '解决方案封面'}`} width="1200" height="675" loading="lazy" onerror="window.__fdImgRetry&&window.__fdImgRetry(this)" />
                   </span>
                   <span class="card-top">
                     <span class="name">{d.name}</span>
