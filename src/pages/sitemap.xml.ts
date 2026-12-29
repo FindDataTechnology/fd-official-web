@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { slugOf } from '../lib/xingyan';
 import domainsData from '../data/domains.json';
+import solutionCatalog from '../data/solution-catalog.json';
 
 // sitemap.xml — built from the same collections the pages render from, so a new
 // entry appears here in the same build it appears on the site. The Xingyan three
@@ -54,6 +55,13 @@ export const GET: APIRoute = async () => {
     if (d.visibility === 'internal') continue;
     urls.push({ loc: `${SITE}/domains/${d.id}/` });
     urls.push({ loc: `${SITE}/zh/domains/${d.id}/` });
+  }
+
+  // Per-solution landing pages (zh-only template from solution-catalog/1).
+  // Internal solutions render noindex and stay out of the sitemap.
+  for (const sol of (solutionCatalog as any).solutions ?? []) {
+    if (sol.status === 'internal') continue;
+    urls.push({ loc: `${SITE}/zh/lp/${sol.id}/` });
   }
 
   const collections = ['briefings', 'academy', 'research'] as const;
