@@ -1,0 +1,140 @@
+{
+  "schema": "object-instance/1",
+  "envelope": "spec-envelope/1",
+  "id": "pkt-003-change-summary",
+  "title": "变更摘要",
+  "version": "0.1.0",
+  "status": "review",
+  "owner": "tide",
+  "objectType": "document",
+  "kind": "change-summary",
+  "template": {
+    "id": "doc-change-summary",
+    "version": "1.0.0",
+    "digest": "sha256:95e0fec7433b391bb86f76ae330ecdbb23b91725dfa56634fc3db7f5049bb5e7"
+  },
+  "blocks": {
+    "summary": "新增可重复执行的 `npm run presentation:runtime-check`（scripts/check-external-presentation-runtime.mjs）：自动启动 `node dist/server/entry.mjs` 本地预览，用 Playwright 对 `/zh/`、`/solution/` 与 17 个 `/zh/lp/<id>/` 做 1440×900 / 390×844 运行时巡检（19 页面 × 2 视口 = 38 条记录），任一页面横向溢出、空 h1、pageerror、console.error、HTTP 非 200 或截图失败即退出码 1；同步产出 38 张整页截图、`docs/external-presentation-visual-audit.md` 报告与自动加载负向探针测试，Playwright 从本机已安装目录解析、缺失时明确 BLOCKED。并在 .gitignore 忽略 node_modules 符号链接与 .facet-* 运行态文件（同时取消这两个会话文件的 git 跟踪），避免 tide-verify 之后运行态文件被提交、阻塞集成合并。",
+    "changes": [
+      {
+        "area": "scripts/check-external-presentation-runtime.mjs",
+        "description": "新增运行时视觉巡检 CLI：读取 src/data/solution-catalog.json 推导 19 个页面（/zh/、/solution/、17 个 /zh/lp/<id>/）与两个视口（1440×900、390×844）；自动以空闲端口启动 dist/server/entry.mjs 并轮询 /zh/ 就绪；Playwright 按 PLAYWRIGHT_MODULE → 仓库 node_modules → 本机已安装目录解析，Chromium 按 PLAYWRIGHT_CHROMIUM_EXECUTABLE → 自带路径 → ms-playwright 缓存（优先 headless shell、revision 降序）解析，缺失输出 BLOCKED 并 exit 2；浏览器上下文把 /facet-api/abilities 按 src/data/abilities-snapshot.json 返回 200 并拦截非本机 origin 请求（空 200）以隔离本地反代缺口与外部 copilot CORS 噪声；每条记录采集 HTTP 状态、documentElement.scrollWidth/clientWidth、h1 文本、pageerror、console.error/capture 失败并保存整页 JPEG（quality 80）截图；evaluateObservation 对 HTTP 非 200、横向溢出（scrollWidth > clientWidth）、空 h1、pageerror、console.error、度量/截图失败判失败并让整体 exit 1；renderReport 每次自动重写报告并自动把失败记录标为「阻塞」附证据，环境类问题以 RESOLVED_ISSUES 标「已修复」。"
+      },
+      {
+        "area": "scripts/test-runtime-visual-audit.mjs",
+        "description": "新增 node:test 测试（8 用例）：buildPages 覆盖 19 页与两视口、evaluateObservation 六类失败判定、renderReport 38 条记录与已修复/阻塞标注、resolvePlaywright/findCachedChromium 解析、缺 dist 时 CLI 输出 BLOCKED 且 exit 2；并在 Playwright/Chromium 可用时启动本地 HTTP 夹具跑端到端 CLI：clean 夹具 exit 0 且 38 行 + 38 张截图，负向夹具注入横向溢出/空 h1/pageerror/console.error 四类缺陷必须 exit 1 且报告出现 8 条「阻塞」记录；依赖缺失时端到端用例自动 skip。"
+      },
+      {
+        "area": "package.json",
+        "description": "新增 `presentation:runtime-check`（node scripts/check-external-presentation-runtime.mjs）与 `presentation:runtime-check:test`（node --test scripts/test-runtime-visual-audit.mjs）两个 npm script；不新增 Playwright 依赖、不改动既有 presentation:check / build 链路。"
+      },
+      {
+        "area": "docs/external-presentation-visual-audit.md",
+        "description": "新增由 runtime-check 自动生成并重写的视觉巡检报告：记录预览服务、Playwright/Chromium 实际版本与路径、失败判定与环境隔离口径；逐条列出 19 页面 × 2 视口 = 38 条真实结果（HTTP、scrollWidth/clientWidth、溢出、h1、pageerror、console.error、截图相对路径、通过状态）；「发现问题与处置」逐条标注两条环境类已修复问题及证据（/facet-api/abilities 404、外部 copilot CORS），本次无页面级缺陷/无阻塞项。"
+      },
+      {
+        "area": "docs/evidence/external-presentation-runtime/",
+        "description": "新增 38 张真实整页截图（desktop-1440 19 张 + mobile-390 19 张，JPEG quality 80，共约 15MB），文件名固定为 <page-slug>.jpg（home-zh、solution、lp-<id>），由报告逐条引用并可在每次重跑时覆盖更新。"
+      },
+      {
+        "area": "docs/external-presentation-goal.md",
+        "description": "新增「运行时视觉巡检：npm run presentation:runtime-check」章节，登记命令、覆盖范围、失败判定、报告/截图输出、BLOCKED 语义、环境隔离口径与自测命令，便于后续迭代者查找。"
+      },
+      {
+        "area": "docs/tide/sprints/run-ext-presentation-v1-20261230-005521-1/pkt-003-change-summary/instance.json",
+        "description": "补全 pkt-003 必选对象文档：变更摘要（status=review，refs 为仓库内真实相对路径，changelog 追加本次记录）。"
+      },
+      {
+        "area": "docs/tide/sprints/run-ext-presentation-v1-20261230-005521-1/pkt-003-architecture-impact/instance.json",
+        "description": "按 doc-architecture-spec@1.1.0 新增并补全 pkt-003 架构规格：记录运行时视觉巡检机制的 5 条不变量、组件职责、归属边界、5 条 ADR、真实验证记录与 5 项风险缓解（status=review）。"
+      },
+      {
+        "area": ".gitignore + .facet-acp-sessions.json / .facet-chat-session.json",
+        "description": "补齐 machine-local 忽略规则（.facet-*、.facet/、node_modules）并 git rm --cached 两个 .facet 会话文件：tide-verify.sh 创建的 node_modules 软链与 ACP 会话文件不再进入自动提交，保证工作树在 build/verify 之后保持干净、可被集成合并（与 main 分支 f249842 同一修复）。"
+      }
+    ],
+    "verification": [
+      {
+        "command": "bash scripts/tide-verify.sh",
+        "result": "exit 0；astro build 完成（Server built in 29.95s / Complete!）；presentation:check 输出「- 跨面检查 skipped：FACET_REPO 未设置（仅执行官网检查，未校验千面口径）」「✓ 对外展示面一致性检查通过（17 个方案 LP · 33 项领域能力 · 16 个能力域 · 方案宣传口径 17 个 · 星研导读 22 条 · 首页星研最新：让智能体替你判断：委托状的三个旋钮 / 数据质量不靠抽查，靠声明式规则 / 知识复利引擎：四类知识资产与一条可审计的生产线 · 旧名/繁体检查 0 处命中 · Ability 快照 13 项（/facet-api/abilities 实时优先））」「✓ /facet-api 反代检查通过（GET/HEAD /api/abilities 透传 · 其他路径 403 · 其他方法 405 · no-store）」；presentation:gate-test 11 tests / 11 pass / 0 fail；tide-verify 后 git status 中 node_modules 与 .facet-* 均被忽略、无运行态噪声。",
+        "status": "passed"
+      },
+      {
+        "command": "npm run presentation:runtime-check",
+        "result": "exit 0；报告生成时间 2026-12-30 02:26:38 (UTC+8)；逐条输出 38 条 ✓（desktop-1440 与 mobile-390 各 19 条：HTTP=200、overflow=0、h1 非空、pageerror=0、console.error=0）；「截图：38/38 张 → docs/evidence/external-presentation-runtime/」「报告：docs/external-presentation-visual-audit.md」「✓ 运行时视觉巡检通过：19 页面 × 2 视口 = 38 条记录（1440×900 / 390×844），0 失败」；浏览器行为 Playwright 1.61.0-alpha-1778188671000 + ms-playwright chromium_headless_shell-1255。",
+        "status": "passed"
+      },
+      {
+        "command": "npm run presentation:runtime-check:test",
+        "result": "exit 0；8 tests / 8 pass / 0 fail（duration_ms 48473.98）：含 buildPages 19 页与两视口、evaluateObservation 六类失败判定、renderReport 38 行与已修复/阻塞标注、resolvePlaywright/findCachedChromium、CLI 缺 dist 输出 BLOCKED exit 2、clean 夹具 CLI exit 0 + 38 行 + 38 张截图、负向夹具四类缺陷（横向溢出、空 h1、pageerror、console.error）exit 1 且报告生成 8 条「阻塞」记录、38/38 截图仍产出。",
+        "status": "passed"
+      },
+      {
+        "command": "真实 dist 负向探针（备份 dist/client/zh/index.html → 注入 3000px 宽元素 → RUNTIME_AUDIT_REPORT/SCREENSHOT_DIR 指向 /tmp 运行 → 还原）",
+        "result": "probe exit 1：`✗ desktop-1440 /zh/ HTTP=200 overflow=1560`、`✗ mobile-390 /zh/ HTTP=200 overflow=2610`、`✗ 运行时视觉巡检失败：38 条记录中 2 条未通过`；临时报告 BLOCKED-01/02 标注「阻塞」并给出 scrollWidth=3000/clientWidth=1440|390 证据；还原 dist/client/zh/index.html 后 cmp 一致，仓库内报告保持 clean 运行结果。",
+        "status": "passed"
+      },
+      {
+        "command": "git diff --check",
+        "result": "exit 0，无空白错误或冲突标记。",
+        "status": "passed"
+      }
+    ],
+    "risks": [
+      "运行时巡检依赖本机 Playwright 与 Chromium：本机从 /opt/homebrew/lib/node_modules/@playwright/cli/node_modules/playwright 与 ms-playwright 缓存解析成功；目标机器缺失时会明确 BLOCKED（exit 2），不会假绿，但可能阻塞未预装浏览器的环境。",
+      "本地预览没有 /facet-api 反代，巡检以 src/data/abilities-snapshot.json 回退响应；外部 copilot.js 等非本机请求被空响应拦截，因此本巡检不验证第三方脚本与线上反代链路。",
+      "自动断言覆盖 HTTP、横向溢出、空 h1、pageerror、console.error 与截图产出，不判断元素重叠/留白等主观视觉质量，仍需人工看截图。",
+      "38 张整页 JPEG 截图约 15MB 进入仓库，每次重跑都会更新截图与报告生成时间，带来一定 diff 体积；固定路径覆盖 + JPEG quality 80 已做压缩。",
+      "astro build 需要 Node >=22.23.4；本次 tide-verify 与 runtime-check 使用 /opt/homebrew/opt/node@22/bin（v22.23.5）成功执行，集成/CI 环境需保证 Node 版本满足 Astro 要求。"
+    ],
+    "followUps": [
+      "后续在 CI 或预发环境预装 Playwright + Chromium 后，可将 npm run presentation:runtime-check 作为发布前独立视觉巡检步骤（不塞进每次 build 的 presentation:check，避免未装浏览器环境误报失败）。",
+      "若未来页面新增必要的第三方外部集成，在 scripts/check-external-presentation-runtime.mjs 的上下文路由中显式处理桩响应，避免 console.error 误报。",
+      "如仓库体积受限，可把 docs/evidence/external-presentation-runtime 的 38 张截图迁移到外部 artifact 存储，并在报告中保留稳定访问链接。"
+    ]
+  },
+  "refs": [
+    {
+      "path": "../../../../../scripts/check-external-presentation-runtime.mjs",
+      "label": "运行时视觉巡检入口（预览启动、Playwright 观测、判定与报告渲染）"
+    },
+    {
+      "path": "../../../../../scripts/test-runtime-visual-audit.mjs",
+      "label": "运行时视觉巡检单元测试与夹具端到端负向探针"
+    },
+    {
+      "path": "../../../../../package.json",
+      "label": "npm scripts：presentation:runtime-check 与 presentation:runtime-check:test"
+    },
+    {
+      "path": "../../../../../docs/external-presentation-visual-audit.md",
+      "label": "运行时视觉巡检报告（19 页面 × 2 视口 = 38 条记录）"
+    },
+    {
+      "path": "../../../../../docs/evidence/external-presentation-runtime",
+      "label": "38 张整页截图证据目录"
+    },
+    {
+      "path": "../../../../../docs/external-presentation-goal.md",
+      "label": "对外展示长期迭代目标文档（运行时视觉巡检章节）"
+    },
+    {
+      "path": "../pkt-003-architecture-impact/instance.json",
+      "label": "pkt-003 架构规格对象实例"
+    }
+  ],
+  "changelog": [
+    {
+      "version": "0.1.0",
+      "change": "由模板 doc-change-summary@1.0.0 初始化"
+    },
+    {
+      "version": "0.1.0",
+      "change": "补全 pkt-003 变更摘要：官网桌面与移动端运行时视觉巡检（presentation:runtime-check + 38 条报告记录/截图 + 负向探针测试，status=review）"
+    },
+    {
+      "version": "0.1.0",
+      "change": "pkt-003-r2 复跑验证并补齐 .gitignore 运行态忽略（node_modules / .facet-*），刷新报告、截图与验证记录（status=review）"
+    }
+  ]
+}

@@ -1,0 +1,273 @@
+{
+  "schema": "object-instance/1",
+  "envelope": "spec-envelope/1",
+  "id": "pkt-003-architecture-impact",
+  "title": "架构规格更新：官网桌面与移动端运行时视觉巡检",
+  "version": "0.1.0",
+  "status": "review",
+  "owner": "tide",
+  "objectType": "document",
+  "kind": "architecture-spec",
+  "template": {
+    "id": "doc-architecture-spec",
+    "version": "1.1.0",
+    "digest": "sha256:58d4354d8c95279a9f6045067fbfb3ae97ce42af1232804b5d2adf3c66ecc003"
+  },
+  "blocks": {
+    "summary": "运行时视觉巡检机制（npm run presentation:runtime-check，scripts/check-external-presentation-runtime.mjs）在本地 astro build 产物上启动仓库内预览 node dist/server/entry.mjs，用 Playwright 对 /zh/、/solution/ 与 17 个 /zh/lp/<id>/ 在 1440×900 / 390×844 两个视口检查 HTTP 200、横向溢出、空 h1、pageerror、console.error 并保存整页截图，产出 19 页面 × 2 视口 = 38 条记录的报告 docs/external-presentation-visual-audit.md；不负责构建站点、不修改对外展示门禁 presentation:check、不部署，也不判定线上状态。",
+    "invariants": [
+      {
+        "id": "INV-RUNTIME-COVERAGE",
+        "statement": "巡检页面从 src/data/solution-catalog.json 推导：固定 /zh/ 与 /solution/ 加 17 个 /zh/lp/<id>/ 共 19 页，配合 VIEWPORTS 的 1440×900 与 390×844 两个视口，必须产出 19×2=38 条记录；缺少任一页面或视口都不算完整通过。",
+        "source": "scripts/check-external-presentation-runtime.mjs 的 buildPages / VIEWPORTS / runAudit；src/data/solution-catalog.json",
+        "verification": "npm run presentation:runtime-check 输出 38 行逐条结果；docs/external-presentation-visual-audit.md 实测 38 条编号记录，docs/evidence/external-presentation-runtime 下 38 张截图。"
+      },
+      {
+        "id": "INV-RUNTIME-FAIL-CLOSED",
+        "statement": "每条「页面 × 视口」记录在 HTTP 非 200、横向溢出（document.documentElement.scrollWidth > clientWidth）、缺少可见文本的 h1（空 h1）、pageerror、console.error 或截图失败时判定未通过，整体退出码 1 并在报告「发现问题与处置」中逐条标记「阻塞」附证据；缺少 dist 构建产物、Playwright 模块、Chromium 可执行文件或预览服务无法启动时输出 BLOCKED 并退出码 2，不伪造通过。",
+        "source": "scripts/check-external-presentation-runtime.mjs 的 evaluateObservation / runAudit / resolvePlaywright / resolveChromiumExecutable",
+        "verification": "npm run presentation:runtime-check:test 8 tests / 8 pass / 0 fail：单元测试覆盖溢出/空 h1/pageerror/console.error/HTTP 非 200/度量缺失；端到端夹具负向探针四类缺陷（宽元素溢出、空 h1、setTimeout 抛错 pageerror、console.error）退出码 1 并产生 8 条「阻塞」记录；缺 dist 退出码 2 且输出 BLOCKED。真实 dist 负向探针向 dist/client/zh/index.html 注入 3000px 宽元素后运行退出码 1（desktop-1440 横向溢出 1560px、mobile-390 横向溢出 2610px，2 条阻塞），还原后复测 exit 0。"
+      },
+      {
+        "id": "INV-RUNTIME-ENV-ISOLATION",
+        "statement": "巡检浏览器上下文把 /facet-api/abilities 按仓库构建快照 src/data/abilities-snapshot.json 返回 200 application/json，并把所有非本机 origin 请求以空 200 响应拦截；因此 38 条记录的 console.error 只反映官网自身错误，不包含本地无 /facet-api 反代导致的 404 与外部 copilot.js 请求 visitor-token 的 CORS 噪声。",
+        "source": "scripts/check-external-presentation-runtime.mjs 的 context.route 处理（FACET_API_PATH 分支与非本机 origin 分支）；RESOLVED_ISSUES",
+        "verification": "未隔离的初次探针每条记录出现 3 条 console error（/facet-api/abilities 404 + 外部 visitor-token CORS + net::ERR_FAILED）；隔离后 npm run presentation:runtime-check 38 条记录 console.error 均为 0（/tmp/pkt003-runtime-final.log 与报告检视记录）。"
+      },
+      {
+        "id": "INV-RUNTIME-REPORT-SYNC",
+        "statement": "每次运行都会重写 docs/external-presentation-visual-audit.md（38 条记录表、逐条截图相对路径、问题处置与复现命令）并生成 38 张整页截图为 docs/evidence/external-presentation-runtime/<viewport>/<slug>.jpg；运行前先清空 viewport 截图子目录，避免旧页面文件残留。",
+        "source": "scripts/check-external-presentation-runtime.mjs 的 renderReport / runAudit 截图写入逻辑",
+        "verification": "npm run presentation:runtime-check 后 grep 报告编号行数为 38、find docs/evidence/external-presentation-runtime -type f 为 38；报告含「发现问题与处置」中两条「已修复」条目与「无阻塞项」说明。"
+      },
+      {
+        "id": "INV-RUNTIME-DEPENDENCY-RESOLVE",
+        "statement": "Playwright 不写入 package.json 依赖，按 PLAYWRIGHT_MODULE → 仓库 node_modules/playwright → 本机常见已安装目录（/opt/homebrew/lib/node_modules/@playwright/cli/node_modules/playwright 等）顺序解析；Chromium 可执行文件按 PLAYWRIGHT_CHROMIUM_EXECUTABLE → Playwright 自带路径 → ms-playwright 缓存中 revision 最高的已下载 headless shell / Chromium 解析；解析不到时命令行输出 BLOCKED 并退出码 2。",
+        "source": "scripts/check-external-presentation-runtime.mjs 的 playwrightCandidates / resolvePlaywright / findCachedChromium / resolveChromiumExecutable",
+        "verification": "resolvePlaywright / findCachedChromium 单元测试通过（候选全部失败返回 null；缓存目录存在 chromium_headless_shell-1248 时返回其可执行文件）；真实运行解析到 Playwright 1.61.0-alpha-1778188671000 与 ms-playwright/chromium_headless_shell-1255，报告「浏览器」行记录实际版本与可执行路径。"
+      }
+    ],
+    "components": [
+      {
+        "id": "runtime-audit-cli",
+        "name": "运行时视觉巡检命令行入口",
+        "responsibility": "校验 dist 构建产物存在，读取 solution-catalog.json 推导 19 个巡检页面，解析 Playwright 与 Chromium，管理预览服务生命周期，按视口 × 页面采集结果、判定通过/失败并写出报告与截图；支持 RUNTIME_AUDIT_URL / RUNTIME_AUDIT_REPORT / RUNTIME_AUDIT_SCREENSHOT_DIR 覆盖。",
+        "interfaces": [
+          "npm run presentation:runtime-check",
+          "node scripts/check-external-presentation-runtime.mjs",
+          "RUNTIME_AUDIT_URL / RUNTIME_AUDIT_REPORT / RUNTIME_AUDIT_SCREENSHOT_DIR",
+          "PLAYWRIGHT_MODULE / PLAYWRIGHT_CHROMIUM_EXECUTABLE"
+        ]
+      },
+      {
+        "id": "preview-server",
+        "name": "仓库内本地预览服务",
+        "responsibility": "用 node 运行 astro build 产出的 dist/server/entry.mjs，绑定 127.0.0.1 的空闲端口（可由 RUNTIME_AUDIT_PORT 指定），轮询 /zh/ 返回 200 视为就绪，finally 中 SIGTERM（3 秒后 SIGKILL）回收；不修改站点源码与构建产物。",
+        "interfaces": [
+          "node dist/server/entry.mjs (HOST=127.0.0.1, PORT=<ephemeral>)",
+          "/zh/ HTTP 200 就绪探测"
+        ],
+        "dependsOn": [
+          "dist/server/entry.mjs 构建产物（scripts/tide-verify.sh 生成）"
+        ]
+      },
+      {
+        "id": "browser-observer",
+        "name": "Playwright 页面观测器",
+        "responsibility": "为每个「页面 × 视口」创建独立 BrowserContext（deviceScaleFactor=1、reducedMotion=reduce），路由隔离 /facet-api/abilities（返回 abilities-snapshot.json）与非本机请求（空 200），等待 load 与字体就绪后采集 documentElement.scrollWidth/clientWidth、bodyScrollWidth、scrollHeight、h1 文本、pageerror、console.error、失败请求与 4xx/5xx 响应，并保存整页 JPEG（quality 80）截图。",
+        "interfaces": [
+          "Playwright chromium.launch / newContext / page.goto / page.screenshot",
+          "evaluateObservation(observation) 纯函数判定"
+        ],
+        "dependsOn": [
+          "preview-server",
+          "playwright-module-resolver"
+        ]
+      },
+      {
+        "id": "audit-report-renderer",
+        "name": "巡检报告渲染器",
+        "responsibility": "renderReport 纯函数把 38 条记录渲染为 Markdown 报告：巡检口径、结论、逐条记录表（含截图相对路径与结果）、发现问题与处置表（已修复环境问题 + 本次失败记录的「阻塞」条目）、复现方式；写入 docs/external-presentation-visual-audit.md。",
+        "interfaces": [
+          "renderReport({ records, meta })",
+          "docs/external-presentation-visual-audit.md"
+        ]
+      },
+      {
+        "id": "runtime-audit-tests",
+        "name": "巡检自测与负向探针",
+        "responsibility": "node:test 覆盖 buildPages / evaluateObservation / renderReport / resolvePlaywright / findCachedChromium 纯逻辑，并在本机 Playwright 可用时启动本地 HTTP 夹具跑端到端 clean 与 negative CLI 探针（4 类缺陷必须 exit 1、38 条记录与 38 张截图），Playwright 不可用时自动跳过端到端用例而保留单测。",
+        "interfaces": [
+          "npm run presentation:runtime-check:test",
+          "node --test scripts/test-runtime-visual-audit.mjs"
+        ],
+        "dependsOn": [
+          "runtime-audit-cli",
+          "browser-observer"
+        ]
+      }
+    ],
+    "boundaries": {
+      "owns": [
+        "scripts/check-external-presentation-runtime.mjs 运行时巡检入口、报告渲染与依赖解析",
+        "scripts/test-runtime-visual-audit.mjs 单元测试与夹具端到端负向探针",
+        "package.json 的 presentation:runtime-check 与 presentation:runtime-check:test 脚本",
+        "docs/external-presentation-visual-audit.md 运行时巡检报告",
+        "docs/evidence/external-presentation-runtime/<viewport>/<page>.jpg 38 张整页截图",
+        "docs/external-presentation-goal.md 中运行时视觉巡检章节",
+        "仓库根 .gitignore 的 machine-local 忽略规则（.facet-*、.facet/、node_modules）与 .facet 会话文件取消跟踪"
+      ],
+      "doesNotOwn": [
+        "站点页面、组件与样式源码（本次 38/38 通过，未修改 src/ 页面实现）",
+        "astro build 产物生成与既有静态展示门禁 scripts/check-external-presentation.mjs / npm run presentation:check",
+        "src/data/solution-catalog.json、src/data/abilities-snapshot.json 的上游生成流程",
+        "product-blueprints/external-presentation.yaml 的故事状态与验收结算、Goal Loop 台账",
+        "第三方 copilot.js 的真实跨域行为与线上可达性（离线巡检主动隔离）",
+        "git push、部署与线上状态判定"
+      ]
+    },
+    "decisions": [
+      {
+        "id": "ADR-RUNTIME-PREVIEW-ENTRY",
+        "decision": "巡检默认直接启动构建产物 dist/server/entry.mjs 并用系统分配的空闲端口，而不是依赖固定端口或 astro preview；同时支持 RUNTIME_AUDIT_URL 指向已启动的预览或测试夹具。",
+        "consequence": "与生产 standalone 入口一致、避免并行任务端口冲突，并让测试可复用同一 CLI；代价是必须先完成 astro build（缺产物明确 BLOCKED），且 SSR/反代路径不在默认巡检范围（/facet-api 由上下文回退）。"
+      },
+      {
+        "id": "ADR-RUNTIME-LOCAL-PLAYWRIGHT",
+        "decision": "不向 package.json 新增 Playwright 依赖，运行时从仓库 node_modules 与本机已安装目录动态解析，Chromium 从 ms-playwright 缓存挑选已下载版本；解析失败明确 BLOCKED 退出码 2。",
+        "consequence": "不引入浏览器下载与锁文件变更，适配本机已装的 @playwright/cli；代价是不同机器需自行保证 Playwright 与 Chromium 可用，报告会记录实际解析到的版本与可执行路径以便复核。"
+      },
+      {
+        "id": "ADR-RUNTIME-AUTO-REPORT",
+        "decision": "报告表格与截图在每次运行自动重写，不手写结果；环境类问题的「已修复」处置固化在 RESOLVED_ISSUES，本次失败记录自动生成「阻塞」条目。",
+        "consequence": "报告与真实执行不可能漂移，失败项无需人工抄录；代价是每次重跑都会更新生成时间与 38 张 JPEG（约 15MB）造成 diff 噪声，截图以固定路径覆盖避免文件膨胀。"
+      },
+      {
+        "id": "ADR-RUNTIME-STRICT-CONSOLE",
+        "decision": "在 A1 要求的横向溢出、空 h1、pageerror 之外，把 console.error、HTTP 非 200 与截图失败也判为失败，并通过 /facet-api/abilities 快照回退与非本机请求空响应消除本地预览环境噪声。",
+        "consequence": "能发现真实控制台回归（符合故事「控制台错误」目标）；代价是未来若页面新增必要的第三方外部集成，需要在巡检上下文中显式处理，否则会以 console.error 报失败。"
+      },
+      {
+        "id": "ADR-RUNTIME-FIXTURE-TESTS",
+        "decision": "负向验证用本地 HTTP 夹具 + RUNTIME_AUDIT_URL 驱动同一 CLI（clean 与 4 类缺陷场景），不通过改动真实 dist 文件来做持久化测试；另做一次真实 dist 注入探针后立即还原。",
+        "consequence": "负向能力可重复、可移植，不污染构建产物；代价是端到端测试依赖本机 Playwright/Chromium，缺失时自动 skip，仅保留纯逻辑单测。"
+      }
+    ],
+    "verification": [
+      {
+        "check": "bash scripts/tide-verify.sh",
+        "result": "exit 0；astro build 完成（Server built in 29.95s / Complete!）；presentation:check 通过「17 个方案 LP · 33 项领域能力 · 16 个能力域 · 方案宣传口径 17 个 · 星研导读 22 条 · 首页星研最新：让智能体替你判断：委托状的三个旋钮 / 数据质量不靠抽查，靠声明式规则 / 知识复利引擎：四类知识资产与一条可审计的生产线 · 旧名/繁体检查 0 处命中 · Ability 快照 13 项」、/facet-api 反代检查通过、presentation:gate-test 11 tests / 11 pass / 0 fail。",
+        "status": "passed"
+      },
+      {
+        "check": "npm run presentation:runtime-check",
+        "result": "exit 0；生成时间 2026-12-30 02:26:38 (UTC+8)；逐条输出 38 条 ✓（desktop-1440 与 mobile-390 各 19 条，HTTP=200、overflow=0、h1 非空、pageerror=0、console.error=0）；截图 38/38 张 → docs/evidence/external-presentation-runtime/；报告 → docs/external-presentation-visual-audit.md；末行「✓ 运行时视觉巡检通过：19 页面 × 2 视口 = 38 条记录（1440×900 / 390×844），0 失败」；Playwright 1.61.0-alpha-1778188671000 + chromium_headless_shell-1255。",
+        "status": "passed"
+      },
+      {
+        "check": "npm run presentation:runtime-check:test",
+        "result": "exit 0；8 tests / 8 pass / 0 fail（duration_ms 48473.98）：buildPages 19 页与两视口、evaluateObservation 六类失败判定、renderReport 38 行与已修复/阻塞、resolvePlaywright/findCachedChromium、CLI 缺 dist 输出 BLOCKED exit 2、夹具 clean 场景 exit 0 + 38 行 + 38 截图、夹具负向探针四类缺陷 exit 1 + 8 条阻塞记录 + 38/38 截图。",
+        "status": "passed"
+      },
+      {
+        "check": "真实 dist 负向探针（备份 dist/client/zh/index.html，注入 3000px 宽元素，RUNTIME_AUDIT_REPORT/SCREENSHOT_DIR 指向 /tmp 后运行，再还原）",
+        "result": "exit 1；输出「✗ desktop-1440 /zh/ HTTP=200 overflow=1560」「✗ mobile-390 /zh/ HTTP=200 overflow=2610」与「✗ 运行时视觉巡检失败：38 条记录中 2 条未通过」；临时报告生成 BLOCKED-01/02 两条「阻塞」记录（横向溢出 1560px / 2610px）；还原 dist/client/zh/index.html 后 cmp 一致。",
+        "status": "passed"
+      },
+      {
+        "check": "git diff --check",
+        "result": "exit 0，无空白错误或冲突标记。",
+        "status": "passed"
+      },
+      {
+        "check": "tide-verify 后运行态文件不入库（.gitignore 忽略 node_modules 符号链接与 .facet-*，并取消 .facet 会话文件跟踪）",
+        "result": "git status 仅显示本次预期改动，node_modules 软链与 .facet-* 不再出现在变更列表中；git diff --check exit 0。",
+        "status": "passed"
+      }
+    ],
+    "risks": [
+      {
+        "id": "RISK-RUNTIME-ENV-PLAYWRIGHT",
+        "risk": "目标机器缺少 Playwright 模块或 Chromium 可执行文件时，runtime-check 会以 BLOCKED（exit 2）结束而非通过，可能阻塞没有预装浏览器的 CI 环境。",
+        "mitigation": "明确 BLOCKED 提示已检查的路径；支持 PLAYWRIGHT_MODULE / PLAYWRIGHT_CHROMIUM_EXECUTABLE 覆盖；负向与 clean 端到端测试在依赖缺失时自动 skip，单测仍可运行。",
+        "severity": "medium"
+      },
+      {
+        "id": "RISK-RUNTIME-NODE-VERSION",
+        "risk": "astro build 需要 Node >=22.23.4；本机默认 PATH 的 Node 22.23.2 会拒绝构建，导致巡检前置的 tide-verify 失败。",
+        "mitigation": "验证时使用 /opt/homebrew/opt/node@22/bin（v22.23.5）运行 tide-verify；集成/CI 需保证 Node 版本满足 Astro 要求；巡检脚本本身在 Node 22 上可直接运行。",
+        "severity": "medium"
+      },
+      {
+        "id": "RISK-RUNTIME-REPORT-SIZE",
+        "risk": "38 张整页 JPEG 截图约 15MB 进入仓库，每次重跑会更新所有截图与报告生成时间，增加 diff 体积。",
+        "mitigation": "固定路径覆盖并先清空 viewport 子目录避免残留；使用 JPEG quality 80 压缩（相比 PNG 约减半）；若仓库体积成为问题，可后续改为外部 artifact 存储。",
+        "severity": "low"
+      },
+      {
+        "id": "RISK-RUNTIME-EXTERNAL-STUB",
+        "risk": "巡检主动拦截非本机 origin 请求，外部 copilot.js 等第三方脚本的真实行为不覆盖；第三方资源引发的线上问题不会被离线巡检发现。",
+        "mitigation": "报告「巡检口径」显式披露环境隔离规则；第三方集成需另做线上冒烟；若第三方脚本成为官网核心交互，可在巡检上下文中加入受控桩响应并补充断言。",
+        "severity": "low"
+      },
+      {
+        "id": "RISK-RUNTIME-VISUAL-SUBJECTIVE",
+        "risk": "自动断言只覆盖 HTTP 状态、横向溢出、空 h1、pageerror、console.error 与截图产出，不判断元素重叠、留白或审美；复杂视觉回归仍需人工看截图。",
+        "mitigation": "报告为每条记录保留整页截图相对路径供人工复核；后续可在此机制上叠加局部截图差异比对。",
+        "severity": "low"
+      }
+    ]
+  },
+  "refs": [
+    {
+      "path": "../../../../../scripts/check-external-presentation-runtime.mjs",
+      "label": "运行时视觉巡检入口（预览启动、Playwright 观测、判定与报告渲染）"
+    },
+    {
+      "path": "../../../../../scripts/test-runtime-visual-audit.mjs",
+      "label": "运行时视觉巡检单元测试与夹具端到端负向探针"
+    },
+    {
+      "path": "../../../../../package.json",
+      "label": "npm scripts：presentation:runtime-check 与 presentation:runtime-check:test"
+    },
+    {
+      "path": "../../../../../docs/external-presentation-visual-audit.md",
+      "label": "运行时视觉巡检报告（19 页面 × 2 视口 = 38 条记录）"
+    },
+    {
+      "path": "../../../../../docs/evidence/external-presentation-runtime",
+      "label": "38 张整页截图证据目录（desktop-1440 / mobile-390）"
+    },
+    {
+      "path": "../../../../../docs/external-presentation-goal.md",
+      "label": "对外展示长期迭代目标文档（运行时视觉巡检章节）"
+    },
+    {
+      "path": "../../../../../src/data/solution-catalog.json",
+      "label": "17 个领域方案目录（巡检页面列表真源）"
+    },
+    {
+      "path": "../../../../../src/data/abilities-snapshot.json",
+      "label": "/facet-api/abilities 本地回退快照"
+    },
+    {
+      "path": "../pkt-003-change-summary/instance.json",
+      "label": "pkt-003 变更摘要对象实例"
+    }
+  ],
+  "changelog": [
+    {
+      "version": "0.1.0",
+      "change": "由模板 doc-architecture-spec@1.1.0 初始化"
+    },
+    {
+      "version": "0.1.0",
+      "change": "补全 pkt-003 架构规格：官网桌面与移动端运行时视觉巡检机制（预览服务、Playwright 观测、失败判定、环境隔离、报告与截图、负向探针，status=review）"
+    },
+    {
+      "version": "0.1.0",
+      "change": "pkt-003-r2 复跑验证：刷新 tide-verify / runtime-check / 负向探针的真实结果，并登记运行态文件忽略规则（status=review）"
+    }
+  ]
+}
