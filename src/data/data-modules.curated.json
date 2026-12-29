@@ -52,8 +52,7 @@
         "ELECTRICITY"
       ],
       "filter": {
-        "source": "akshare",
-        "category": "中国宏观"
+        "source": "eastmoney-data"
       },
       "mapping": {
         "rules": [
@@ -80,6 +79,26 @@
           {
             "codes": [
               "gdp"
+            ]
+          },
+          {
+            "codes": [
+              "cons.permits.monthly",
+              "ind.prod.index.eurostat",
+              "price.cpi.index.monthly",
+              "price.oil.imf.index",
+              "price.ppi.index.monthly",
+              "wage.average.urban_unit"
+            ]
+          },
+          {
+            "sources": [
+              "eastmoney-data"
+            ]
+          },
+          {
+            "sources": [
+              "yearbook_catalog"
             ]
           }
         ]
@@ -138,8 +157,7 @@
         "dc.unemployment.rate"
       ],
       "filter": {
-        "source": "worldbank",
-        "category": "世界银行"
+        "category": "工业"
       },
       "mapping": {
         "rules": [
@@ -176,6 +194,16 @@
           {
             "code_prefixes": [
               "dc."
+            ]
+          },
+          {
+            "sources": [
+              "abs-sdmx",
+              "eurostat-api",
+              "imf-pcps",
+              "dbnomics-api",
+              "ecb-exr",
+              "gleif-lei"
             ]
           }
         ]
@@ -233,8 +261,7 @@
         "CITY_AREA"
       ],
       "filter": {
-        "source": "wikidata",
-        "category": "城市指标"
+        "source": "uk-hpi"
       },
       "mapping": {
         "rules": [
@@ -258,6 +285,11 @@
           {
             "code_prefixes": [
               "CITY_"
+            ]
+          },
+          {
+            "sources": [
+              "uk-hpi"
             ]
           }
         ]
@@ -379,6 +411,13 @@
             "code_prefixes": [
               "financial.",
               "esg."
+            ]
+          },
+          {
+            "entity_types": [
+              "stock",
+              "fund",
+              "index"
             ]
           }
         ]

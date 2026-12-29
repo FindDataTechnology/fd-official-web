@@ -1,30 +1,30 @@
 {
-  "generated_at": "2026-11-22T10:56:10.735Z",
+  "generated_at": "2026-12-29T03:59:52.289Z",
   "numbers": {
     "concepts": {
-      "value": 452,
+      "value": 32,
       "source": "src/data/indicators.json (active_concepts)",
-      "as_of": "2026-09-21T16:24:36.872Z"
+      "as_of": "2026-12-29T03:58:34.207Z"
     },
     "sources": {
-      "value": 6,
+      "value": 9,
       "source": "src/data/indicators.json (distinct concept sources)",
-      "as_of": "2026-09-21T16:24:36.872Z"
+      "as_of": "2026-12-29T03:58:34.207Z"
     },
     "registry_total": {
       "value": null,
       "source": "src/data/calibers.json (unavailable — export ran without FD_CALIBERS_MCP_TOKEN)",
-      "as_of": "2026-11-22T10:56:01.246Z"
+      "as_of": "2026-11-12T18:51:01.756Z"
     },
     "open_data_tools": {
-      "value": 87,
-      "source": "http://chengsi.mesh.finddata.cn:30899/mcp tools/list",
-      "as_of": "2026-11-22T10:56:10.245Z"
+      "value": 8,
+      "source": "https://www.finddatatech.cloud/mcp tools/list (unified v2)",
+      "as_of": "2026-12-29T03:59:37.655Z"
     },
     "public_dashboards": {
       "value": 23,
       "source": "https://wire.finddatatech.cloud/api/v1/showcase/dashboards (total)",
-      "as_of": "2026-11-22T10:56:10.734Z"
+      "as_of": "2026-12-29T03:59:52.287Z"
     }
   }
 }

@@ -20,6 +20,7 @@
 //
 // Env:
 //   FD_SOLUTION_OPEN_DATA_URL   default http://chengsi.mesh.finddata.cn:30899/mcp
+//   FD_SOLUTION_OPEN_DATA_TOKEN optional bearer for authenticated MCP endpoints
 //   FD_SOLUTION_SHOWCASE_BASE   default https://wire.finddatatech.cloud
 //   FD_SOLUTION_MAX_AGE_DAYS    freshness gate for derived entries (default 90)
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -29,6 +30,7 @@ const INDICATORS = new URL('../src/data/indicators.json', import.meta.url);
 const CALIBERS = new URL('../src/data/calibers.json', import.meta.url);
 
 const OPEN_DATA_URL = process.env.FD_SOLUTION_OPEN_DATA_URL ?? 'http://chengsi.mesh.finddata.cn:30899/mcp';
+const OPEN_DATA_TOKEN = process.env.FD_SOLUTION_OPEN_DATA_TOKEN ?? '';
 const SHOWCASE_BASE = (process.env.FD_SOLUTION_SHOWCASE_BASE ?? 'https://wire.finddatatech.cloud').replace(/\/+$/, '');
 const MAX_AGE_DAYS = Number(process.env.FD_SOLUTION_MAX_AGE_DAYS ?? 90);
 
@@ -50,6 +52,7 @@ async function mcpRequest(url, sessionId, body) {
     headers: {
       'Content-Type': 'application/json',
       Accept: 'application/json, text/event-stream',
+      ...(OPEN_DATA_TOKEN ? { Authorization: `Bearer ${OPEN_DATA_TOKEN}` } : {}),
       ...(sessionId ? { 'Mcp-Session-Id': sessionId } : {}),
     },
     body: JSON.stringify(body),

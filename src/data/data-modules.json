@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-11-12T18:51:01.961Z",
+  "generated_at": "2026-12-29T04:01:41.264Z",
   "source": "curated+indicators",
-  "indicators_as_of": "2026-09-21T16:24:36.872Z",
+  "indicators_as_of": "2026-12-29T03:58:34.207Z",
   "calibers": null,
   "calibers_as_of": null,
   "modules": [
@@ -30,10 +30,10 @@
       "as_of": "2026-09-22",
       "status": "active",
       "stats": {
-        "indicators": 13,
+        "indicators": 2,
         "entities": null,
         "documents": null,
-        "mapped_indicators": 46
+        "mapped_indicators": 6
       },
       "db_stats": [
         {
@@ -56,8 +56,7 @@
         "ELECTRICITY"
       ],
       "filter": {
-        "source": "akshare",
-        "category": "中国宏观"
+        "source": "eastmoney-data"
       },
       "mapping": {
         "rules": [
@@ -85,6 +84,26 @@
             "codes": [
               "gdp"
             ]
+          },
+          {
+            "codes": [
+              "cons.permits.monthly",
+              "ind.prod.index.eurostat",
+              "price.cpi.index.monthly",
+              "price.oil.imf.index",
+              "price.ppi.index.monthly",
+              "wage.average.urban_unit"
+            ]
+          },
+          {
+            "sources": [
+              "eastmoney-data"
+            ]
+          },
+          {
+            "sources": [
+              "yearbook_catalog"
+            ]
           }
         ]
       },
@@ -92,14 +111,13 @@
         "href_en": "/docs/datasource",
         "href_zh": "/zh/docs/datasource"
       },
-      "indicator_count": 13,
-      "mapped_indicator_count": 46,
-      "coverage_rate": 0.10176991150442478,
+      "indicator_count": 2,
+      "mapped_indicator_count": 6,
+      "coverage_rate": 0.1875,
       "filter_params": {
-        "source": "akshare",
-        "category": "中国宏观"
+        "source": "eastmoney-data"
       },
-      "deep_link": "/indicators?source=akshare&category=%E4%B8%AD%E5%9B%BD%E5%AE%8F%E8%A7%82"
+      "deep_link": "/indicators?source=eastmoney-data"
     },
     {
       "id": "global-development",
@@ -125,10 +143,10 @@
       "as_of": "2026-09-22",
       "status": "active",
       "stats": {
-        "indicators": 40,
+        "indicators": 2,
         "entities": null,
         "documents": null,
-        "mapped_indicators": 237
+        "mapped_indicators": 6
       },
       "db_stats": [
         {
@@ -151,8 +169,7 @@
         "dc.unemployment.rate"
       ],
       "filter": {
-        "source": "worldbank",
-        "category": "世界银行"
+        "category": "工业"
       },
       "mapping": {
         "rules": [
@@ -190,6 +207,16 @@
             "code_prefixes": [
               "dc."
             ]
+          },
+          {
+            "sources": [
+              "abs-sdmx",
+              "eurostat-api",
+              "imf-pcps",
+              "dbnomics-api",
+              "ecb-exr",
+              "gleif-lei"
+            ]
           }
         ]
       },
@@ -197,14 +224,13 @@
         "href_en": "/docs/protocol",
         "href_zh": "/zh/docs/protocol"
       },
-      "indicator_count": 40,
-      "mapped_indicator_count": 237,
-      "coverage_rate": 0.5243362831858407,
+      "indicator_count": 2,
+      "mapped_indicator_count": 6,
+      "coverage_rate": 0.1875,
       "filter_params": {
-        "source": "worldbank",
-        "category": "世界银行"
+        "category": "工业"
       },
-      "deep_link": "/indicators?source=worldbank&category=%E4%B8%96%E7%95%8C%E9%93%B6%E8%A1%8C"
+      "deep_link": "/indicators?category=%E5%B7%A5%E4%B8%9A"
     },
     {
       "id": "city-region",
@@ -230,10 +256,10 @@
       "as_of": "2026-09-22",
       "status": "active",
       "stats": {
-        "indicators": 7,
+        "indicators": 2,
         "entities": 297,
         "documents": null,
-        "mapped_indicators": 11
+        "mapped_indicators": 2
       },
       "db_stats": [
         {
@@ -255,8 +281,7 @@
         "CITY_AREA"
       ],
       "filter": {
-        "source": "wikidata",
-        "category": "城市指标"
+        "source": "uk-hpi"
       },
       "mapping": {
         "rules": [
@@ -281,6 +306,11 @@
             "code_prefixes": [
               "CITY_"
             ]
+          },
+          {
+            "sources": [
+              "uk-hpi"
+            ]
           }
         ]
       },
@@ -288,14 +318,13 @@
         "href_en": "/docs/datasource",
         "href_zh": "/zh/docs/datasource"
       },
-      "indicator_count": 7,
-      "mapped_indicator_count": 11,
-      "coverage_rate": 0.024336283185840708,
+      "indicator_count": 2,
+      "mapped_indicator_count": 2,
+      "coverage_rate": 0.0625,
       "filter_params": {
-        "source": "wikidata",
-        "category": "城市指标"
+        "source": "uk-hpi"
       },
-      "deep_link": "/indicators?source=wikidata&category=%E5%9F%8E%E5%B8%82%E6%8C%87%E6%A0%87"
+      "deep_link": "/indicators?source=uk-hpi"
     },
     {
       "id": "a-share-listed",
@@ -322,10 +351,10 @@
       "as_of": "2026-09-22",
       "status": "active",
       "stats": {
-        "indicators": 16,
+        "indicators": 0,
         "entities": 5939,
         "documents": null,
-        "mapped_indicators": 56
+        "mapped_indicators": 16
       },
       "db_stats": [
         {
@@ -411,6 +440,13 @@
               "financial.",
               "esg."
             ]
+          },
+          {
+            "entity_types": [
+              "stock",
+              "fund",
+              "index"
+            ]
           }
         ]
       },
@@ -418,9 +454,9 @@
         "href_en": "/fd-open-data-mcp",
         "href_zh": "/zh/fd-open-data-mcp"
       },
-      "indicator_count": 16,
-      "mapped_indicator_count": 56,
-      "coverage_rate": 0.12389380530973451,
+      "indicator_count": 0,
+      "mapped_indicator_count": 16,
+      "coverage_rate": 0.5,
       "filter_params": {
         "source": "computed",
         "category": "技术指标"
@@ -452,10 +488,10 @@
       "as_of": "2026-09-22",
       "status": "active",
       "stats": {
-        "indicators": 75,
+        "indicators": 0,
         "entities": null,
         "documents": null,
-        "mapped_indicators": 88
+        "mapped_indicators": 0
       },
       "db_stats": [
         {
@@ -500,9 +536,9 @@
         "href_en": "/docs/datasource",
         "href_zh": "/zh/docs/datasource"
       },
-      "indicator_count": 75,
-      "mapped_indicator_count": 88,
-      "coverage_rate": 0.19469026548672566,
+      "indicator_count": 0,
+      "mapped_indicator_count": 0,
+      "coverage_rate": 0,
       "filter_params": {
         "source": "fd-cn-report",
         "category": "report_taxonomy"
@@ -531,11 +567,11 @@
       "as_of": "2026-09-22",
       "status": "paused",
       "stats": {
-        "indicators": 13,
+        "indicators": 0,
         "entities": null,
         "documents": 278,
         "notices": 15,
-        "mapped_indicators": 20
+        "mapped_indicators": 0
       },
       "db_stats": [
         {
@@ -581,9 +617,9 @@
         "href_en": "/docs/protocol",
         "href_zh": "/zh/docs/protocol"
       },
-      "indicator_count": 13,
-      "mapped_indicator_count": 20,
-      "coverage_rate": 0.04424778761061947,
+      "indicator_count": 0,
+      "mapped_indicator_count": 0,
+      "coverage_rate": 0,
       "filter_params": {
         "source": "fd-cn-report",
         "category": "document_taxonomy"
@@ -612,10 +648,10 @@
       "as_of": "2026-09-22",
       "status": "active",
       "stats": {
-        "indicators": 3,
+        "indicators": 0,
         "entities": null,
         "documents": null,
-        "mapped_indicators": 7
+        "mapped_indicators": 0
       },
       "representative_codes": [
         "doc.date",
@@ -657,9 +693,9 @@
         "href_en": "/docs/quickstart",
         "href_zh": "/zh/docs/quickstart"
       },
-      "indicator_count": 3,
-      "mapped_indicator_count": 7,
-      "coverage_rate": 0.015486725663716814,
+      "indicator_count": 0,
+      "mapped_indicator_count": 0,
+      "coverage_rate": 0,
       "filter_params": {
         "category": "Document Metadata"
       },
@@ -687,10 +723,10 @@
       "as_of": "2026-09-22",
       "status": "active",
       "stats": {
-        "indicators": 8,
+        "indicators": 0,
         "entities": null,
         "documents": null,
-        "mapped_indicators": 8
+        "mapped_indicators": 5
       },
       "db_stats": [
         {
@@ -737,9 +773,9 @@
         "href_en": "/fd-open-data-mcp",
         "href_zh": "/zh/fd-open-data-mcp"
       },
-      "indicator_count": 8,
-      "mapped_indicator_count": 8,
-      "coverage_rate": 0.017699115044247787,
+      "indicator_count": 0,
+      "mapped_indicator_count": 5,
+      "coverage_rate": 0.15625,
       "filter_params": {
         "source": "akshare",
         "category": "加密货币"
@@ -748,8 +784,8 @@
     }
   ],
   "coverage": {
-    "total": 452,
-    "covered": 452,
+    "total": 32,
+    "covered": 32,
     "uncovered": [],
     "uncovered_codes": [],
     "coverage_rate": 1

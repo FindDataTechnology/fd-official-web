@@ -2,9 +2,8 @@
 // into src/data/indicators.json for the /indicators pages.
 //
 // Speaks MCP JSON-RPC over HTTP (same handshake as server/demo-proxy.mjs),
-// pages list_concepts to exhaustion (limit/offset over the server's
-// deterministic (entity_type, code, id) order), and enriches entries with a
-// best-effort sample series (capped, per design).
+// pages the unified data MCP v2 list(concept) API to exhaustion (cursor over
+// the server's deterministic order).
 //
 // Falls back gracefully: on network error, missing token, or empty result it
 // logs a warning and exits 0 WITHOUT touching the existing committed snapshot
@@ -113,31 +112,22 @@ async function main() {
   const sessionId = init.sessionId;
   await mcpRequest(sessionId, { jsonrpc: '2.0', method: 'notifications/initialized' });
 
-  // 2. list_concepts, paged to exhaustion. The server orders pages by
-  //    (entity_type, code, id) and caps `limit` at 1000, so offset paging is
-  //    gap- and duplicate-free — the whole catalog arrives, deprecated rows
-  //    included (the stats below need them to count active ones).
-  //    Sequential with one retry per page: the /mcp edge rate-limits bursts
-  //    (limit_req burst=5), and a dropped page used to be swallowed — which
-  //    silently shipped a partial catalog (413 of 452 active) as if complete.
-  //    A page that still fails aborts the export so the last-good snapshot
-  //    is kept instead of a truncated one being published.
+  // 2. Unified data MCP v2: list concepts, paged to exhaustion via cursor.
+  //    The old per-table `list_concepts` tool was retired by the unified
+  //    six-tool surface (capabilities/discover/list/get/read/coverage).
   const byId = new Map();
-  for (let offset = 0; ; offset += PAGE) {
-    let page = null;
-    for (let attempt = 0; attempt < 2 && page === null; attempt++) {
-      try {
-        page = await callTool(sessionId, 'list_concepts', { limit: PAGE, offset });
-      } catch (err) {
-        if (attempt === 1) throw new Error(`list_concepts(offset=${offset}) failed: ${err.message}`);
-        await new Promise((r) => setTimeout(r, 1500));
-      }
-    }
-    if (!Array.isArray(page)) throw new Error('list_concepts returned a non-array batch');
-    for (const c of page) if (c?.id != null) byId.set(c.id, c);
-    if (page.length < PAGE) break;
+  let cursor = null;
+  for (let guard = 0; guard < 200; guard++) {
+    const filters = { limit: PAGE };
+    if (cursor) filters.cursor = cursor;
+    const page = await callTool(sessionId, 'list', { kind: 'concept', filters });
+    const items = Array.isArray(page) ? page : page?.items;
+    if (!Array.isArray(items)) throw new Error('list(concept) returned a non-array batch');
+    for (const c of items) if (c?.id != null) byId.set(c.id, c);
+    cursor = page?.next_cursor ?? null;
+    if (!cursor) break;
   }
-  if (byId.size === 0) throw new Error('list_concepts returned no concepts');
+  if (byId.size === 0) throw new Error('list(concept) returned no concepts');
 
   // 2b. tools/list total (paginated) — feeds the homepage stats so they can
   //     derive from this same export instead of hardcoded numbers. Null on
@@ -164,32 +154,9 @@ async function main() {
   let concepts = [...byId.values()].map((c) => Object.fromEntries(KEEP.map((k) => [k, c[k] ?? null])));
   concepts.sort((a, b) => (a.entity_type ?? '').localeCompare(b.entity_type ?? '') || (a.code ?? '').localeCompare(b.code ?? ''));
 
-  // 3. Best-effort sample enrichment: one representative entity per concept,
-  //    capped; abort after 5 consecutive failures (read() may hit live sources).
-  let enriched = 0;
-  let failures = 0;
-  for (const c of concepts) {
-    if (SAMPLE_MAX <= 0 || enriched >= SAMPLE_MAX || failures >= 5) break;
-    try {
-      const entities = await callTool(sessionId, 'list_entities', { entity_type: c.entity_type, limit: 1 });
-      const entity = Array.isArray(entities) ? entities[0] : null;
-      if (!entity?.id) throw new Error('no entity');
-      const rows = await callTool(sessionId, 'read', {
-        concept_id: c.id,
-        entity_type: c.entity_type,
-        entity_id: entity.id,
-        dates: dateWindow(c.frequency),
-      });
-      const points = normalizeObservations(rows);
-      if (!points.length) throw new Error('no points');
-      c.sample = { entity: entity.code ?? entity.name_en ?? String(entity.id), points };
-      c.coverage = { rows: points.length, latest_date: points[points.length - 1][0] };
-      enriched++;
-      failures = 0;
-    } catch {
-      failures++;
-    }
-  }
+  // 3. Unified v2 list/get items are the public catalog projection; no
+  //    per-concept sample series is stored in this snapshot.
+  const enriched = 0;
 
   // 4. Write (only on success — a flaky build keeps last-good data).
   //    active = non-deprecated: retired duplicates are excluded from discovery
