@@ -55,10 +55,10 @@ const L = isEn
       distinct: 'What is different', solves: 'What it solves', evidence: 'Evidence', uses: 'Capability domains it uses', noFace: 'No standalone front door — reachable through the entry points below.',
       evidenceTitle: 'Verifiable evidence', evidenceSource: 'Source', evidenceScope: 'Scope', openSource: 'Open source & code', repoOrg: 'FindDataTechnology on GitHub', noRepos: 'No public repository is claimed for this solution yet.', relatedTitle: 'Related solutions', allSolutions: 'All solutions',
       tocOverview: 'Overview', tocArchitecture: 'Architecture', tocCapabilities: 'Capabilities', tocDemo: 'Try it', tocEvidence: 'Evidence', tocEntries: 'Access',
-      statAbilities: 'Abilities', statCapabilities: 'Capability domains', statPacks: 'Packs', statEvidence: 'Evidence', statRepos: 'Repos',
+      statAbilities: 'Capability items', statCapabilities: 'Capability domains', statPacks: 'Packs', statEvidence: 'Evidence', statRepos: 'Repos',
       stackKicker: 'SOLUTION STACK', stackTitle: 'How this solution is layered', stackSub: 'From the entry surface to the foundation: the five layers stay consistent across the site, FACET and campaign pages.',
-      capabilityKicker: 'CAPABILITY MAP', capabilityTitle: 'Capability domains & Abilities', capabilitySub: 'What this solution actually uses, with registered abilities and tool surfaces.',
-      capabilityDomains: 'Capability domains', abilityList: 'Registered Abilities', noAbilities: 'No standalone Ability has been registered for this solution yet; current delivery runs through the capability domains and entry points below.', noCapabilities: 'No capability domain is linked to this solution yet.', viewAllAbilities: 'Browse all Abilities in FACET', packLabel: 'Pack', skillsLabel: 'Skills', toolkitsLabel: 'Toolkits', abilitiesUnit: 'Abilities',
+      capabilityKicker: 'CAPABILITY MAP', capabilityTitle: 'Capability domains & domain capability items', capabilitySub: 'The capability domains and domain capability items this solution uses. Published, versioned Abilities live in FACET’s real-time registry.',
+      capabilityDomains: 'Capability domains', abilityList: 'Domain capability items', noAbilities: 'No domain capability items have been listed for this solution yet.', noCapabilities: 'No capability domain is linked to this solution yet.', viewAllAbilities: 'Browse live published Abilities in FACET', packLabel: 'Pack', skillsLabel: 'Skills', toolkitsLabel: 'Toolkits', abilitiesUnit: 'capability items',
     }
   : {
       back: '全部领域方案', problem: '要解决的问题', audience: '适合谁',
@@ -77,11 +77,11 @@ const L = isEn
       ask: '发这句话', run: '一次真实运行', seeTutorial: '看完整走法', noRun: '能力摘要',
       distinct: '不同之处', solves: '它解决什么', evidence: '证据', uses: '用到的能力域', noFace: '没有独立门脸——通过下面的入口可达。',
       evidenceTitle: '可核对证据', evidenceSource: '来源', evidenceScope: '范围', openSource: '开源与代码', repoOrg: 'GitHub · FindDataTechnology', noRepos: '该方案暂未声明公开仓库。', relatedTitle: '相关方案与下一步', allSolutions: '全部领域方案',
-      tocOverview: '概览', tocArchitecture: '分层架构', tocCapabilities: '能力域与 Ability', tocDemo: '现场试', tocEvidence: '证据', tocEntries: '入口',
-      statAbilities: 'Ability', statCapabilities: '能力域', statPacks: 'Packs', statEvidence: '证据', statRepos: '开源仓库',
+      tocOverview: '概览', tocArchitecture: '分层架构', tocCapabilities: '能力域与领域能力清单', tocDemo: '现场试', tocEvidence: '证据', tocEntries: '入口',
+      statAbilities: '能力项', statCapabilities: '能力域', statPacks: 'Packs', statEvidence: '证据', statRepos: '开源仓库',
       stackKicker: 'SOLUTION STACK', stackTitle: '方案的分层结构', stackSub: '从入口到数据底座，五层结构与官网、千面、宣传落地页保持同一口径。',
-      capabilityKicker: 'CAPABILITY MAP', capabilityTitle: '能力域与 Ability', capabilitySub: '这个方案真正用到的能力域、已登记的 Ability 和工具面。',
-      capabilityDomains: '能力域', abilityList: '已登记 Ability', noAbilities: '该方案尚未在统一 Ability 目录中登记独立 Ability；当前通过能力域与入口交付。', noCapabilities: '该方案尚未关联能力域。', viewAllAbilities: '在千面查看全部 Ability', packLabel: '套装', skillsLabel: 'Skills', toolkitsLabel: 'Toolkits', abilitiesUnit: '个 Ability',
+      capabilityKicker: 'CAPABILITY MAP', capabilityTitle: '能力域与领域能力清单', capabilitySub: '这个方案真正用到的能力域与领域能力清单；已发布的版本化 Ability 以千面实时注册表为准。',
+      capabilityDomains: '能力域', abilityList: '领域能力清单', noAbilities: '该方案的领域能力清单正在整理；当前可先通过可用入口了解和使用。已发布的版本化 Ability 以千面实时注册表为准。', noCapabilities: '该方案的能力域清单正在整理。', viewAllAbilities: '在千面查看实时已发布 Ability', packLabel: '套装', skillsLabel: 'Skills', toolkitsLabel: 'Toolkits', abilitiesUnit: '项领域能力',
     };
 const cls = cardEvidenceState(d as any);
 const access = d.access as string | undefined;

@@ -1,0 +1,74 @@
+# 对外展示长期迭代：项目长期记忆
+
+> 这份文件是 `external-presentation-long-term-v1` 的**人类审阅快照 / 离线兜底**，不是跨机器记忆的权威源。
+> 长期记忆工作必须调用平台 ability：**永忆（fd-memory）**保存/召回逐轮记忆（开工 `memory_query` / `memory_recent`，`ci_green` 后 `memory_write_page`），**知库（fd-knowledge）**检索稳定知识（写入为 draft，需人工审核）。
+> 它只记录稳定决策、已验证事实、已知坑和证据索引，不记录逐轮流水账；逐轮事实由 FACET Goal Loop 的 rounds/events 持久化保存。
+> 若本快照与当前工作区、可复现证据或永忆/知库记录冲突：以当前证据与 FACET 台账为准，并在本轮事件中写明冲突，然后回写修订本文件。
+
+## 1. 目标与不可违背约束
+
+- 管理方式：对外展示长期迭代由 **FACET Goal Loop** 管理，goal id `external-presentation-long-term-v1`，space `external-presentation`；契约源文件 `docs/external-presentation-goal.json`。
+- **本地优先 + 人工上线门**：先在 `fd-official-web-extpres` 本地迭代、验证、截图；未经用户明确确认，不 push、不部署、不发布，不自动改远端。
+- 当前工作分支：`feat/external-presentation-20261229`；工作目录 `/Users/chengsishi/finddata/fd-official-web-extpres`；本地预览 `http://127.0.0.1:8767/`（服务 `dist/client`）。
+- 命名口径：寻数 → FACET → 潮汐 Tide（英文 Tide；企业级 Multi-Harness × BDD Coding 解决方案，不是 FACET 全部）；千面 FACET、壹座 Base、万星 Constellation；对外分享统一“星研 / 星研院 / 寻数星研”。
+- 中文对外内容不使用繁体字，不使用退役旧名（机器校验列表见 `scripts/check-external-presentation.mjs` 的 retired names，不在正文重复列举旧名）。
+- 静态 `solution-catalog.json` 的领域能力清单与千面实时已发布版本化 Ability 是两套口径，不混为同一个统计。
+
+## 2. 当前已验证状态（2026-12-29 第 1 轮）
+
+- 目标状态：active；第 1 轮 round `external-presentation-long-term-v1:r1` 候选 `ep-batch-v1-local-20261229` 已 verified（`local_green` + `ci_green`）。
+- 队列：6 个候选，1 个 verified，5 个 eligible；下一候选 `ep-facet-api-proxy-local`。
+- 第一批本地改动（尚未提交/推送/部署）：
+  - 17 个领域 LP（`src/pages/zh/lp/[id].astro`）统一为“N 项领域能力 · M 个能力域”；空清单显示“领域能力清单整理中 / 能力域整理中”，不出现“0 项领域能力”。
+  - `DomainDetail.astro`、`DomainGrid.astro` 的中文 TOC/空态/计数标签同步为“领域能力项”。
+  - `solution-catalog.json` 中 10 个 0-Ability 方案的 layer summary 改为“已发布的版本化 Ability 以千面实时注册表为准 / 能力域清单整理中”。
+  - 首页 `HomePage.astro` 星研模块接入 `loadXingyanSurface()`，实时读取最新课程/内参/研究（当前 14 门课程、4 期内参、5 篇研究；最新标题：〈让智能体替你判断：委托状的三个旋钮〉〈数据质量不靠抽查，靠声明式规则〉〈知识复利引擎：四类知识资产与一条可审计的生产线〉）。
+  - `/solution/` 移除与首页重复的“我们怎么看待下一代软件”，替换为“三分钟看懂一个领域方案”三步阅读入口；卡片标签为“N 项领域能力项”，共 17 张。
+  - 新增 `scripts/check-external-presentation.mjs` 并挂入 `package.json` 的 `presentation:check` 与 `build` 末尾。
+- FACET 侧模式文档：`/Users/chengsishi/finddata/paas-ciyuan-infra-wt/docs/goal-modes/external-presentation.md`。
+- 已声明目标可在本地验证：`node facet/cli/facet.js goal show --goal external-presentation-long-term-v1 --json`；HTTP `curl -s http://127.0.0.1:3155/api/goal/loops`；Work Narrative id `goal:external-presentation-long-term-v1`。
+
+## 3. 证据索引与真实验证输出
+
+- `npm run build`：通过（含 `content:check`、`discoverable:check`、`presentation:check`）。
+- `npm run presentation:check` 真实输出：
+  `17 个方案 LP · 33 项领域能力 · 16 个能力域 · 首页星研最新：让智能体替你判断：委托状的三个旋钮 / 数据质量不靠抽查，靠声明式规则 / 知识复利引擎：四类知识资产与一条可审计的生产线`
+- 分类事实：17 个方案 / 8 个 families / 16 个 capabilityDomains；静态 abilities 合计 33；仅 7 个方案有能力项（serious-text 8、investment-research 13、securities-trading 3、gov-politics 2、education 3、video-creation 3、erp 1），其余 0；`commitment-market`、`yizuo-platform` 无能力域。
+- 本地截图证据（已由用户侧查看/交付）：星研区块完整页、`/solution/` 去重首屏、ERP LP 能力域、bench LP 空态；桌面 1440 与移动 390 已烟测无横向溢出。
+- 自动改写噪声：`public/data/calibers.json`、`src/data/calibers.json`、`constellation-status.json`、`data-modules.json`、`repos.json`、`showcase-details/`、`showcase.json`、`solution-numbers.json` 会在 build 后变化；不要把它们当作本轮改动提交，必要时 `git checkout --` 还原。
+
+## 4. 已知坑与限制
+
+- **长期记忆走平台 ability，不依赖会话**：每轮控制面从 Goal Loop PG 取合同/候选/轮次事件，并在工作卡中注入永忆、知库的能力召回结果与此前轮次摘要；`ci_green` 后自动把已验证轮次摘要写入永忆。换 harness、新会话或换机器时，靠永忆/知库端点与凭据恢复，不靠 ACP 会话 `goal:<goalId>` 的隐式对话记忆。
+- **2026-12-29 实测更正**：`facet collab-memory writeback --narrative-id goal:external-presentation-long-term-v1 --kind digest --tenant default --targets memory` 已成功，写入永忆 `steward/notes/87840a2f.md`（digest `dig:141671c0247c083b`）；knowledge 侧曾因本地 PG 文档库桩与 2.5s 超时失败，现已切到知库 HTTP ability，并成功写入知库草稿 `facet-collab-memory/目标-对外展示长期迭代-官网-领域-lp-星研-千面一致性-摘要`（draft / unverified）。
+- **能力记忆凭据与端点**：永忆本机 `http://127.0.0.1:49375/mcp`（多机用 `FACET_MEMORY_MCP_URL` + token，默认取 `~/.yongyi/credentials.json` 的绑定身份）；知库本机 `http://127.0.0.1:3030`（多机用 `FACET_KNOWLEDGE_URL`，可选 `FACET_KNOWLEDGE_TOKEN`）。不要把 token 写进本文件或日志。
+- **Playwright 访问 3155 observability 页**容易在 `networkidle/domcontentloaded` 超时；API `curl` 正常时不要误判服务挂了。
+- **生产反代缺口**：生产 Caddy 尚未配置 `/facet-api/*` 反代到 `127.0.0.1:3001`；本地 8767 静态预览无法验证反代全链路（候选 `ep-facet-api-proxy-local`）。
+- **星研内容旧名/繁体**：`src/content` 下仍有旧名/繁体残留（候选 `ep-xingyan-terminology-cleanup`）；当前展示门禁只覆盖核心中文页面与 catalog，尚未覆盖全部内容。
+- **可视化巡检范围**：已做首页/solution/ERP/bench 抽样，17 个 LP 全量桌面+移动视觉巡检仍待做（候选 `ep-cross-surface-visual-audit`）。
+- Goal 的状态与 rounds 以 PG 为准；修改契约源文件 `docs/external-presentation-goal.json` 后，已声明的 live goal 不会自动同步，需要明确同步（例如补写 metadata）并复核 `goal show`。
+
+## 5. 每轮开工/收尾规则
+
+开工前：
+
+1. 读目标合同（`goal show` / `docs/external-presentation-goal.json`）与本快照；
+2. 读控制面自动注入的永忆/知库能力召回结果与此前轮次摘要；若控制面未预取，在会话内调用永忆 `memory_query` / `memory_recent` 与知库 `search_knowledge` / `search_library`；
+3. 读当前 candidate 的 evidence 与允许改动范围；有冲突以证据为准。
+
+收尾时：
+
+- `ci_green` 后由控制面自动调用永忆 `memory_write_page` 写入本轮已验证摘要（`metadata.kind=goal-round-summary`、`goal_id`、`round_id`、`candidate_id`、`verified_at`）；若控制面写回降级，执行者要显式调用永忆写回并记录路径；
+- 稳定知识写知库草稿（draft）并等待人工审核，不把草稿冒充正式知识；
+- 把本轮**稳定的**命名/架构决策、已验证命令与真实结果、踩坑和解除条件同步到本快照或对应文档；
+- 不写整段聊天记录、未验证猜测、临时草稿、密钥/凭据、一遍即弃的命令流水；
+- 新发现的缺口写成带 evidence 的 candidate 追加到 Goal Loop 队列，不靠口头提醒。
+
+## 6. 检索方式
+
+- 控制面权威记录：`node facet/cli/facet.js goal show --goal external-presentation-long-term-v1 --json`（含 rounds/events/decision/execution）与 `goal status --goal ... --json`（nextAction、计数器）。
+- 永忆（逐轮记忆）：`memory_query` / `memory_recent`（MCP；`memory_recent` 可按 `metadata.kind=goal-round-summary` 与 `goal_id` 过滤）；`ci_green` 后 `memory_write_page` 写入。第 1 轮真实写入：`default/notes/ba0852a2.md`。
+- 知库（稳定知识）：`search_knowledge` / `search_library` 或 `GET /api/knowledge/search?q=...`；本项目 digest 已写入本地知库草稿（draft / unverified，需人工审核）。
+- Work Narrative 事件：`node facet/cli/facet.js narrative show --id goal:external-presentation-long-term-v1 --json`；上下文包：`facet narrative context --id goal:external-presentation-long-term-v1 --role worker --format md`。
+- HTTP 只读管理面：`http://127.0.0.1:3155/api/goal/loops`。
+- 本仓库快照：仅供人直接阅读与离线兜底，按章节关键词或路径检索；不得作为多机记忆的唯一来源。

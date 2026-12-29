@@ -10,6 +10,7 @@ import { cardEvidenceState } from '../lib/evidenceFilter';
 import { bust } from '../lib/cacheBust';
 import solutionCatalog from '../data/solution-catalog.json';
 import solutionFamilies from '../data/solution-families.json';
+import abilitiesSnapshot from '../data/abilities-snapshot.json';
 import { coverageStats, groupBySolutionFamily } from '../../scripts/domains-render.mjs';
 
 interface Props {
@@ -36,8 +37,8 @@ const STATUS: Record<string, { zh: string; en: string }> = {
   internal: { zh: '内部', en: 'Internal' },
 };
 const HOWTO = {
-  zh: '怎么试：先进入方案介绍页（Landing Page）看问题、做法与分层结构；再点「在千面打开」现场试，或用「完整方案结构」看证据、能力域与 Ability 明细。',
-  en: "How to try: each card opens a solution landing page (Chinese) with the problem, approach and five-layer stack; then 'Open in FACET' jumps to the live product, or 'Full structure' shows evidence, capability domains and Abilities.",
+  zh: '怎么试：先进入方案介绍页（Landing Page）看问题、做法与分层结构；再点「在千面打开」现场试，或用「完整方案结构」看证据、能力域与领域能力清单。',
+  en: "How to try: each card opens a solution landing page (Chinese) with the problem, approach and five-layer stack; then 'Open in FACET' jumps to the live product, or 'Full structure' shows evidence, capability domains and domain capability items.",
 };
 
 const catalog: any = solutionCatalog;
@@ -45,7 +46,8 @@ const solutionById = new Map<string, any>(((catalog.solutions ?? []) as any[]).m
 
 // Coverage stats (computed at build time from the committed domains.json)
 const coverage = coverageStats(domainsData);
-const abilityTotal = (domainsData.domains as any[]).reduce((n, x) => n + ((x.abilities ?? []).length), 0);
+const abilityItemsTotal = (domainsData.domains as any[]).reduce((n, x) => n + ((x.abilities ?? []).length), 0);
+const publishedAbilities = (abilitiesSnapshot as { count?: number }).count ?? 0;
 const capabilityTotal = ((domainsData as any).capabilities ?? []).length;
 const familyTotal = (solutionFamilies as any).groups?.length ?? 0;
 const COVERAGE_LABELS = isEn
@@ -136,7 +138,7 @@ const heroLead = isEn
       <a class="hero-btn hero-btn-primary" href="#catalog">{isEn ? `Browse ${domainsData.domains.length} solutions ↓` : `浏览 ${domainsData.domains.length} 个方案 ↓`}</a>
       <a class="hero-btn" href={bust('/solution/')}>{isEn ? 'Solution overview →' : '解决方案总览 →'}</a>
     </div>
-    <p class="hero-proof"><span class="mint-dot" aria-hidden="true"></span>{isEn ? 'Every solution: five-layer stack · capability domains & Abilities · verifiable evidence · live FACET entry' : '每个方案：五层结构 · 能力域与 Ability · 可核对证据 · 千面现场入口'}</p>
+    <p class="hero-proof"><span class="mint-dot" aria-hidden="true"></span>{isEn ? 'Every solution: five-layer stack · capability domains & domain capability items · verifiable evidence · live FACET entry' : '每个方案：五层结构 · 能力域与领域能力清单 · 可核对证据 · 千面现场入口'}</p>
   </div>
   <div class="hero-art" aria-hidden="true">
     {heroCovers.map((c, i) => (
@@ -151,12 +153,12 @@ const heroLead = isEn
 <section class="catalog-summary" data-testid="domains-summary" aria-label={isEn ? 'Solution catalog summary' : '方案目录汇总'}>
   <div class="catalog-stats">
     <div><b class="font-mono">{domainsData.domains.length}</b><span>{isEn ? 'solutions' : '个方案'}</span></div>
-    <div><b class="font-mono">{abilityTotal}</b><span>Ability</span></div>
+    <div><b class="font-mono" data-live-ability-total>{publishedAbilities}</b><span>{isEn ? 'published Abilities' : '已发布 Ability'}</span></div>
     <div><b class="font-mono">{capabilityTotal}</b><span>{isEn ? 'capability domains' : '个能力域'}</span></div>
     <div><b class="font-mono">{familyTotal}</b><span>{isEn ? 'business families' : '大业务族'}</span></div>
   </div>
   <div class="catalog-links">
-    <a class="catalog-link-primary" href="https://facet.finddatatech.cloud/#/abilities" target="_blank" rel="noopener noreferrer">{isEn ? 'Browse all Abilities in FACET' : '在千面查看全部 Ability'} ↗</a>
+    <a class="catalog-link-primary" href="https://facet.finddatatech.cloud/#/abilities" target="_blank" rel="noopener noreferrer">{isEn ? 'Browse live published Abilities in FACET' : '在千面查看实时已发布 Ability'} ↗</a>
     <a class="catalog-link-ghost" href={bust('/solution/')}>{isEn ? 'Solution overview' : '解决方案总览'} →</a>
   </div>
 </section>
@@ -230,7 +232,7 @@ const heroLead = isEn
                   </span>
                   <span class="desc">{d.outcome || d.intro}</span>
                   <span class="facts">
-                    {d.abilities > 0 ? <span><b>{d.abilities}</b> Ability</span> : null}
+                    {d.abilities > 0 ? <span><b>{d.abilities}</b> {isEn ? 'domain capability items' : '领域能力项'}</span> : null}
                     {d.capabilities > 0 ? <span><b>{d.capabilities}</b> {isEn ? 'capability' : '能力域'}</span> : null}
                     {d.packs > 0 ? <span><b>{d.packs}</b> Packs</span> : null}
                     {d.abilities === 0 && d.capabilities === 0 ? <span><b>{d.evidence}</b> {isEn ? 'evidence' : '条证据'}</span> : null}

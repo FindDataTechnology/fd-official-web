@@ -17,13 +17,17 @@
     "data-modules:check": "node scripts/check-data-modules.mjs",
     "content:check": "node scripts/check-content-integrity.mjs && node scripts/check-line-blurbs.mjs && npm run solution:parity && node scripts/check-solution-catalog.mjs && node scripts/check-solution-sections.mjs && npm run domains:render:test",
     "dev": "astro dev",
-    "build": "npm run strapi:fetch && npm run content:check && npm run repos:fetch && npm run indicators:fetch && npm run showcase:fetch && npm run calibers:fetch && npm run constellation:fetch && npm run data-modules:build && npm run solution:numbers && astro build && npm run discoverable:check",
+    "build": "npm run strapi:fetch && npm run content:check && npm run repos:fetch && npm run indicators:fetch && npm run showcase:fetch && npm run calibers:fetch && npm run constellation:fetch && npm run data-modules:build && npm run solution:numbers && astro build && npm run discoverable:check && npm run presentation:check",
     "preview": "astro preview",
     "astro": "astro",
     "showcase:fetch": "node scripts/fetch-showcase.mjs",
     "discoverable:check": "node scripts/check-discoverable.mjs",
+    "presentation:check": "node scripts/check-external-presentation.mjs && node scripts/verify-facet-proxy.mjs",
     "constellation:fetch": "node scripts/fetch-constellation-status.mjs",
-    "domains:render:test": "node --test scripts/test-domains-render.mjs"
+    "domains:render:test": "node --test scripts/test-domains-render.mjs",
+    "abilities:sync": "node scripts/sync-abilities-snapshot.mjs",
+    "preview:proxy": "node scripts/preview-with-facet-proxy.mjs",
+    "facet-proxy:check": "node scripts/verify-facet-proxy.mjs"
   },
   "dependencies": {
     "@astrojs/node": "^11.1.15",
