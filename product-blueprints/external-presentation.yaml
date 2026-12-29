@@ -1,0 +1,102 @@
+schema: product-blueprint/v1
+version: 1
+updated: 2026-12-30
+title: 寻数对外展示长期迭代（本地优先）
+vision: 寻数官网、/solution/ 目录、17 个领域方案 LP 与星研内容保持同一套事实与口径，所有变化先在本地通过可复跑门禁与截图证据验证，确认后再统一上线。
+problem: 第一批本地迭代已经统一了 LP 能力文案、首页星研实时数据和 /solution/ 去重，并补齐了展示门禁；但星研与仓库内容仍有旧名/繁体，17 个方案缺少宣传口径与星研导读映射，视觉与移动端缺少可复跑巡检，跨面（官网+千面）口径仍没有统一检查，单靠手工改页面无法支撑长期迭代。
+outcomes:
+  - id: O1
+    text: 对外内容用词统一为简体与现行产品名（千面 FACET、万星 Constellation）
+  - id: O2
+    text: 17 个领域方案都有可核对的宣传定位、星研导读与封面
+  - id: O3
+    text: 首页、/solution/ 与 17 个 LP 的 1440/390 运行时布局可一条命令巡检并留证据
+  - id: O4
+    text: 官网与千面领域面的展示口径由同一条门禁校验，缺依赖时明确 skipped 不伪造通过
+roles:
+  - id: r-reader
+    name: 官网访客
+    wants: 读到口径一致、简体、有延伸阅读与清晰定位的领域方案页
+  - id: r-operator
+    name: 对外展示迭代者
+    wants: 用 Tide 工作包并行修改官网内容/门禁，在本地合并前看到可复跑证据
+  - id: r-release
+    name: 发布负责人
+    wants: 上线前用一条门禁确认官网与千面口径一致，未确认不 push、不部署
+out_of_scope:
+  - 不自动 push 到远端 gitee、不自动部署生产（本地 bare 镜像只作为 Tide 隔离集成分支）
+  - 不改产品正式命名与对外品牌口径（千面 FACET、壹座 Base、万星 Constellation、星研/星研院/寻数星研）
+  - 不把未经确认的方案宣传口径直接发布上线
+user_stories:
+  - id: us-ext-xingyan-terminology
+    title: 星研与仓库内容统一用简体与现行产品名
+    as_a: 官网访客
+    i_want: 在星研课程、仓库介绍和发布说明里只看到简体中文与现行产品名（万星 Constellation、千面 FACET）
+    so_that: 对外内容不再混用繁体字与旧产品名，品牌口径一致
+    status: ready
+    acceptance:
+      - id: A1
+        given: 官网源码工作树已开始内容清理
+        when: 运行 grep -RInE '萬星|謙面|谦面' src/content
+        then: 返回 0 处命中；仓库 slug、链接路径与技术标识保持不变，只替换正文/标题/摘要中的旧名与繁体字
+      - id: A2
+        given: 内容清理完成
+        when: 运行 bash scripts/tide-verify.sh
+        then: 退出码 0，17 个方案 LP、星研最新与旧名/繁体检查全部通过
+  - id: us-ext-runtime-visual-audit
+    title: 官网桌面与移动端运行时视觉巡检可重复执行
+    as_a: 对外展示迭代者
+    i_want: 用一条命令在本地预览上检查首页、/solution/ 与 17 个领域 LP 的 1440/390 布局、横向溢出与控制台错误并产出截图/报告
+    so_that: 每次迭代都能发现像素级与移动端回归，而不是只靠文案机检
+    status: ready
+    acceptance:
+      - id: A1
+        given: 本地已完成 astro build 且仓库内预览服务可启动
+        when: 运行 npm run presentation:runtime-check
+        then: 退出码 0；检查覆盖 /zh/、/solution/ 与 17 个 /zh/lp/<id>/ 的 1440/390 视口；任一页面横向溢出（scrollWidth > clientWidth）、空 h1 或 pageerror 时脚本退出非 0。如依赖 Playwright，可从本机已安装目录解析，缺失时明确 BLOCKED，不伪造通过
+      - id: A2
+        given: runtime check 已执行
+        when: 查看 docs/external-presentation-visual-audit.md
+        then: 报告列出 19 个页面 × 2 视口的真实结果与截图路径（至少 38 条记录）；发现的问题逐条标注「已修复」或「阻塞」及证据
+      - id: A3
+        given: 官网正常依赖
+        when: 运行 bash scripts/tide-verify.sh
+        then: 退出码 0，既有 presentation:check 不回归
+  - id: us-ext-solution-marketing-guides
+    title: 17 个领域方案补齐宣传口径与星研导读
+    as_a: 正在评估领域方案的访客
+    i_want: 每个方案 LP 都有清晰的宣传要点、适用对象与至少一条对应的星研课程/内参/研究导读
+    so_that: 访客看完方案页能继续进入星研深入学习，方案宣传材料与落地页一致
+    status: ready
+    acceptance:
+      - id: A1
+        given: 17 个方案数据与星研内容已就绪
+        when: 运行 node scripts/check-external-presentation.mjs
+        then: 17 个方案全部通过宣传字段与星研导读映射校验：每个方案有非空定位/适用对象/至少 1 条星研导读，导读目标真实存在、无重复标题与失效内部链接
+      - id: A2
+        given: 构建产物 dist/client 已生成
+        when: 打开任一 /zh/lp/<id>/ 页面
+        then: 页面出现「方案导读」或「星研延伸阅读」区块，其链接指向真实存在的星研内容路由
+      - id: A3
+        given: 本批改动完成
+        when: 运行 bash scripts/tide-verify.sh 并查看 docs/external-presentation-marketing.md
+        then: 验证退出码 0；新增或更新的营销清单列出 17 个方案的一句话定位、封面路径与星研导读映射
+  - id: us-ext-cross-surface-gate
+    title: 对外展示门禁覆盖官网与千面口径
+    as_a: 发布负责人
+    i_want: 一条命令同时检查官网构建产物与千面本地源码的领域/方案/产品命名口径
+    so_that: 上线前能确认官网、千面领域面与领域目录口径一致
+    status: ready
+    acceptance:
+      - id: A1
+        given: 本机存在 paas-ciyuan-infra-wt 或设置 FACET_REPO 指向 FACET 仓库
+        when: 运行 FACET_REPO=/Users/chengsishi/finddata/paas-ciyuan-infra-wt node scripts/check-external-presentation.mjs
+        then: 输出包含官网 17 方案统计与千面跨面检查结果；若千面源码出现旧产品名、缺能力统计口径或产品命名不一致则退出非 0，并打印具体文件与行号
+      - id: A2
+        given: FACET_REPO 未设置或目录不存在
+        when: 运行 node scripts/check-external-presentation.mjs
+        then: 明确输出跨面检查 skipped（原因可见），不伪造千面检查通过；官网自身检查仍真实执行
+      - id: A3
+        given: 跨面检查已接入 package.json 与文档
+        when: 运行 bash scripts/tide-verify.sh
+        then: 退出码 0，presentation:check 默认仍可离线独立运行（不强制依赖 FACET 仓库）
