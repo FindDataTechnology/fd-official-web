@@ -4,9 +4,12 @@
 // Marketing entry: problem → approach → layers → capabilities/abilities → evidence → CTA.
 import Layout from '../../../components/Layout.astro';
 import solutionCatalog from '../../../data/solution-catalog.json';
+import solutionMarketing from '../../../data/solution-marketing.json';
+import { loadXingyanSurface, slugOf } from '../../../lib/xingyan';
 import { bust } from '../../../lib/cacheBust';
 
 const catalog: any = solutionCatalog;
+const marketingList: any[] = (solutionMarketing as any).solutions ?? [];
 
 export function getStaticPaths() {
   const cat: any = solutionCatalog;
@@ -53,6 +56,35 @@ const title = `${name} · ${familyName}解决方案 — FindData Technology`;
 const description = oneLiner || problem;
 const governance = ['证据', '权限', '安全', '观测', '边界'];
 const statusClass = solution.status === 'available' ? 'lp-status-ok' : 'lp-status-internal';
+
+// Marketing copy + Xingyan guide mapping come from src/data/solution-marketing.json
+// (same source docs/external-presentation-marketing.md and the gate read).
+const marketing = marketingList.find((m: any) => m.id === solution.id);
+const positioning = zh(marketing?.positioning);
+const marketingAudience = zh(marketing?.audience);
+const zoneMeta: Record<string, { key: 'courses' | 'briefings' | 'articles'; label: string; segment: string; dateField: 'updated' | 'date' }> = {
+  academy: { key: 'courses', label: '学院课程', segment: 'academy', dateField: 'updated' },
+  briefings: { key: 'briefings', label: '内参', segment: 'briefings', dateField: 'date' },
+  research: { key: 'articles', label: '研究', segment: 'articles', dateField: 'date' },
+};
+// Resolve every guide against the actual Xingyan content source at build time so
+// titles, dates and routes can never drift from the published articles.
+const xySurface: any = await loadXingyanSurface();
+const guides = (marketing?.guides ?? []).map((g: any) => {
+  const meta = zoneMeta[g.zone];
+  if (!meta) return null;
+  const pool: any[] = xySurface?.[meta.key]?.zh ?? [];
+  const entry = pool.find((e: any) => slugOf(e) === g.slug);
+  if (!entry) return null;
+  return {
+    zone: g.zone,
+    label: meta.label,
+    href: `/zh/research/${meta.segment}/${g.slug}/`,
+    title: entry.data.title,
+    date: String(entry.data[meta.dateField] ?? ''),
+    note: zh(g.note),
+  };
+}).filter(Boolean) as { zone: string; label: string; href: string; title: string; date: string; note: string }[];
 ---
 
 <Layout locale="zh" title={title} description={description} canonical={canonical} noindex={solution.status === 'internal'}>
@@ -90,6 +122,19 @@ const statusClass = solution.status === 'available' ? 'lp-status-ok' : 'lp-statu
         <div><dt>{counts.repos ?? solution.related?.repos?.length ?? 0}</dt><dd>开源仓库</dd></div>
       </dl>
     </section>
+
+    {positioning || marketingAudience ? (
+      <section class="lp-marketing" data-lp-section="marketing" data-testid="lp-marketing">
+        <div class="lp-marketing-cell">
+          <p class="lp-kicker">ONE-LINE POSITIONING</p>
+          <p class="lp-marketing-lead" data-marketing-field="positioning">{positioning}</p>
+        </div>
+        <div class="lp-marketing-cell">
+          <p class="lp-kicker">WHO IT'S FOR</p>
+          <p class="lp-marketing-text" data-marketing-field="audience">{marketingAudience}</p>
+        </div>
+      </section>
+    ) : null}
 
     <section class="lp-section lp-two-col" data-lp-section="problem">
       <div>
@@ -225,6 +270,27 @@ const statusClass = solution.status === 'available' ? 'lp-status-ok' : 'lp-statu
       </div>
     </section>
 
+    {guides.length ? (
+      <section class="lp-section" data-lp-section="guides" data-testid="lp-guides">
+        <div class="lp-head">
+          <div><p class="lp-kicker">XINGYAN GUIDES</p><h2>方案导读 · 星研延伸阅读</h2></div>
+          <p class="lp-head-sub">看完方案想继续深入？从星研的学院课程、内参与研究里挑一条对应的导读。</p>
+        </div>
+        <ul class="lp-guide-grid">
+          {guides.map((g) => (
+            <li class="lp-card lp-guide" data-guide-zone={g.zone}>
+              <div class="lp-guide-meta"><span class="lp-guide-tag">{g.label}</span><span>{g.date}</span></div>
+              <a class="lp-guide-title" href={bust(g.href)} data-guide-link>{g.title} →</a>
+              <p class="lp-guide-note">{g.note}</p>
+            </li>
+          ))}
+        </ul>
+        <p class="lp-inline-links">
+          <a href={bust('/zh/research/')}>进入星研院，查看全部课程 / 内参 / 研究 →</a>
+        </p>
+      </section>
+    ) : null}
+
     <section class="lp-closing" data-lp-section="cta">
       <p class="lp-kicker">START HERE</p>
       <h2>先试这条方案，<br />再开始搭建你自己的智能体体系。</h2>
@@ -285,6 +351,10 @@ const statusClass = solution.status === 'available' ? 'lp-status-ok' : 'lp-statu
   .lp-stats div { background: var(--panel); padding: 14px 16px; }
   .lp-stats dt { font-family: var(--mono); font-size: 1.6rem; line-height: 1; letter-spacing: -0.04em; }
   .lp-stats dd { margin: 7px 0 0; color: var(--muted); font-size: 0.76rem; }
+  .lp-marketing { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 1px; margin-top: 22px; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--border); }
+  .lp-marketing-cell { background: var(--panel); padding: 16px 18px; }
+  .lp-marketing-lead { margin: 8px 0 0; color: var(--text); font-size: 1rem; font-weight: 600; line-height: 1.7; }
+  .lp-marketing-text { margin: 8px 0 0; color: var(--muted); font-size: 0.9rem; line-height: 1.7; }
 
   .lp-section { padding: 52px 0 4px; }
   .lp-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 40px; margin-bottom: 22px; }
@@ -345,6 +415,14 @@ const statusClass = solution.status === 'available' ? 'lp-status-ok' : 'lp-statu
   .lp-entries { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; font-size: 0.86rem; }
   .lp-entries a { color: var(--accent); }
 
+  .lp-guide-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .lp-guide { display: flex; flex-direction: column; gap: 8px; }
+  .lp-guide-meta { display: flex; justify-content: space-between; gap: 10px; font-family: var(--mono); font-size: 0.68rem; color: var(--muted); }
+  .lp-guide-tag { color: var(--accent); }
+  .lp-guide-title { color: var(--text); font-size: 0.94rem; font-weight: 600; line-height: 1.55; }
+  .lp-guide-title:hover { color: var(--accent); text-decoration: none; }
+  .lp-guide-note { margin: 0 !important; color: var(--muted); font-size: 0.84rem !important; line-height: 1.7 !important; }
+
   .lp-closing { margin: 56px 0 12px; border: 1px solid var(--border-strong); border-radius: 18px; padding: 30px 28px; background: linear-gradient(135deg, rgba(56,225,200,0.09), transparent 58%), var(--panel); }
   .lp-closing h2 { margin: 10px 0 0; max-width: 26ch; font-family: var(--font-display); font-size: clamp(1.5rem, 2.8vw, 2.1rem); line-height: 1.22; letter-spacing: -0.03em; }
   .lp-closing-sub { margin: 14px 0 0; max-width: 64ch; color: var(--muted); font-size: 0.9rem; line-height: 1.8; }
@@ -354,6 +432,7 @@ const statusClass = solution.status === 'available' ? 'lp-status-ok' : 'lp-statu
     .lp-hero-art { max-width: 560px; width: 100%; }
     .lp-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .lp-two-col { grid-template-columns: 1fr; gap: 18px; }
+    .lp-marketing { grid-template-columns: 1fr; }
     .lp-layer:nth-child(n) { margin-left: 0; }
     .lp-ability-grid { grid-template-columns: 1fr; }
   }

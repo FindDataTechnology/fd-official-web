@@ -16,7 +16,12 @@
  *    领域方案”阅读入口；
  * 5. Ability 实时链路与构建快照口径（/facet-api/abilities 注入 + 快照一致性）；
  * 6. 全部对外 HTML 产物与 src/content 内容源（星研课程 / 产品与仓库介绍 /
- *    发布说明等）均不出现已退役旧名与繁体字。
+ *    发布说明等）均不出现已退役旧名与繁体字；
+ * 7. 千面跨面检查（FACET_REPO 可用时）：千面源码旧名、能力统计口径、产品命名与目录对齐；
+ * 8. 17 个方案宣传口径与星研导读映射：非空定位 / 适用对象 / 至少 1 条星研导读，
+ *    导读目标真实存在（内容源 zh+en twin 与构建产物 /academy.json /briefings.json /research.json）、
+ *    无重复标题与失效内部链接；/zh/lp/<id>/ 出现「方案导读 · 星研延伸阅读」区块，
+ *    docs/external-presentation-marketing.md 列出 17 个方案的一句话定位、封面路径与星研导读映射。
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -216,10 +221,170 @@ if (facetRepoState.repo) {
   crossSurfaceLine = `- 跨面检查 skipped：${facetRepoState.reason}`;
 }
 
+// 8. 17 个方案宣传口径与星研导读映射（src/data/solution-marketing.json）
+const ZONES = {
+  academy: { feed: 'academy.json', key: 'academy', segment: 'academy', dir: 'academy' },
+  briefings: { feed: 'briefings.json', key: 'briefings', segment: 'briefings', dir: 'briefings' },
+  research: { feed: 'research.json', key: 'research', segment: 'articles', dir: 'research' },
+};
+const routeIndex = {};
+for (const [zone, cfg] of Object.entries(ZONES)) {
+  routeIndex[zone] = new Map();
+  const feedFile = path.join(dist, cfg.feed);
+  if (!fs.existsSync(feedFile)) {
+    fail(`缺少星研构建产物 feed：/${cfg.feed}（无法校验 ${zone} 导读路由）`);
+    continue;
+  }
+  try {
+    const feed = JSON.parse(read(feedFile));
+    for (const item of feed?.[cfg.key] ?? []) {
+      const url = item?.url?.zh;
+      if (!url) continue;
+      routeIndex[zone].set(String(url).replace(/\/+$/, ''), { title: item?.title?.zh ?? '', slug: item?.slug ?? '' });
+    }
+  } catch (err) {
+    fail(`星研构建产物 feed /${cfg.feed} 解析失败：${err.message}`);
+  }
+}
+let marketingGuideCount = 0;
+let marketingData = null;
+try {
+  marketingData = JSON.parse(read(path.join(root, 'src/data/solution-marketing.json')));
+} catch (err) {
+  fail(`solution-marketing.json 读取失败：${err.message}`);
+}
+if (marketingData) {
+  if (marketingData.schema !== 'solution-marketing/1') {
+    fail(`solution-marketing schema 应为 solution-marketing/1，实际 ${marketingData.schema}`);
+  }
+  const entries = Array.isArray(marketingData.solutions) ? marketingData.solutions : [];
+  if (entries.length !== solutions.length) fail(`solution-marketing 应有 ${solutions.length} 个方案，实际 ${entries.length}`);
+  const byId = new Map();
+  for (const m of entries) {
+    if (!m?.id) { fail('solution-marketing 条目缺少 id'); continue; }
+    if (byId.has(m.id)) fail(`solution-marketing 存在重复方案 id：${m.id}`);
+    byId.set(m.id, m);
+  }
+  const catalogIds = new Set(solutions.map((s) => s.id));
+  for (const id of byId.keys()) if (!catalogIds.has(id)) fail(`solution-marketing 包含未知方案 id：${id}`);
+
+  const marketingDocFile = path.join(root, 'docs/external-presentation-marketing.md');
+  const hasDoc = fs.existsSync(marketingDocFile);
+  if (!hasDoc) fail('缺少营销清单文档：docs/external-presentation-marketing.md');
+  const docText = hasDoc ? read(marketingDocFile) : '';
+  const titleOwners = new Map();
+  const targetOwners = new Map();
+
+  for (const s of solutions) {
+    const m = byId.get(s.id);
+    if (!m) { fail(`方案 ${s.id} 缺少宣传口径与星研导读映射（src/data/solution-marketing.json）`); continue; }
+    const pZh = String(m.positioning?.zh ?? '').trim();
+    const pEn = String(m.positioning?.en ?? '').trim();
+    const aZh = String(m.audience?.zh ?? '').trim();
+    const aEn = String(m.audience?.en ?? '').trim();
+    if (!pZh) fail(`${s.id}: 一句话定位（positioning.zh）为空`);
+    if (!pEn) fail(`${s.id}: 一句话定位（positioning.en）为空`);
+    if (!aZh) fail(`${s.id}: 适用对象（audience.zh）为空`);
+    if (!aEn) fail(`${s.id}: 适用对象（audience.en）为空`);
+    const cover = `/domain-covers/${s.id}.svg`;
+    if (m.cover !== cover) fail(`${s.id}: 封面路径应为 ${cover}，实际「${m.cover ?? ''}」`);
+
+    const lpFile = path.join(dist, 'zh', 'lp', s.id, 'index.html');
+    const lpExists = fs.existsSync(lpFile);
+    const lpHtml = lpExists ? read(lpFile) : '';
+    const lpText = lpExists ? stripTags(lpHtml) : '';
+    if (!lpExists) {
+      fail(`${s.id}: 缺少 LP 产物，无法校验宣传口径与星研导读渲染`);
+    } else {
+      if (!lpHtml.includes('data-testid="lp-marketing"')) fail(`/zh/lp/${s.id}/ 缺少宣传口径区块（data-testid="lp-marketing"）`);
+      if (pZh && !lpText.includes(pZh)) fail(`/zh/lp/${s.id}/ 未渲染一句话定位`);
+      if (aZh && !lpText.includes(aZh)) fail(`/zh/lp/${s.id}/ 未渲染适用对象`);
+      if (!lpHtml.includes('data-lp-section="guides"')) fail(`/zh/lp/${s.id}/ 缺少「方案导读 / 星研延伸阅读」区块（data-lp-section="guides"）`);
+      if (!lpText.includes('方案导读') && !lpText.includes('星研延伸阅读')) fail(`/zh/lp/${s.id}/ 方案导读区块缺少「方案导读」或「星研延伸阅读」标题`);
+    }
+
+    const guides = Array.isArray(m.guides) ? m.guides : [];
+    if (guides.length < 1) fail(`${s.id}: 至少需要 1 条星研导读`);
+    const ownTitles = new Set();
+    const ownTargets = new Set();
+    for (const g of guides) {
+      const zone = String(g?.zone ?? '');
+      const slug = String(g?.slug ?? '');
+      const cfg = ZONES[zone];
+      if (!cfg || !slug) { fail(`${s.id}: 星研导读条目缺少合法的 zone/slug：${JSON.stringify(g)}`); continue; }
+      const key = `${zone}/${slug}`;
+      if (ownTargets.has(key)) { fail(`${s.id}: 星研导读目标重复：${key}`); continue; }
+      ownTargets.add(key);
+      const noteZh = String(g?.note?.zh ?? '').trim();
+      const noteEn = String(g?.note?.en ?? '').trim();
+      if (!noteZh) fail(`${s.id}: 星研导读 ${key} 缺少导读语（note.zh）`);
+      if (!noteEn) fail(`${s.id}: 星研导读 ${key} 缺少导读语（note.en）`);
+      const zhFile = path.join(root, 'src/content', cfg.dir, 'zh', `${slug}.md`);
+      const enFile = path.join(root, 'src/content', cfg.dir, 'en', `${slug}.md`);
+      if (!fs.existsSync(zhFile)) { fail(`${s.id}: 星研导读目标不存在（内容源）：${key}`); continue; }
+      if (!fs.existsSync(enFile)) fail(`${s.id}: 星研导读目标缺少英文 twin：${key}`);
+      const fm = frontmatter(zhFile);
+      const title = String(fm.title ?? '').trim();
+      const url = `/zh/research/${cfg.segment}/${slug}`;
+      const route = routeIndex[zone].get(url);
+      if (!route) fail(`${s.id}: 星研导读内部链接失效（构建产物 /${cfg.feed} 无此路由）：${url}/`);
+      else if (title && route.title !== title) fail(`${s.id}: 星研导读标题与内容源不一致：${key}（内容源「${title}」/ 构建产物「${route.title}」）`);
+      const displayTitle = title || route?.title || '';
+      if (displayTitle) {
+        if (ownTitles.has(displayTitle)) fail(`${s.id}: 星研导读标题重复：「${displayTitle}」`);
+        ownTitles.add(displayTitle);
+        if (titleOwners.has(displayTitle)) fail(`星研导读标题在全量映射中重复：「${displayTitle}」（${titleOwners.get(displayTitle)} 与 ${s.id}）`);
+        else titleOwners.set(displayTitle, s.id);
+      }
+      if (targetOwners.has(key)) fail(`星研导读目标在全量映射中重复：${key}（${targetOwners.get(key)} 与 ${s.id}）`);
+      else targetOwners.set(key, s.id);
+      marketingGuideCount += 1;
+      if (lpExists) {
+        if (!lpHtml.includes(`href="${url}/`)) fail(`/zh/lp/${s.id}/ 的星研导读区块缺少真实路由链接：${url}/`);
+        if (displayTitle && !lpText.includes(displayTitle)) fail(`/zh/lp/${s.id}/ 的星研导读区块未渲染标题：「${displayTitle}」`);
+        if (noteZh && !lpText.includes(noteZh)) fail(`/zh/lp/${s.id}/ 的星研导读区块未渲染导读语：${key}`);
+      }
+      if (hasDoc) {
+        if (displayTitle && !docText.includes(displayTitle)) fail(`营销清单 docs/external-presentation-marketing.md 缺少 ${s.id} 的导读标题：「${displayTitle}」`);
+        if (!docText.includes(`${url}/`)) fail(`营销清单 docs/external-presentation-marketing.md 缺少 ${s.id} 的导读链接：${url}/`);
+      }
+    }
+    if (hasDoc) {
+      if (!docText.includes(s.id)) fail(`营销清单缺少方案 id：${s.id}`);
+      if (pZh && !docText.includes(pZh)) fail(`营销清单缺少 ${s.id} 的一句话定位`);
+      if (aZh && !docText.includes(aZh)) fail(`营销清单缺少 ${s.id} 的适用对象`);
+      if (!docText.includes(cover)) fail(`营销清单缺少 ${s.id} 的封面路径 ${cover}`);
+    }
+    if (lpExists) {
+      const sectionMatch = lpHtml.match(/<section[^>]*data-lp-section="guides"[\s\S]*?<\/section>/);
+      if (!sectionMatch) {
+        if (guides.length) fail(`/zh/lp/${s.id}/ 方案导读区块缺失，无法校验内部链接`);
+      } else {
+        const hrefs = [...sectionMatch[0].matchAll(/href="([^"]+)"/g)].map((mm) => mm[1]);
+        if (!hrefs.length) fail(`/zh/lp/${s.id}/ 方案导读区块没有任何链接`);
+        for (const href of hrefs) {
+          const clean = href.split('#')[0].split('?')[0];
+          if (!clean.startsWith('/')) continue;
+          const normalized = clean.replace(/\/+$/, '') || '/';
+          let ok = false;
+          for (const z of Object.keys(routeIndex)) if (routeIndex[z].has(normalized)) ok = true;
+          if (!ok) {
+            const rel = clean.replace(/^\//, '');
+            if (clean.endsWith('/')) ok = fs.existsSync(path.join(dist, rel, 'index.html'));
+            else ok = fs.existsSync(path.join(dist, rel)) || fs.existsSync(path.join(dist, `${rel}.html`)) || fs.existsSync(path.join(dist, rel, 'index.html'));
+          }
+          if (!ok) fail(`/zh/lp/${s.id}/ 方案导读区块存在失效内部链接：${href}`);
+        }
+      }
+    }
+  }
+}
+
 const stats = [
   `${solutions.length} 个方案 LP`,
   `${solutions.reduce((n, s) => n + (s.abilities?.length ?? 0), 0)} 项领域能力`,
   `${solutions.reduce((n, s) => n + (s.capabilities?.length ?? 0), 0)} 个能力域`,
+  `方案宣传口径 ${solutions.length} 个 · 星研导读 ${marketingGuideCount} 条`,
   `首页星研最新：${latestZh.course} / ${latestZh.briefing} / ${latestZh.research}`,
   `旧名/繁体检查 ${bannedHits} 处命中`,
   `Ability 快照 ${abilitySnapshot.count} 项（/facet-api/abilities 实时优先）`,
