@@ -14,7 +14,9 @@
  *    避免回退到静态写死的条目；
  * 4. /solution/ 不再重复首页的“我们怎么看待下一代软件”，改为“三分钟看懂一个
  *    领域方案”阅读入口；
- * 5. 核心中文对外页面（首页 / 解决方案 / 领域方案）不出现已退役旧名与繁体字。
+ * 5. Ability 实时链路与构建快照口径（/facet-api/abilities 注入 + 快照一致性）；
+ * 6. 全部对外 HTML 产物与 src/content 内容源（星研课程 / 产品与仓库介绍 /
+ *    发布说明等）均不出现已退役旧名与繁体字。
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -166,15 +168,35 @@ for (const rel of ['index.html', 'zh/index.html']) {
   if (!html.includes('data-live-ability-total')) fail(`/${rel} 缺少 data-live-ability-total 实时计数挂点`);
 }
 
-// 6. 对外核心中文页禁用旧名 / 繁体
+// 6. 对外页面与内容源禁用旧名 / 繁体
 const banned = ['谦面', '謙面', '萬星', '萬星词元'];
-for (const rel of ['zh/index.html', 'solution/index.html', 'zh/domains/index.html']) {
-  const file = path.join(dist, rel);
-  if (!fs.existsSync(file)) continue;
-  const html = read(file);
-  for (const term of banned) {
-    if (html.includes(term)) fail(`/${rel.replace(/index\.html$/, '')} 出现退役旧名或繁体：${term}`);
+let bannedHits = 0;
+const walkFiles = (dir, ext, out = []) => {
+  if (!fs.existsSync(dir)) return out;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, entry.name);
+    if (entry.isDirectory()) walkFiles(p, ext, out);
+    else if (entry.name.endsWith(ext)) out.push(p);
   }
+  return out;
+};
+const checkBanned = (label, file) => {
+  const text = read(file);
+  for (const term of banned) {
+    if (text.includes(term)) {
+      fail(`${label} 出现退役旧名或繁体：${term}`);
+      bannedHits += 1;
+    }
+  }
+};
+// 6a. 内容源：星研课程、产品与仓库介绍、发布说明等
+for (const file of walkFiles(path.join(root, 'src/content'), '.md')) {
+  checkBanned(`内容源 ${path.relative(root, file).split(path.sep).join('/')}`, file);
+}
+// 6b. 构建产物：全部对外 HTML（含 /zh/research/**、/zh/releases/**、/zh/products/**）
+for (const file of walkFiles(dist, '.html')) {
+  const rel = path.relative(dist, file).split(path.sep).join('/');
+  checkBanned(`构建产物 ${rel}`, file);
 }
 
 const stats = [
@@ -182,6 +204,7 @@ const stats = [
   `${solutions.reduce((n, s) => n + (s.abilities?.length ?? 0), 0)} 项领域能力`,
   `${solutions.reduce((n, s) => n + (s.capabilities?.length ?? 0), 0)} 个能力域`,
   `首页星研最新：${latestZh.course} / ${latestZh.briefing} / ${latestZh.research}`,
+  `旧名/繁体检查 ${bannedHits} 处命中`,
   `Ability 快照 ${abilitySnapshot.count} 项（/facet-api/abilities 实时优先）`,
 ];
 if (errors.length) {
