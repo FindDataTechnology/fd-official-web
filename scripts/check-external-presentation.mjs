@@ -21,6 +21,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { resolveFacetRepo, checkCrossSurface } from './cross-surface-gate.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist', 'client');
@@ -199,6 +200,22 @@ for (const file of walkFiles(dist, '.html')) {
   checkBanned(`构建产物 ${rel}`, file);
 }
 
+// 7. 千面跨面检查：FACET_REPO 指向 FACET 本地仓库时启用；
+//    未设置或目录不存在时显式输出 skipped（原因可见），不伪造千面检查通过。
+const facetRepoState = resolveFacetRepo(process.env, root);
+let crossSurfaceLine = null;
+if (facetRepoState.repo) {
+  const crossSurface = checkCrossSurface({ facetRepo: facetRepoState.repo, websiteCatalog: catalog });
+  for (const err of crossSurface.errors) fail(`[千面跨面] ${err}`);
+  if (crossSurface.errors.length) {
+    crossSurfaceLine = `✗ 千面跨面检查失败（FACET_REPO=${facetRepoState.repo}，${crossSurface.errors.length} 项，见上方错误列表）`;
+  } else {
+    crossSurfaceLine = `✓ 千面跨面检查通过（官网 ${solutions.length} 个方案 ↔ 千面 ${crossSurface.summary}；FACET_REPO=${facetRepoState.repo}）`;
+  }
+} else {
+  crossSurfaceLine = `- 跨面检查 skipped：${facetRepoState.reason}`;
+}
+
 const stats = [
   `${solutions.length} 个方案 LP`,
   `${solutions.reduce((n, s) => n + (s.abilities?.length ?? 0), 0)} 项领域能力`,
@@ -210,7 +227,9 @@ const stats = [
 if (errors.length) {
   console.error(`✗ 对外展示面一致性检查失败（${errors.length} 项）：`);
   for (const e of errors) console.error(`  - ${e}`);
+  if (crossSurfaceLine) console.error(crossSurfaceLine);
   console.error(`统计：${stats.join(' · ')}`);
   process.exit(1);
 }
+if (crossSurfaceLine) console.log(crossSurfaceLine);
 console.log(`✓ 对外展示面一致性检查通过（${stats.join(' · ')}）`);
