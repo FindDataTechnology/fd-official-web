@@ -14,11 +14,12 @@
 - 中文对外内容不使用繁体字，不使用退役旧名（机器校验列表见 `scripts/check-external-presentation.mjs` 的 retired names，不在正文重复列举旧名）。
 - 静态 `solution-catalog.json` 的领域能力清单与千面实时已发布版本化 Ability 是两套口径，不混为同一个统计。
 
-## 2. 当前已验证状态（2026-12-29 第 1 轮）
+## 2. 当前已验证状态（2026-12-30 第 1–2 轮）
 
-- 目标状态：active；第 1 轮 round `external-presentation-long-term-v1:r1` 候选 `ep-batch-v1-local-20261229` 已 verified（`local_green` + `ci_green`）。
-- 队列：6 个候选，1 个 verified，5 个 eligible；下一候选 `ep-facet-api-proxy-local`。
-- 第一批本地改动（尚未提交/推送/部署）：
+- 目标状态：active；第 1 轮 round `external-presentation-long-term-v1:r1` 候选 `ep-batch-v1-local-20261229`、第 2 轮 `external-presentation-long-term-v1:r2` 候选 `ep-facet-api-proxy-local` 均已 verified（`local_green` + `ci_green`）。
+- 队列：6 个候选，2 个 verified，4 个 eligible；剩余 4 个候选已交给 Tide Workstream `ext-presentation-v1`（fast-sprint，4 包并行 ACP）处理，Goal Loop 不重复开轮；Tide 在隔离仓 `/Users/chengsishi/finddata/fd-official-web-tide`（remote `gitee` 指向本地 bare `fd-official-web-tide-remote.git`）运行，不 push 外网、不部署。
+- 本地基线提交（未 push 远端/未部署）：`c449a1a`（第 1 批 + `/facet-api` 反代契约）、`9e7073a`（Tide fast-sprint 资产与 `product-blueprints/external-presentation.yaml` 4 条故事）。
+- 第一批本地改动（已验证，未推送/未部署）：
   - 17 个领域 LP（`src/pages/zh/lp/[id].astro`）统一为“N 项领域能力 · M 个能力域”；空清单显示“领域能力清单整理中 / 能力域整理中”，不出现“0 项领域能力”。
   - `DomainDetail.astro`、`DomainGrid.astro` 的中文 TOC/空态/计数标签同步为“领域能力项”。
   - `solution-catalog.json` 中 10 个 0-Ability 方案的 layer summary 改为“已发布的版本化 Ability 以千面实时注册表为准 / 能力域清单整理中”。
@@ -26,6 +27,12 @@
   - `/solution/` 移除与首页重复的“我们怎么看待下一代软件”，替换为“三分钟看懂一个领域方案”三步阅读入口；卡片标签为“N 项领域能力项”，共 17 张。
   - 新增 `scripts/check-external-presentation.mjs` 并挂入 `package.json` 的 `presentation:check` 与 `build` 末尾。
 - FACET 侧模式文档：`/Users/chengsishi/finddata/paas-ciyuan-infra-wt/docs/goal-modes/external-presentation.md`。
+- 第 2 轮 `/facet-api` 反代与 Ability 实时链路（已验证，未 apply 生产/未部署）：
+  - `scripts/preview-with-facet-proxy.mjs`：本地预览（默认 8767）同源反代 `/facet-api/abilities` → `FACET_API_ORIGIN/api/abilities`（默认 `http://127.0.0.1:3155`），只放开 GET/HEAD `/api/abilities`，其余路径 403、其他方法 405、`no-store`。
+  - `scripts/sync-abilities-snapshot.mjs`：从实时注册表刷新 `src/data/abilities-snapshot.json`（当前 13 项，`syncedAt` 2026-12-29T16:46:44.899Z）；`src/components/Layout.astro` 实时刷新失败时回退快照。
+  - `scripts/verify-facet-proxy.mjs`：桩上游验证反代/白名单/405/502，并接入 `npm run presentation:check`。
+  - 生产源文件：`fd-infra-deploy/edge/Caddyfile` 的 www 站点块新增 `handle /facet-api/*`（`uri replace /facet-api/ /api/`，只放 GET/HEAD `/api/abilities`，上游 `127.0.0.1:3001`）；`deploy/nginx/www.finddatatech.cloud` 同步精确 location。两处均未 apply 到生产。
+- 本地验证（第 2 轮）：`npx astro build` + `npm run presentation:check` 通过；8767 预览 + Playwright 验证 `window.__fdAbilities.count=13`；用 www 站点 Caddy 块本地起 8770 实测 GET/HEAD 200、POST 405、`/facet-api/other` 403、页面实时计数 13；上游失败时保留快照 13。
 - 已声明目标可在本地验证：`node facet/cli/facet.js goal show --goal external-presentation-long-term-v1 --json`；HTTP `curl -s http://127.0.0.1:3155/api/goal/loops`；Work Narrative id `goal:external-presentation-long-term-v1`。
 
 ## 3. 证据索引与真实验证输出
@@ -43,9 +50,9 @@
 - **2026-12-29 实测更正**：`facet collab-memory writeback --narrative-id goal:external-presentation-long-term-v1 --kind digest --tenant default --targets memory` 已成功，写入永忆 `steward/notes/87840a2f.md`（digest `dig:141671c0247c083b`）；knowledge 侧曾因本地 PG 文档库桩与 2.5s 超时失败，现已切到知库 HTTP ability，并成功写入知库草稿 `facet-collab-memory/目标-对外展示长期迭代-官网-领域-lp-星研-千面一致性-摘要`（draft / unverified）。
 - **能力记忆凭据与端点**：永忆本机 `http://127.0.0.1:49375/mcp`（多机用 `FACET_MEMORY_MCP_URL` + token，默认取 `~/.yongyi/credentials.json` 的绑定身份）；知库本机 `http://127.0.0.1:3030`（多机用 `FACET_KNOWLEDGE_URL`，可选 `FACET_KNOWLEDGE_TOKEN`）。不要把 token 写进本文件或日志。
 - **Playwright 访问 3155 observability 页**容易在 `networkidle/domcontentloaded` 超时；API `curl` 正常时不要误判服务挂了。
-- **生产反代缺口**：生产 Caddy 尚未配置 `/facet-api/*` 反代到 `127.0.0.1:3001`；本地 8767 静态预览无法验证反代全链路（候选 `ep-facet-api-proxy-local`）。
-- **星研内容旧名/繁体**：`src/content` 下仍有旧名/繁体残留（候选 `ep-xingyan-terminology-cleanup`）；当前展示门禁只覆盖核心中文页面与 catalog，尚未覆盖全部内容。
-- **可视化巡检范围**：已做首页/solution/ERP/bench 抽样，17 个 LP 全量桌面+移动视觉巡检仍待做（候选 `ep-cross-surface-visual-audit`）。
+- **生产反代待上线确认**：`/facet-api/*` 反代已写入 `fd-infra-deploy/edge/Caddyfile` 与 `deploy/nginx/www.finddatatech.cloud` 源文件，但尚未 apply 到 cheap1 生产、未 push、未部署；上线前必须确认 Caddyfile 的 `uri replace` 语义与 127.0.0.1:3001 上游可达。
+- **Tide 并行执行（本地隔离）**：剩余 4 个候选由 Workstream `ext-presentation-v1` 的 4 个 ACP 工作包并行处理（星研术语、跨面门禁、运行时视觉巡检、方案宣传/星研导读），工作树在 Tide 隔离 worktree；所有集成只落到本地 bare 仓，之后审核确认再合回主工作树并统一上线。
+- **星研内容旧名/繁体、全量视觉巡检、跨面门禁、方案宣传与星研导读**：已派给 Tide Workstream `ext-presentation-v1`（蓝图 `product-blueprints/external-presentation.yaml` 4 条 ready 故事），在结果合入前不要当作已完成。
 - Goal 的状态与 rounds 以 PG 为准；修改契约源文件 `docs/external-presentation-goal.json` 后，已声明的 live goal 不会自动同步，需要明确同步（例如补写 metadata）并复核 `goal show`。
 
 ## 5. 每轮开工/收尾规则
@@ -67,7 +74,7 @@
 ## 6. 检索方式
 
 - 控制面权威记录：`node facet/cli/facet.js goal show --goal external-presentation-long-term-v1 --json`（含 rounds/events/decision/execution）与 `goal status --goal ... --json`（nextAction、计数器）。
-- 永忆（逐轮记忆）：`memory_query` / `memory_recent`（MCP；`memory_recent` 可按 `metadata.kind=goal-round-summary` 与 `goal_id` 过滤）；`ci_green` 后 `memory_write_page` 写入。第 1 轮真实写入：`default/notes/ba0852a2.md`。
+- 永忆（逐轮记忆）：`memory_query` / `memory_recent`（MCP；`memory_recent` 可按 `metadata.kind=goal-round-summary` 与 `goal_id` 过滤）；`ci_green` 后 `memory_write_page` 写入。第 1 轮真实写入：`default/notes/ba0852a2.md`；第 2 轮真实写入：`default/notes/6f277d71.md`。
 - 知库（稳定知识）：`search_knowledge` / `search_library` 或 `GET /api/knowledge/search?q=...`；本项目 digest 已写入本地知库草稿（draft / unverified，需人工审核）。
 - Work Narrative 事件：`node facet/cli/facet.js narrative show --id goal:external-presentation-long-term-v1 --json`；上下文包：`facet narrative context --id goal:external-presentation-long-term-v1 --role worker --format md`。
 - HTTP 只读管理面：`http://127.0.0.1:3155/api/goal/loops`。
