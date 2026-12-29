@@ -1,0 +1,215 @@
+{
+  "schema": "object-instance/1",
+  "envelope": "spec-envelope/1",
+  "id": "pkt-004-architecture-impact",
+  "title": "架构规格更新：领域方案宣传口径与星研导读映射",
+  "version": "0.1.0",
+  "status": "review",
+  "owner": "tide",
+  "objectType": "document",
+  "kind": "architecture-spec",
+  "template": {
+    "id": "doc-architecture-spec",
+    "version": "1.1.0",
+    "digest": "sha256:58d4354d8c95279a9f6045067fbfb3ae97ce42af1232804b5d2adf3c66ecc003"
+  },
+  "blocks": {
+    "summary": "领域方案宣传口径与星研导读机制负责把 17 个方案的定位/适用对象与星研课程、内参、研究映射为单一数据源（src/data/solution-marketing.json），由 /zh/lp/<id>/ 在构建期解析真实星研标题与路由并渲染「方案导读 · 星研延伸阅读」，并由 scripts/check-external-presentation.mjs 第 8 节校验数据、落地页产物与营销清单一致；不负责撰写星研内容本身、不改 solution-catalog.json 的上游生成流程，也不执行推送或部署。",
+    "invariants": [
+      {
+        "id": "INV-MARKETING-COVERAGE",
+        "statement": "17 个方案在 src/data/solution-marketing.json 中一一对应（无缺失、无未知、无重复 id）：positioning 与 audience 的 zh/en 均非空，cover 固定为 /domain-covers/<id>.svg，guides 至少 1 条且 note.zh/note.en 非空。",
+        "source": "scripts/check-external-presentation.mjs 第 8 节；src/data/solution-marketing.json",
+        "verification": "bash scripts/tide-verify.sh exit 0（统计行「方案宣传口径 17 个 · 星研导读 22 条」）；负向探针置空 positioning.zh 报「serious-text: 一句话定位（positioning.zh）为空」exit 1。"
+      },
+      {
+        "id": "INV-MARKETING-GUIDE-REAL",
+        "statement": "每条导读 zone∈{academy,briefings,research} 且 slug 必须同时存在于内容源 src/content/<dir>/zh/<slug>.md 与 en twin，并存在于构建产物 /academy.json、/briefings.json、/research.json 的 zh 路由与标题中；构建 feed 标题必须与内容源 frontmatter title 一致，链接路由形如 /zh/research/<academy|briefings|articles>/<slug>/。",
+        "source": "scripts/check-external-presentation.mjs 第 8 节 routeIndex 与 frontmatter 校验；src/pages/zh/lp/[id].astro 的 loadXingyanSurface() 解析",
+        "verification": "负向探针把 slug 改为 no-such-article 报「星研导读目标不存在（内容源）：research/no-such-article」exit 1；node dist/server/entry.mjs 实测 22/22 条导读路由 HTTP 200。"
+      },
+      {
+        "id": "INV-MARKETING-GUIDE-UNIQUE",
+        "statement": "导读标题与导读目标在单个方案内以及 17 个方案全量映射中均不得重复（无重复标题、无重复目标）。",
+        "source": "scripts/check-external-presentation.mjs 第 8 节 ownTitles / titleOwners / ownTargets / targetOwners",
+        "verification": "负向探针注入重复导读报「星研导读标题在全量映射中重复」与「星研导读目标在全量映射中重复」exit 1；当前 22 条导读对应 22 个目标 / 22 个标题均唯一。"
+      },
+      {
+        "id": "INV-MARKETING-LP-RENDER",
+        "statement": "/zh/lp/<id>/ 构建产物必须出现 data-testid=\"lp-marketing\" 区块且文本包含当前方案 positioning.zh 与 audience.zh，并出现 data-lp-section=\"guides\" 的「方案导读 · 星研延伸阅读」区块，渲染每条导读的真实路由链接（href=\"/zh/research/.../<slug>/…\"）、标题与导读语；guides 区块内的内部链接逐一校验不得失效。",
+        "source": "src/pages/zh/lp/[id].astro；scripts/check-external-presentation.mjs 第 8 节 LP 产物校验",
+        "verification": "bash scripts/tide-verify.sh exit 0 通过 17 个 LP 产物校验；负向探针（数据改动而未重构建）报「/zh/lp/law-workbench/ 的星研导读区块缺少真实路由链接」等 3 项 exit 1。"
+      },
+      {
+        "id": "INV-MARKETING-DOC-SYNC",
+        "statement": "docs/external-presentation-marketing.md 必须列出 17 个方案的 id、一句话定位、适用对象、封面路径与每条星研导读的标题和链接（链接带尾斜杠的 /zh/research/.../<slug>/ 形式），并与 src/data/solution-marketing.json 逐项一致。",
+        "source": "scripts/check-external-presentation.mjs 第 8 节 doc 校验；docs/external-presentation-marketing.md",
+        "verification": "临时移走营销清单文档后门禁报「缺少营销清单文档：docs/external-presentation-marketing.md」exit 1；恢复后 exit 0。"
+      }
+    ],
+    "components": [
+      {
+        "id": "solution-marketing-data",
+        "name": "方案宣传口径与星研导读数据源",
+        "responsibility": "以 schema solution-marketing/1 存 17 个方案的 positioning / audience / cover / guides(zone, slug, note)，作为 LP 渲染、营销清单与门禁的单一真源；不复制星研标题与路由。",
+        "interfaces": [
+          "src/data/solution-marketing.json"
+        ]
+      },
+      {
+        "id": "lp-marketing-renderer",
+        "name": "领域 LP 宣传与导读渲染",
+        "responsibility": "在 /zh/lp/<id>/ 的 hero 后渲染一句话定位 / 适用对象区块，在 evidence 后渲染「方案导读 · 星研延伸阅读」区块；构建期经 loadXingyanSurface() 把 zone + slug 解析为真实标题、日期与 /zh/research/... 路由。",
+        "interfaces": [
+          "src/pages/zh/lp/[id].astro",
+          "loadXingyanSurface()（src/lib/xingyan.ts）"
+        ],
+        "dependsOn": [
+          "solution-marketing-data"
+        ]
+      },
+      {
+        "id": "marketing-gate",
+        "name": "宣传口径与星研导读门禁",
+        "responsibility": "check-external-presentation.mjs 第 8 节：校验数据覆盖与字段、内容源 zh+en twin、构建 feed 路由与标题一致、标题/目标唯一性、LP 产物渲染与内部链接、营销清单同步；失败并入统一 errors 与退出码 1，通过时在统计行输出「方案宣传口径 17 个 · 星研导读 22 条」。",
+        "interfaces": [
+          "node scripts/check-external-presentation.mjs",
+          "npm run presentation:check"
+        ],
+        "dependsOn": [
+          "solution-marketing-data",
+          "lp-marketing-renderer"
+        ]
+      },
+      {
+        "id": "marketing-checklist-doc",
+        "name": "营销清单文档",
+        "responsibility": "docs/external-presentation-marketing.md 列出 17 个方案的一句话定位、适用对象、封面路径与星研导读映射（类型 / 标题 / 链接 / 导读语）及维护约定。",
+        "interfaces": [
+          "docs/external-presentation-marketing.md"
+        ]
+      }
+    ],
+    "boundaries": {
+      "owns": [
+        "src/data/solution-marketing.json 与 17 个方案宣传口径 / 星研导读映射",
+        "src/pages/zh/lp/[id].astro 的 lp-marketing 与 guides 区块渲染及样式",
+        "scripts/check-external-presentation.mjs 第 8 节校验与统计输出",
+        "docs/external-presentation-marketing.md 营销清单与 docs/external-presentation-goal.md 门禁登记"
+      ],
+      "doesNotOwn": [
+        "星研课程 / 内参 / 研究内容与 SSR 详情路由（src/content/**、src/pages/zh/research/**）",
+        "src/data/solution-catalog.json 的上游生成流程与千面跨面目录对齐（既有第 7 节）",
+        "product-blueprints/external-presentation.yaml 的故事状态与验收结算",
+        "推送远端、部署生产或线上状态判定"
+      ]
+    },
+    "decisions": [
+      {
+        "id": "ADR-MARKETING-SEPARATE-SOURCE",
+        "decision": "宣传口径与星研导读放在独立 src/data/solution-marketing.json，不改上游生成的 solution-catalog.json，以保持与千面 solution-catalog.json 的跨面字段对齐。",
+        "consequence": "上游重建 catalog 不会覆盖营销数据；新增 / 改名方案时需同步维护 solution-marketing.json 与营销清单，门禁以 17 个方案一一对应拦截缺失。"
+      },
+      {
+        "id": "ADR-MARKETING-REF-BY-SLUG",
+        "decision": "导读只存 zone + slug + note，标题 / 日期 / 路由由 LP 在构建期通过 loadXingyanSurface() 从星研内容源解析，不在营销数据里手抄标题。",
+        "consequence": "星研改标题时落地页自动跟随、不会漂移；代价是门禁必须同时校验内容源与构建产物 feed（academy.json / briefings.json / research.json）的路由与标题一致。"
+      },
+      {
+        "id": "ADR-MARKETING-GATE-RUNTIME",
+        "decision": "门禁作为 check-external-presentation.mjs 第 8 节直接读构建产物 feed 与 LP HTML，不新增独立脚本或浏览器依赖。",
+        "consequence": "每次 astro build 后零额外依赖即可校验真实渲染与路由；代价是星研详情页为 SSR（prerender=false），门禁以 feed + 内容源验证路由存在性，运行时 200 由 node dist/server/entry.mjs 实测补证。"
+      },
+      {
+        "id": "ADR-MARKETING-UNIQUE-GLOBAL",
+        "decision": "导读标题与导读目标在全量映射中要求全局唯一（强于单方案去重）。",
+        "consequence": "17 个方案共映射 22 个星研内容，避免多个方案导读区重复推荐同一篇；代价是新增方案时需从尚未使用的星研内容中挑选（当前 yongyi-self-host 未使用）。"
+      }
+    ],
+    "verification": [
+      {
+        "check": "bash scripts/tide-verify.sh",
+        "result": "exit 0；astro build + presentation:check 通过：17 个方案 LP · 33 项领域能力 · 16 个能力域 · 方案宣传口径 17 个 · 星研导读 22 条 · 首页星研最新（让智能体替你判断：委托状的三个旋钮 / 数据质量不靠抽查，靠声明式规则 / 知识复利引擎：四类知识资产与一条可审计的生产线）· 旧名/繁体检查 0 处命中 · Ability 快照 13 项；presentation:gate-test 11 pass / 0 fail。",
+        "status": "passed"
+      },
+      {
+        "check": "负向探针（临时改写 src/data/solution-marketing.json 并在 finally 还原）：空定位 / 失效导读 slug / 全局重复标题 / 同方案重复导读",
+        "result": "四条探针均 exit 1 并给出对应错误（「serious-text: 一句话定位（positioning.zh）为空」「serious-text: 星研导读目标不存在（内容源）：research/no-such-article」「星研导读标题在全量映射中重复」「serious-text: 星研导读目标重复：research/retrieval-eval-notes」）；还原后 node scripts/check-external-presentation.mjs exit 0。",
+        "status": "passed"
+      },
+      {
+        "check": "临时移走 docs/external-presentation-marketing.md 后运行 node scripts/check-external-presentation.mjs",
+        "result": "exit 1，报「缺少营销清单文档：docs/external-presentation-marketing.md」；恢复后 exit 0。",
+        "status": "passed"
+      },
+      {
+        "check": "PORT=4899 HOST=127.0.0.1 node dist/server/entry.mjs + curl 22 条导读路由",
+        "result": "22/22 返回 HTTP 200；抽查 /zh/research/articles/retrieval-eval-notes/、/zh/research/briefings/2026-10-15-declarative-data-quality/、/zh/research/academy/ai-twin-your-knowledge-to-chat/ 等 6 条页面标题与内容源一致。",
+        "status": "passed"
+      },
+      {
+        "check": "git diff --check",
+        "result": "exit 0，无空白/冲突标记问题。",
+        "status": "passed"
+      }
+    ],
+    "risks": [
+      {
+        "id": "RISK-MARKETING-VERTICAL-FIT",
+        "risk": "部分方案（ecommerce、securities-trading、education 等）与现有 22 个星研内容不是垂直一一对应，导读语以方法论 / 工程纪律桥接，编辑相关性弱于法律类方案。",
+        "mitigation": "在 solution-marketing.json 保留 note 说明「为什么值得读」；星研后续补充垂直内容后优先替换或追加第二导读，并同步更新营销清单。",
+        "severity": "low"
+      },
+      {
+        "id": "RISK-MARKETING-DOC-DRIFT",
+        "risk": "营销清单是手写 Markdown 快照，与 JSON 逐项同步靠门禁的字符串包含校验维持；改文案需同时改两处。",
+        "mitigation": "门禁逐项校验 id / 定位 / 适用对象 / 封面 / 导读标题 / 链接，缺失即 exit 1；维护约定写明只改 JSON 并同步本清单。",
+        "severity": "low"
+      },
+      {
+        "id": "RISK-MARKETING-SSR-ROUTE",
+        "risk": "星研详情路由为 SSR（prerender=false），构建产物无静态 HTML；若 SSR 模板被改坏或 feed 与路由脱节，门禁的 feed 校验无法单独发现运行时故障。",
+        "mitigation": "门禁同时校验内容源 zh+en twin、构建 feed 与 LP 渲染链接；发布前可启动 node dist/server/entry.mjs 对 22 条路由做 200 抽查（本次实测 22/22）。",
+        "severity": "low"
+      },
+      {
+        "id": "RISK-MARKETING-NODE-VERSION",
+        "risk": "astro build 要求 Node >=22.23.4；本机默认 PATH 的 Node 22.23.2 会直接拒绝构建。",
+        "mitigation": "使用 /opt/homebrew/opt/node@22/bin（v22.23.5）运行 tide-verify；CI / 集成环境需保证 Node 版本满足 engines 与 Astro 要求。",
+        "severity": "medium"
+      }
+    ]
+  },
+  "refs": [
+    {
+      "path": "../../../../../src/data/solution-marketing.json",
+      "label": "17 个方案宣传口径与星研导读数据源"
+    },
+    {
+      "path": "../../../../../src/pages/zh/lp/[id].astro",
+      "label": "领域 LP 模板（宣传口径与方案导读区块）"
+    },
+    {
+      "path": "../../../../../scripts/check-external-presentation.mjs",
+      "label": "对外展示门禁入口（含第 8 节校验）"
+    },
+    {
+      "path": "../../../../../docs/external-presentation-marketing.md",
+      "label": "17 个领域方案营销清单"
+    },
+    {
+      "path": "../../../../../docs/external-presentation-goal.md",
+      "label": "对外展示长期迭代目标文档"
+    },
+    {
+      "path": "../pkt-004-change-summary/instance.json",
+      "label": "pkt-004 变更摘要对象实例"
+    }
+  ],
+  "changelog": [
+    {
+      "version": "0.1.0",
+      "change": "按模板 doc-architecture-spec@1.1.0 新增并补全 pkt-004 架构规格：领域方案宣传口径与星研导读映射机制（status=review）"
+    }
+  ]
+}
