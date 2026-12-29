@@ -1,0 +1,32 @@
+{
+  "generated_at": "2026-12-29T20:21:39.038Z",
+  "results": [
+    {
+      "name": "en-1440",
+      "status": 200,
+      "title": "Tide — Enterprise Multi-Harness × BDD Coding on FACET",
+      "h1": 1,
+      "overflow": 0,
+      "errors": 0,
+      "hasOrg": true
+    },
+    {
+      "name": "zh-1440",
+      "status": 200,
+      "title": "潮汐 Tide — 跑在 FACET 之上的企业级 Multi-Harness × BDD Coding 方案",
+      "h1": 1,
+      "overflow": 0,
+      "errors": 0,
+      "hasOrg": true
+    },
+    {
+      "name": "zh-390",
+      "status": 200,
+      "title": "潮汐 Tide — 跑在 FACET 之上的企业级 Multi-Harness × BDD Coding 方案",
+      "h1": 1,
+      "overflow": 0,
+      "errors": 0,
+      "hasOrg": true
+    }
+  ]
+}

@@ -1,13 +1,13 @@
 # 潮汐 Tide 独立产品 Landing Page · 定位卡与信息架构
 
-- 状态：本地实现中；**未推送到远端、未部署**，待用户确认后再上线
+- 状态：**已上线（2026-12-30，提交 `ef9753f`）**；后续视觉/文案微调随官网正常发布流程迭代
 - Brand Pack：`finddata-tide@0.1.0`（待用户确认；官方 Logo 源文件未取得，用文字字标 + 三波纹/三水平波形线占位）
 - 目标路由：英文 `/products/tide/`，简体中文 `/zh/products/tide/`
 - 事实来源：`marketing/brand-packs/finddata-tide/BRAND_PACK.md`、`facet-tide` README（本地已校验版本）
 
 ## 1. 定位卡
 
-- **品牌/产品层级**：寻数科技 / FindData（公司）→ FACET（平台/基础设施层）→ 潮汐 Tide（面向 Coding 的解决方案：企业级 Multi-Harness × BDD）。**不得把 Tide 说成 FACET 或寻数的全部**；Tide 构建在 FACET 之上，`facet` 是其 peerDependency。
+- **品牌/产品层级**：寻数科技 / FindData（公司）→ FACET（平台/基础设施层）→ 潮汐 Tide（面向 Coding 的解决方案：企业级 Multi-Harness × BDD）。**不得把 Tide 说成 FACET 或寻数科技的全部**；Tide 构建在 FACET 之上，`facet` 是其 peerDependency。
 - **目标受众**：
   1. 正在做多智能体编码编排的开发者；
   2. 需要跨 Harness 治理、可审查验收证据的技术负责人 / 平台与研发效能团队；
@@ -28,7 +28,7 @@
   - 事实链接：GitHub 仓库 <https://github.com/FindDataTechnology/facet-tide>；官网 <https://www.finddatatech.cloud>。
 - **禁用表述**：
   - 用「AI 很会回答问题，但靠什么把事做完？」作为开场；
-  - 把 Tide 说成 FACET / 寻数全部；
+  - 把 Tide 说成 FACET / 寻数科技全部；
   - 内部口径「18 槽位 / 18 槽」；
   - 无来源的客户、性能、排名数据；把「全球一流」升级为「全球第一」；
   - 编造官方 Logo、编造 FACET 正式定义；
@@ -47,13 +47,13 @@
 
 | 顺序 | 区块（锚点） | 目标 | 关键内容 |
 |---|---|---|---|
-| 1 | Hero (`#hero`) | 3 秒内说清品类与差异 | Eyebrow：寻数 → FACET → 潮汐 Tide；H1：企业级 Multi-Harness × BDD Coding 方案；主张句；主 CTA「在 GitHub 查看潮汐 Tide」+ 次 CTA「看它如何收口」；右侧/下方控制面与证据闭环示意图（标注「示意」，不冒充真实后台截图） |
+| 1 | Hero (`#hero`) | 3 秒内说清品类与差异 | Eyebrow：寻数科技 → FACET → 潮汐 Tide；H1：企业级 Multi-Harness × BDD Coding 方案；主张句；主 CTA「在 GitHub 查看潮汐 Tide」+ 次 CTA「看它如何收口」；右侧/下方控制面与证据闭环示意图（标注「示意」，不冒充真实后台截图） |
 | 2 | 旧方式的问题 (`#why`) | 立品类冲突 | 三张痛点卡：agent 宣称完成≠证据；单 Harness 工具孤岛；规范停在文档、缺跨 Harness 收口 |
 | 3 | 工作原理 (`#how-it-works`) | 把差异讲成可理解机制 | 五步流程：OpenSpec change → dispatch 波次与任务卡 → Harness 回合（FACET / ACP）→ 四项确定性 gate → 台账留证；突出 converged 判定与 `unknown` 不算通过 |
 | 4 | 四根支柱 (`#pillars`) | 单一主张的支撑 | 方法论 / 架构 / 预置能力 / 企业级治理，每根配一句解释 + 证据点 + 来源标签 |
 | 5 | 可验证的证据 (`#evidence`) | 让“可审查”有落点 | SQLite 台账与只增不减 `task_events`；四项 gate 清单；`run-card/1` BDD 判据；真 harness；最多 8 条证据项，避免堆砌 |
 | 6 | 快速开始 (`#quickstart`) | 让开发者可立即行动 | 前置条件（Node.js ≥ 22、FACET ≥ 0.5.0、harness、含 OpenSpec change 的 git worktree）；安装 `npm i -g @finddatatechnology/facet-tide`；`tide dispatch --changes my-change ...` 命令块；GitHub 仓库链接 |
-| 7 | 边界与收口 (`#boundary`) | 防止层级混淆并收口 CTA | Tide 是寻数 → FACET → Tide 链路中的 Coding 解决方案，不是 FACET 全部；Tide 构建在 FACET 之上；最终 CTA 回 GitHub 仓库 |
+| 7 | 边界与收口 (`#boundary`) | 防止层级混淆并收口 CTA | Tide 是寻数科技 → FACET → Tide 链路中的 Coding 解决方案，不是 FACET 全部；Tide 构建在 FACET 之上；最终 CTA 回 GitHub 仓库 |
 
 ## 4. 双语与可访问性要求
 
@@ -65,4 +65,4 @@
 ## 5. 验收与部署边界
 
 - 验收：`bash scripts/tide-verify.sh` 通过；双语构建产物存在；桌面 1440 与移动 390 截图/溢出/控制台错误检查报告落盘。
-- 部署边界：只做本地验证与报告，不 push 官方 GitHub/gitee，不部署线上；页面确认前不得替换官网首页入口或删除既有路由。
+- 部署边界：已通过官方 main 上线；后续修改须重新跑定位检查、本地构建与运行态检查后再按发布流程部署，不删除既有路由。
