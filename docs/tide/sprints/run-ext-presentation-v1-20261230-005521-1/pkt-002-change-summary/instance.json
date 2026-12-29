@@ -1,0 +1,127 @@
+{
+  "schema": "object-instance/1",
+  "envelope": "spec-envelope/1",
+  "id": "pkt-002-change-summary",
+  "title": "变更摘要",
+  "version": "0.1.0",
+  "status": "review",
+  "owner": "tide",
+  "objectType": "document",
+  "kind": "change-summary",
+  "template": {
+    "id": "doc-change-summary",
+    "version": "1.0.0",
+    "digest": "sha256:95e0fec7433b391bb86f76ae330ecdbb23b91725dfa56634fc3db7f5049bb5e7"
+  },
+  "blocks": {
+    "summary": "对外展示门禁新增千面跨面检查：设置 FACET_REPO 时用一条命令同时校验官网构建产物与千面本地源码的退役旧名、能力统计口径、产品命名与 17 个领域/方案目录口径，违规输出文件与行号并退出非 0；未设置或目录不存在时显式输出跨面检查 skipped，官网检查与 presentation:check 仍可离线独立运行。",
+    "changes": [
+      {
+        "area": "scripts/cross-surface-gate.mjs",
+        "description": "新增千面跨面检查模块：扫描 facet/web/src、facet/web/public、web/src、web/public 及两面 index.html 的对外文本（HTML 注释除外）中的退役旧名；校验 facet/web/src/DomainsView.tsx 的「方案 / 已发布 Ability（实时）/ 能力域 / 领域能力清单」统计口径与卡片计数，以及 zh-CN facetDomains.subtitle 的两套口径说明；校验 5 个 locale 的 facetFooter.lines、assistant.brand、zh-CN facetIntro.title / copyright 与 domains.json 产品线线名；逐项比对 FACET 的 domains.json / solution-catalog.json / solution-families.json 与官网 solution-catalog.json 的 17 个领域/方案 id、中英文名称、8 个业务族归属、summary 统计、16 个能力域与 17 张封面；缺失类错误同样带 file:line 锚点。"
+      },
+      {
+        "area": "scripts/check-external-presentation.mjs",
+        "description": "在官网第 1-6 节检查后接入第 7 节跨面检查：按 FACET_REPO 解析结果执行跨面校验或在输出中显式打印「跨面检查 skipped」及原因（不伪造千面通过）；通过时在输出中给出官网 17 个方案 ↔ 千面跨面统计，失败时追加 `[千面跨面] 文件:行号: 原因` 错误并退出 1；官网自身检查（含 pkt-001 扩展的旧名/繁体全量内容源与 HTML 检查）保持不变。"
+      },
+      {
+        "area": "scripts/test-cross-surface-gate.mjs + package.json",
+        "description": "新增 node:test 单测 11 例（干净 fixture、FACET_REPO 未设置/目录不存在、旧名与 HTML 注释、DomainsView 与副标题能力统计口径缺失、locale 产品命名不一致、领域/方案/业务族/统计/封面不一致与 file:line 断言）；package.json 新增 `presentation:cross-surface`（默认指向本机 paas-ciyuan-infra-wt，可用 FACET_REPO 覆盖）与 `presentation:gate-test`，并把 gate 单测挂入 `presentation:check` 末尾；presentation:check 默认不依赖 FACET 仓库。"
+      },
+      {
+        "area": "docs/external-presentation-cross-surface.md + docs/external-presentation-goal.md",
+        "description": "新增跨面门禁说明文档（一条命令、检查项、skipped 语义、测试接线与真实验证记录），并在 goal 文档的自动门禁一节登记 FACET_REPO 跨面检查与跳过语义。"
+      },
+      {
+        "area": "docs/tide/sprints/run-ext-presentation-v1-20261230-005521-1/pkt-002-change-summary/instance.json",
+        "description": "补全并提交 pkt-002 的必选对象文档：变更摘要（status=review，refs 使用可解析相对路径对象）。"
+      },
+      {
+        "area": "docs/tide/sprints/run-ext-presentation-v1-20261230-005521-1/pkt-002-architecture-impact/instance.json",
+        "description": "按 doc-architecture-spec@1.1.0 新增 pkt-002 架构规格对象实例：记录跨面门禁的不变量、组件、边界、决策、风险与验证（status=review）。"
+      }
+    ],
+    "verification": [
+      {
+        "command": "bash scripts/tide-verify.sh",
+        "result": "exit 0；astro build 完成（Server built）；presentation:check 输出「- 跨面检查 skipped：FACET_REPO 未设置（仅执行官网检查，未校验千面口径）」「✓ 对外展示面一致性检查通过（17 个方案 LP · 33 项领域能力 · 16 个能力域 · 首页星研最新：… · 旧名/繁体检查 0 处命中 · Ability 快照 13 项（/facet-api/abilities 实时优先））」「✓ /facet-api 反代检查通过（GET/HEAD /api/abilities 透传 · 其他路径 403 · 其他方法 405 · no-store）」；presentation:gate-test 11 tests / 11 pass / 0 fail。",
+        "status": "passed"
+      },
+      {
+        "command": "FACET_REPO=/Users/chengsishi/finddata/paas-ciyuan-infra-wt node scripts/check-external-presentation.mjs",
+        "result": "exit 0；输出「✓ 千面跨面检查通过（官网 17 个方案 ↔ 千面 17 个领域 / 17 个方案 / 8 个业务族 / 16 个能力域 · 5 个 locale 产品命名一致 · 退役旧名 0 处（扫描 602 个文件）；FACET_REPO=/Users/chengsishi/finddata/paas-ciyuan-infra-wt）」与官网 17 个方案 LP 统计行；`npm run presentation:cross-surface` 同样 exit 0 并输出相同跨面结果。",
+        "status": "passed"
+      },
+      {
+        "command": "env -u FACET_REPO node scripts/check-external-presentation.mjs && FACET_REPO=/tmp/__no_such_facet_repo__ node scripts/check-external-presentation.mjs",
+        "result": "两条命令均 exit 0；分别输出「- 跨面检查 skipped：FACET_REPO 未设置（仅执行官网检查，未校验千面口径）」与「- 跨面检查 skipped：FACET_REPO 指向的目录不存在：/tmp/__no_such_facet_repo__」，官网 17 个方案 LP 检查仍真实执行并通过，未输出千面通过文案。",
+        "status": "passed"
+      },
+      {
+        "command": "FACET_REPO=<临时 FACET fixture> node scripts/check-external-presentation.mjs（复制真实 FACET 必要文件后注入旧名「谦面」、移除 data-testid=\"domains-summary\"、把 en 的 facetFooter.lines.tide 改为 Tide Board）",
+        "result": "exit 1；打印 3 项错误并带具体文件与行号：facet/web/src/DomainsView.tsx:233 千面对外展示源码出现退役旧名「谦面」；facet/web/src/DomainsView.tsx:16 缺少能力统计口径（领域统计总览 data-testid=\"domains-summary\"）；web/src/locales/en/common.json:3064 产品命名不一致：facetFooter.lines.tide 期望「Tide」，实际「Tide Board」。",
+        "status": "passed"
+      },
+      {
+        "command": "node --test scripts/test-cross-surface-gate.mjs",
+        "result": "exit 0；tests 11 / pass 11 / fail 0，覆盖干净 fixture、跳过语义、旧名与 HTML 注释、能力统计口径缺失、产品命名不一致、领域/方案/业务族/统计/封面不一致及 file:line 断言。",
+        "status": "passed"
+      },
+      {
+        "command": "git diff --check",
+        "result": "exit 0，无空白/冲突标记问题。",
+        "status": "passed"
+      }
+    ],
+    "risks": [
+      "跨面检查只在显式设置 FACET_REPO 时启用，presentation:check 默认仅跑官网检查；发布前需运行 npm run presentation:cross-surface 或带 FACET_REPO 的命令才会校验千面口径（skipped 不得解读为千面通过）。",
+      "旧名扫描范围限定为 facet/web/src、facet/web/public、web/src、web/public 与两面 index.html（HTML 注释除外）；FACET 仓库其他服务端/文档文件中的历史旧名不在本门禁范围。",
+      "能力统计口径以 facet/web/src/DomainsView.tsx 的标记与 zh-CN facetDomains.subtitle 文案为锚点；千面重构统计栏或改名时需同步更新 scripts/cross-surface-gate.mjs 与单测。",
+      "目录比对依赖 FACET 的 facet/web/public/{domains.json,solution-catalog.json,solution-families.json,domain-covers} 与 web/public/domain-covers；FACET 本地工作树的未提交改动会直接影响检查结果（本次对含未提交改动的本地工作树检查通过）。"
+    ],
+    "followUps": [
+      "发布前在本地运行 npm run presentation:cross-surface，确认输出包含「千面跨面检查通过」后再进入上线确认门。",
+      "千面或官网重构统计栏、产品命名文案时，同步更新 scripts/cross-surface-gate.mjs 的锚点与 scripts/test-cross-surface-gate.mjs。"
+    ]
+  },
+  "refs": [
+    {
+      "path": "../../../../../scripts/cross-surface-gate.mjs",
+      "label": "千面跨面检查模块"
+    },
+    {
+      "path": "../../../../../scripts/check-external-presentation.mjs",
+      "label": "对外展示门禁入口（含第 7 节跨面接入）"
+    },
+    {
+      "path": "../../../../../scripts/test-cross-surface-gate.mjs",
+      "label": "跨面门禁单元测试"
+    },
+    {
+      "path": "../../../../../package.json",
+      "label": "npm 脚本接线"
+    },
+    {
+      "path": "../../../../../docs/external-presentation-cross-surface.md",
+      "label": "跨面门禁说明文档"
+    },
+    {
+      "path": "../../../../../docs/external-presentation-goal.md",
+      "label": "对外展示长期迭代目标文档"
+    },
+    {
+      "path": "../pkt-002-architecture-impact/instance.json",
+      "label": "pkt-002 架构规格对象实例"
+    }
+  ],
+  "changelog": [
+    {
+      "version": "0.1.0",
+      "change": "由模板 doc-change-summary@1.0.0 初始化"
+    },
+    {
+      "version": "0.1.0",
+      "change": "补全 pkt-002 变更摘要：对外展示门禁覆盖官网与千面口径（跨面检查 + 单测 + 文档，status=review）"
+    }
+  ]
+}

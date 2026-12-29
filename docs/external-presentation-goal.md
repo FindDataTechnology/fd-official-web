@@ -71,6 +71,8 @@
 - `/solution/` 不再重复首页“我们怎么看待下一代软件”，改为“三分钟看懂一个领域方案”，卡片数与 catalog 一致
 - 首页 / `/solution/` / `/zh/domains/` 中文页面不含 `谦面`、`萬星` 等退役旧名或繁体
 - 每个 LP 都带 `data-testid="lp-cover"` 封面图
+- 设置 `FACET_REPO` 指向 FACET 本地仓库时，同一条门禁追加**千面跨面检查**（`scripts/cross-surface-gate.mjs`）：千面对外展示源码的退役旧名、千面 DomainsView 能力统计口径、5 个 locale 产品命名、领域/方案目录与官网 catalog 的 17 个方案一一对齐；失败时打印具体 `文件:行号`。未设置 `FACET_REPO` 或目录不存在时明确输出「跨面检查 skipped」及原因，不伪造千面检查通过，官网检查照常执行（`presentation:check` 默认仍可离线独立运行）
+- 发布前一键跨面门禁：`FACET_REPO=/Users/chengsishi/finddata/paas-ciyuan-infra-wt node scripts/check-external-presentation.mjs` 或 `npm run presentation:cross-surface`（规则与证据见 `docs/external-presentation-cross-surface.md`）
 
 ## 当前状态（2026-12-29，本地）
 
