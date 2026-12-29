@@ -60,8 +60,8 @@ test('backingKind never invents a bundle', () => {
 
 // --- DomainGrid card link structure -----------------------------------------
 // The Astro template has one <li> inside the map, so this is a template check,
-// not a 16-card DOM count. It still catches the real failure mode: an <a>
-// inside the card's <a>, or the same href rendered twice.
+// not a 17-card DOM count. It catches the real failure mode: an <a> inside the
+// card's <a>, a missing Landing Page entry, or the same href rendered twice.
 export function extractCardBlock(source) {
   const match = source.match(/<li\b[^>]*domain-card[\s\S]*?<\/li>/);
   if (!match) throw new Error('DomainGrid.astro: card <li> block not found');
@@ -90,6 +90,7 @@ export function auditCardBlock(block, { requireFacet = true } = {}) {
   });
   const facetHrefs = hrefs.filter((href) => href.includes('facet.finddatatech.cloud/#/domains/'));
   const localHrefs = hrefs.filter((href) => !href.includes('facet.finddatatech.cloud/#/domains/'));
+  const lpAnchor = anchors.find((tag) => /href=\{[^}]*\.lp\}/.test(tag)) ?? '';
   const seen = new Set();
   for (const href of hrefs) {
     if (!href) continue;
@@ -97,37 +98,42 @@ export function auditCardBlock(block, { requireFacet = true } = {}) {
     seen.add(href);
   }
   if (requireFacet) {
-    if (anchors.length !== 2) issues.push(`expected 2 anchors, found ${anchors.length}`);
+    if (anchors.length !== 3) issues.push(`expected 3 anchors (landing page + detail + facet), found ${anchors.length}`);
     if (facetHrefs.length !== 1) issues.push(`expected 1 facet anchor, found ${facetHrefs.length}`);
-    if (localHrefs.length !== 1) issues.push(`expected 1 local detail anchor, found ${localHrefs.length}`);
+    if (localHrefs.length !== 2) issues.push(`expected 2 local anchors (landing page + detail), found ${localHrefs.length}`);
+    if (!lpAnchor) issues.push('landing page anchor (href={d.lp}) missing');
+    if (lpAnchor && !/data-lp-link/.test(lpAnchor)) issues.push('landing page anchor missing data-lp-link');
   }
   return { anchors: anchors.length, facetHrefs: facetHrefs.length, localHrefs: localHrefs.length, issues };
 }
 
 const SELF_TEST = {
-  nested: '<li class="domain-card"><a href="local"><a href="https://facet.finddatatech.cloud/#/domains/a">facet</a></a></li>',
-  sibling: '<li class="domain-card"><div><a href="local">local</a></div><a href="https://facet.finddatatech.cloud/#/domains/a">facet</a></li>',
+  nested: '<li class="domain-card"><a href="lp"><a href="https://facet.finddatatech.cloud/#/domains/a">facet</a></a></li>',
+  sibling: '<li class="domain-card"><div><a href="lp" data-lp-link>lp</a></div><div><a href="detail">detail</a><a href="https://facet.finddatatech.cloud/#/domains/a">facet</a></div></li>',
+  template: '<li class="domain-card"><a href={d.lp} data-lp-link>lp</a><a href={d.href}>detail</a><a href="https://facet.finddatatech.cloud/#/domains/a">facet</a></li>',
   single: '<li class="domain-card"><div><a href="local">local</a></div></li>',
 };
 
 test('card link audit rejects nested anchors and duplicate facet links', () => {
   const nested = auditCardBlock(SELF_TEST.nested);
   assert.ok(nested.issues.some((x) => x.includes('nested <a>')));
-  const sibling = auditCardBlock(SELF_TEST.sibling);
+  const sibling = auditCardBlock(SELF_TEST.template);
   assert.deepEqual(sibling.issues, []);
 });
 
-test('card link audit requires the local detail and one facet link', () => {
+test('card link audit requires landing page + detail + one facet link', () => {
   const single = auditCardBlock(SELF_TEST.single);
-  assert.ok(single.issues.some((x) => x.includes('expected 2 anchors')));
+  assert.ok(single.issues.some((x) => x.includes('expected 3 anchors')));
   assert.equal(single.facetHrefs, 0);
+  const two = auditCardBlock('<li class="domain-card"><a href={d.lp} data-lp-link>lp</a><a href="https://facet.finddatatech.cloud/#/domains/a">facet</a></li>');
+  assert.ok(two.issues.some((x) => x.includes('expected 2 local anchors')));
 });
 
 function runSelfTest() {
   const cases = [
     ['nested + duplicate facet', SELF_TEST.nested, false],
-    ['sibling local + facet', SELF_TEST.sibling, true],
-    ['single local (feature not landed)', SELF_TEST.single, false],
+    ['landing page + detail + facet', SELF_TEST.template, true],
+    ['single local (missing landing page)', SELF_TEST.single, false],
   ];
   let failed = 0;
   for (const [name, block, wantGreen] of cases) {
@@ -155,7 +161,7 @@ function runCheck() {
     for (const issue of result.issues) console.error(`✗ ${issue}`);
     return 1;
   }
-  console.log('✓ card links legal: one local detail + one facet link, no nesting');
+  console.log('✓ card links legal: landing page + detail + one facet link, no nesting');
   const demo = runDemoCheck(root);
   return demo;
 }

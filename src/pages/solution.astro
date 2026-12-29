@@ -191,7 +191,10 @@ const governance = ['证据', '权限', '安全', '观测', '边界'];
                 const counts = s.counts ?? {};
                 const searchText = [s.names?.zh, s.names?.en, s.oneLiner?.zh, s.oneLiner?.en, ...(s.abilities ?? []).map((a: any) => a.label?.zh), ...(s.capabilities ?? []).map((c: any) => c.label?.zh)].filter(Boolean).join(' ').toLowerCase();
                 return (
-                  <a class="sol-card" href={getRelativeLocaleUrl('zh', `domains/${s.id}`)} data-solution-id={s.id} data-family={s.family} data-search={searchText}>
+                  <a class="sol-card" href={getRelativeLocaleUrl('zh', `lp/${s.id}`)} data-solution-id={s.id} data-family={s.family} data-search={searchText}>
+                    <span class="sol-card-cover">
+                      <img src={`/domain-covers/${s.id}.svg`} alt={`${s.names?.zh} 解决方案封面`} width="1200" height="675" loading="lazy" />
+                    </span>
                     <div class="sol-card-top">
                       <span class="sol-card-family">{familyById.get(s.family)?.name?.zh}</span>
                       <span class={`sol-card-status sol-status-${s.status ?? 'internal'}`}>{s.status === 'available' ? '可用' : s.status === 'stale' ? '待复测' : '内部 / 接入中'}</span>
@@ -199,16 +202,17 @@ const governance = ['证据', '权限', '安全', '观测', '边界'];
                     <h4>{s.names?.zh}</h4>
                     <p class="sol-card-line">{s.oneLiner?.zh}</p>
                     <div class="sol-card-counts">
-                      <span><b>{counts.abilities ?? 0}</b> Ability</span>
-                      <span><b>{counts.capabilities ?? 0}</b> 能力域</span>
-                      <span><b>{counts.packs ?? 0}</b> Packs</span>
-                      <span><b>{counts.evidence ?? 0}</b> 证据</span>
+                      {(counts.abilities ?? 0) > 0 ? <span><b>{counts.abilities}</b> Ability</span> : null}
+                      {(counts.capabilities ?? 0) > 0 ? <span><b>{counts.capabilities}</b> 能力域</span> : null}
+                      {(counts.packs ?? 0) > 0 ? <span><b>{counts.packs}</b> Packs</span> : null}
+                      {(counts.evidence ?? 0) > 0 ? <span><b>{counts.evidence}</b> 证据</span> : null}
+                      {(counts.repos ?? 0) > 0 ? <span><b>{counts.repos}</b> 仓库</span> : null}
                     </div>
                     <div class="sol-card-tags">
                       {(s.capabilities ?? []).slice(0, 3).map((c: any) => <span>{c.label?.zh}</span>)}
                       {(s.abilities ?? []).length > 0 ? <span class="sol-card-ability-tag">{(s.abilities ?? []).length} 个 Ability</span> : <span class="sol-card-gap">Ability 待登记</span>}
                     </div>
-                    <span class="sol-card-cta">看完整方案 →</span>
+                    <span class="sol-card-cta">阅读方案介绍 Landing Page →</span>
                   </a>
                 );
               })}
@@ -357,8 +361,11 @@ const governance = ['证据', '权限', '安全', '观测', '边界'];
   .sol-family-head span { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
   .sol-family-head em { margin-left: auto; font-style: normal; font-family: var(--mono); font-size: 0.72rem; color: var(--accent); }
   .sol-card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-  .sol-card { display: flex; flex-direction: column; min-height: 220px; border: 1px solid var(--border); border-radius: 14px; padding: 17px; background: var(--panel); color: var(--text); transition: border-color .15s, transform .15s; }
-  .sol-card:hover { border-color: var(--accent); transform: translateY(-1px); text-decoration: none; }
+  .sol-card { display: flex; flex-direction: column; min-height: 220px; border: 1px solid var(--border); border-radius: 14px; padding: 17px; background: var(--panel); color: var(--text); overflow: hidden; transition: border-color .15s, transform .15s, box-shadow .15s; }
+  .sol-card:hover { border-color: var(--accent); transform: translateY(-2px); text-decoration: none; box-shadow: 0 18px 36px rgba(0,0,0,0.26); }
+  .sol-card-cover { display: block; margin: -17px -17px 14px; aspect-ratio: 16 / 9; overflow: hidden; border-bottom: 1px solid var(--border); background: var(--readout-void); }
+  .sol-card-cover img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+  .sol-card:hover .sol-card-cover img { transform: scale(1.025); }
   .sol-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .sol-card-family { font-family: var(--mono); font-size: 0.66rem; color: var(--muted); }
   .sol-card-status { border: 1px solid var(--border); border-radius: 999px; padding: 2px 7px; font-family: var(--mono); font-size: 0.62rem; color: var(--muted); }

@@ -1,12 +1,12 @@
 ---
 // Domain grid — renders the committed domain catalog (src/data/domains.json),
 // generated from the workspace domain catalog + the readiness probe.
-// "access" is what a BROWSER gets (public / login / auth=401-json / tool=api),
-// distinct from the probe's "state"; only public/login are real links so a card
-// never drops the reader on a 401 JSON or an MCP endpoint.
+// Every card opens a dedicated landing page (/zh/lp/<id>/) with the full
+// solution structure and FACET entry one click deeper.
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { t } from '../i18n';
 import domainsData from '../data/domains.json';
+import solutionCatalog from '../data/solution-catalog.json';
 import solutionFamilies from '../data/solution-families.json';
 import { coverageStats, groupBySolutionFamily } from '../../scripts/domains-render.mjs';
 
@@ -31,9 +31,12 @@ const STATUS: Record<string, { zh: string; en: string }> = {
   internal: { zh: '内部', en: 'Internal' },
 };
 const HOWTO = {
-  zh: '怎么试：标「可直接打开 / 需登录」的点击进产品页；标「工具面 / API」的是给 agent 调用的接口，最快用一句话在 demo 沙箱试，或经 MCP 调用。',
-  en: "'Open' / 'Sign-in' cards go to the real page; 'Tool face / API' cards are agent-callable interfaces — try them in one line at the demo sandbox, or call them over MCP.",
+  zh: '怎么试：先进入方案介绍页（Landing Page）看问题、做法与分层结构；再点「在千面打开」现场试，或用「完整方案结构」看证据、能力域与 Ability 明细。',
+  en: "How to try: each card opens a solution landing page (Chinese) with the problem, approach and five-layer stack; then 'Open in FACET' jumps to the live product, or 'Full structure' shows evidence, capability domains and Abilities.",
 };
+
+const catalog: any = solutionCatalog;
+const solutionById = new Map<string, any>(((catalog.solutions ?? []) as any[]).map((s: any) => [s.id, s]));
 
 // Coverage stats (computed at build time from the committed domains.json)
 const coverage = coverageStats(domainsData);
@@ -60,28 +63,35 @@ const COVERAGE_LABELS = isEn
       backing: '有套装背书',
     };
 
-const hydrated = domainsData.domains.map((d) => {
+const hydrated = (domainsData.domains as any[]).map((d) => {
   const access = (d as { access?: string }).access ?? 'login';
   const sk = (d as { status?: { kind?: string } }).status?.kind ?? 'internal';
   const filter = sk === 'available' ? (access === 'public' ? 'available' : 'login') : sk === 'stale' ? 'stale' : 'internal';
   // A card's door is its `faces`, not the legacy entry.kind: no face means
   // "no standalone front door", which is not the same as internal.
   const faces = ((d as { faces?: { kind: string; url: string }[] }).faces ?? []);
-  const usesCount = ((d as { uses?: string[] }).uses ?? []).length;
-  const abilitiesCount = (((d as { abilities?: unknown[] }).abilities ?? []).length);
   const demo = (d as { demo?: { agent?: { name?: string; name_en?: string } } }).demo;
   const outcomes = (d as { dossier?: { outcomes?: { zh: string; en?: string }[] } }).dossier?.outcomes ?? [];
+  const sol = solutionById.get(d.id);
+  const counts = sol?.counts ?? {};
+  const caps = (sol?.capabilities ?? []).map((c: any) => pick(c.label?.zh ?? '', c.label?.en)).filter(Boolean);
   return {
     id: d.id,
     href: getRelativeLocaleUrl(locale, `domains/${d.id}`),
+    lp: `/zh/lp/${encodeURIComponent(d.id)}/`,
+    cover: `/domain-covers/${d.id}.svg`,
     name: pick(d.label, d.label_en),
     tagline: pick(d.tagline, d.tagline_en),
     intro: pick((d as { intro?: string }).intro ?? d.tagline, (d as { intro_en?: string }).intro_en),
     access,
     clickable: access === 'public' || access === 'login',
     faces,
-    usesCount,
-    abilitiesCount,
+    abilities: counts.abilities ?? 0,
+    capabilities: counts.capabilities ?? (sol?.capabilities ?? []).length,
+    packs: counts.packs ?? 0,
+    evidence: counts.evidence ?? (sol?.evidence ?? []).length,
+    repos: counts.repos ?? (sol?.related?.repos ?? []).length,
+    capLabels: caps,
     badge: ACCESS[access] ?? ACCESS.login,
     filter,
     status: STATUS[filter] ?? STATUS.internal,
@@ -92,15 +102,45 @@ const hydrated = domainsData.domains.map((d) => {
 });
 
 // User-facing grouping: by business problem, not by internal product line.
-const groups = groupBySolutionFamily({ ...domainsData, domains: hydrated }, solutionFamilies).map((g) => ({
+const groups = groupBySolutionFamily({ ...domainsData, domains: hydrated }, solutionFamilies).map((g, i) => ({
   id: g.id,
   label: pick(g.name.zh, g.name.en),
+  en: isEn ? '' : (g.name.en ?? ''),
+  index: String(i + 1).padStart(2, '0'),
   note: '',
   items: g.items,
 }));
+
+const heroCovers = ['facet', 'investment-research', 'erp'].map((id) => ({
+  id,
+  src: `/domain-covers/${id}.svg`,
+  alt: pick(solutionById.get(id)?.names?.zh ?? id, solutionById.get(id)?.names?.en),
+}));
+const heroLead = isEn
+  ? `${domainsData.domains.length} AI-native domain solutions, organized by business family. Every solution has its own landing page: understand the problem, approach and five-layer stack first — then open it live in FACET.`
+  : `${domainsData.domains.length} 个 AI-native 领域解决方案，按业务族组织。每个方案都有独立的方案介绍页：先看清问题、做法与五层结构，再进千面现场试。`;
 ---
 
-<p class="page-note">{isEn ? HOWTO.en : HOWTO.zh}</p>
+<section class="catalog-hero">
+  <div class="hero-copy">
+    <p class="hero-eyebrow">FINDATA · SOLUTION PORTFOLIO</p>
+    <h1>{t(locale, 'domains.title')}</h1>
+    <p class="hero-lead">{heroLead}</p>
+    <div class="hero-cta">
+      <a class="hero-btn hero-btn-primary" href="#catalog">{isEn ? `Browse ${domainsData.domains.length} solutions ↓` : `浏览 ${domainsData.domains.length} 个方案 ↓`}</a>
+      <a class="hero-btn" href="/solution/">{isEn ? 'Solution overview →' : '解决方案总览 →'}</a>
+    </div>
+    <p class="hero-proof"><span class="mint-dot" aria-hidden="true"></span>{isEn ? 'Every solution: five-layer stack · capability domains & Abilities · verifiable evidence · live FACET entry' : '每个方案：五层结构 · 能力域与 Ability · 可核对证据 · 千面现场入口'}</p>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    {heroCovers.map((c, i) => (
+      <figure class={`hero-art-card hero-art-${i}`}>
+        <img src={c.src} alt="" width="1200" height="675" loading="eager" />
+      </figure>
+    ))}
+    <span class="hero-art-glow"></span>
+  </div>
+</section>
 
 <section class="catalog-summary" data-testid="domains-summary" aria-label={isEn ? 'Solution catalog summary' : '方案目录汇总'}>
   <div class="catalog-stats">
@@ -115,7 +155,7 @@ const groups = groupBySolutionFamily({ ...domainsData, domains: hydrated }, solu
   </div>
 </section>
 
-<!-- Coverage stats row — compact, mono numbers, mint dot only for real-run evidence -->
+<!-- Coverage stats — 7 compact cells, mint dot only for real-run evidence -->
 <div class="coverage-stats" data-testid="domains-coverage-stats">
   <div class="coverage-row">
     <span class="coverage-label">{COVERAGE_LABELS.total}</span>
@@ -127,8 +167,7 @@ const groups = groupBySolutionFamily({ ...domainsData, domains: hydrated }, solu
   </div>
   <div class="coverage-row real-run">
     <span class="coverage-label">{COVERAGE_LABELS.realRun}</span>
-    <span class="coverage-value font-mono">{coverage.realRun.covered}/{coverage.realRun.total}</span>
-    <span class="mint-dot" aria-hidden="true"></span>
+    <span class="coverage-value font-mono">{coverage.realRun.covered}/{coverage.realRun.total}<span class="mint-dot" aria-hidden="true"></span></span>
   </div>
   <div class="coverage-row">
     <span class="coverage-label">{COVERAGE_LABELS.demo}</span>
@@ -148,41 +187,56 @@ const groups = groupBySolutionFamily({ ...domainsData, domains: hydrated }, solu
   </div>
 </div>
 
-<div class="dd-filters" role="group" aria-label={isEn ? 'Filter domains' : '筛选领域'}>
-  <button type="button" data-filter="all" class="is-active">{isEn ? 'All' : '全部'}</button>
-  <button type="button" data-filter="available">{isEn ? 'Try now' : '现在能试'}</button>
-  <button type="button" data-filter="login">{isEn ? 'Sign-in' : '需登录'}</button>
-  <button type="button" data-filter="internal">{isEn ? 'Internal' : '内部'}</button>
+<p class="page-note">{isEn ? HOWTO.en : HOWTO.zh}</p>
+
+<div class="filter-bar" id="catalog">
+  <div class="dd-filters" role="group" aria-label={isEn ? 'Filter domains' : '筛选领域'}>
+    <button type="button" data-filter="all" class="is-active">{isEn ? 'All' : '全部'}</button>
+    <button type="button" data-filter="available">{isEn ? 'Try now' : '现在能试'}</button>
+    <button type="button" data-filter="login">{isEn ? 'Sign-in' : '需登录'}</button>
+    <button type="button" data-filter="internal">{isEn ? 'Internal' : '内部'}</button>
+  </div>
+  <span class="filter-summary">{isEn ? `${groups.length} business families · ${domainsData.domains.length} solutions` : `${groups.length} 大业务族 · ${domainsData.domains.length} 个方案`}</span>
 </div>
 <div class="domain-groups">
   {
     groups.map((g) => (
-      <section class="lines-strip domain-group">
-        <h2>{g.label}</h2>
-        {g.note ? <p class="sub">{g.note}</p> : null}
+      <section class="domain-group">
+        <div class="group-head">
+          <span class="group-no font-mono">{g.index}</span>
+          <h2>{g.label}</h2>
+          {g.en ? <span class="group-en">{g.en}</span> : null}
+          <span class="group-count font-mono">{isEn ? `${g.items.length} solutions` : `${g.items.length} 个方案`}</span>
+        </div>
         <ul class="domain-grid">
           {g.items.map((d) => (
-            <li class={`domain-card${d.clickable ? '' : ' is-readonly'}`} data-status={d.filter}>
+            <li class={`domain-card${d.clickable ? '' : ' is-readonly'}`} data-status={d.filter} data-domain-id={d.id}>
               <div class="card-inner">
-                <a class="card-hit" href={d.href}>
-                  {d.shot ? <span class="thumb-wrap"><img class="thumb" src={d.shot.src} alt={d.shot.alt_en || d.shot.alt} loading="lazy" /></span> : <span class="thumb-wrap thumb-empty" aria-hidden="true"></span>}
-                  <span class="name lines-name">{d.name}</span>
-                  {d.agent ? <span class="agent">{d.agent}</span> : null}
-                  <span class="desc">{d.outcome || d.intro}</span>
-                  {d.faces.length ? (
-                    <span class="faces">{isEn ? 'Faces' : '对外形态'}: {d.faces.map((f: { kind: string }) => f.kind).join(' · ')}</span>
-                  ) : null}
-                  <span class="uses uses-abilities">{isEn ? `${d.abilitiesCount} Abilities · ${d.usesCount} capability domain(s)` : `${d.abilitiesCount} 个 Ability · ${d.usesCount} 个能力域`}</span>
-                  <span class="meta">
-                    <span class={`badge badge-${d.filter}`}>
-                      <span class="dot" aria-hidden="true" />
-                      {d.status[isEn ? 'en' : 'zh']}
-                    </span>
-                    <span class="open">{isEn ? 'Read the solution →' : '看完整方案 →'}</span>
+                <a class="card-main" href={d.lp} data-lp-link data-testid="domain-card-lp">
+                  <span class="thumb-wrap">
+                    <img class="thumb" src={d.cover} alt={`${d.name} ${isEn ? 'solution cover' : '解决方案封面'}`} width="1200" height="675" loading="lazy" />
                   </span>
+                  <span class="card-top">
+                    <span class="name">{d.name}</span>
+                    <span class={`badge badge-${d.filter}`}><span class="dot" aria-hidden="true" />{d.status[isEn ? 'en' : 'zh']}</span>
+                  </span>
+                  <span class="desc">{d.outcome || d.intro}</span>
+                  <span class="facts">
+                    {d.abilities > 0 ? <span><b>{d.abilities}</b> Ability</span> : null}
+                    {d.capabilities > 0 ? <span><b>{d.capabilities}</b> {isEn ? 'capability' : '能力域'}</span> : null}
+                    {d.packs > 0 ? <span><b>{d.packs}</b> Packs</span> : null}
+                    {d.abilities === 0 && d.capabilities === 0 ? <span><b>{d.evidence}</b> {isEn ? 'evidence' : '条证据'}</span> : null}
+                    {d.repos > 0 ? <span><b>{d.repos}</b> {isEn ? 'repos' : '个仓库'}</span> : null}
+                  </span>
+                  <span class="card-tags">
+                    {d.agent ? <span class="tag-agent">{d.agent}</span> : null}
+                    {d.capLabels.slice(0, 2).map((c: string) => <span>{c}</span>)}
+                  </span>
+                  <span class="open">{isEn ? 'Read the landing page (中文) →' : '阅读方案介绍 →'}</span>
                 </a>
-                <div class="facet-cta">
-                  <a href={`https://facet.finddatatech.cloud/#/domains/${encodeURIComponent(d.id)}`} target="_blank" rel="noopener noreferrer">{isEn ? 'Open in FACET' : '在千面查看'} ↗</a>
+                <div class="card-links">
+                  <a class="link-detail" href={d.href}>{isEn ? 'Full structure →' : '完整方案结构 →'}</a>
+                  <a class="link-facet" href={`https://facet.finddatatech.cloud/#/domains/${encodeURIComponent(d.id)}`} target="_blank" rel="noopener noreferrer">{isEn ? 'Open in FACET ↗' : '在千面打开 ↗'}</a>
                 </div>
               </div>
             </li>
@@ -215,95 +269,42 @@ const groups = groupBySolutionFamily({ ...domainsData, domains: hydrated }, solu
 </script>
 
 <style>
-  .page-note {
-    margin: 0 0 24px; padding: 10px 14px; border: 1px solid var(--border);
-    border-radius: 10px; background: var(--bg-soft); color: var(--muted);
-    font-size: 0.88rem; line-height: 1.55;
+  /* ── Hero ─────────────────────────────────────────────────────────── */
+  .catalog-hero {
+    position: relative; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    gap: 30px; align-items: center; margin: 4px 0 18px; padding: 32px 34px;
+    border: 1px solid var(--border-strong); border-radius: 20px; overflow: hidden;
+    background:
+      radial-gradient(ellipse at 86% 18%, rgba(56,225,200,0.14), transparent 56%),
+      radial-gradient(ellipse at 6% 100%, rgba(106,166,255,0.12), transparent 52%),
+      linear-gradient(135deg, rgba(20,31,64,0.9), rgba(11,18,38,0.95));
   }
-  .dd-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 26px; }
-  .dd-filters button {
-    border: 1px solid var(--border); background: transparent; color: var(--muted);
-    border-radius: 999px; padding: 5px 12px; font-size: 0.78rem; cursor: pointer;
-    font-family: var(--mono); letter-spacing: 0.01em; transition: color .15s, border-color .15s, background .15s;
+  .catalog-hero::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.5;
+    background-image: linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size: 42px 42px; mask-image: linear-gradient(110deg, transparent 28%, #000 100%);
   }
-  .dd-filters button:hover { color: var(--text); border-color: var(--border-strong); }
-  .dd-filters button.is-active { border-color: var(--accent); color: var(--accent); background: rgba(56,225,200,0.06); }
+  .hero-copy { position: relative; z-index: 1; min-width: 0; }
+  .hero-eyebrow { margin: 0; font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
+  .hero-copy h1 { margin: 12px 0 14px; font-family: var(--font-display); font-size: clamp(2rem, 3.7vw, 2.75rem); line-height: 1.1; letter-spacing: -0.045em; }
+  .hero-lead { margin: 0; max-width: 54ch; color: var(--muted); font-size: 0.96rem; line-height: 1.8; }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .hero-btn { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border-strong); border-radius: 10px; padding: 10px 15px; color: var(--text); font-size: 0.86rem; font-weight: 600; transition: border-color .15s, filter .15s; }
+  .hero-btn:hover { border-color: var(--accent); text-decoration: none; }
+  .hero-btn-primary { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+  .hero-btn-primary:hover { filter: brightness(1.05); }
+  .hero-proof { display: flex; align-items: center; gap: 8px; margin: 18px 0 0; font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+  .hero-art { position: relative; z-index: 1; height: 248px; min-width: 0; }
+  .hero-art-card { position: absolute; margin: 0; width: 64%; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.2); box-shadow: 0 24px 50px rgba(0,0,0,0.45); background: #0b1630; }
+  .hero-art-card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  .hero-art-0 { left: 0; top: 38px; transform: rotate(-7deg); opacity: 0.92; }
+  .hero-art-1 { left: 20%; top: 6px; z-index: 2; transform: rotate(1deg); }
+  .hero-art-2 { left: 39%; top: 58px; z-index: 1; transform: rotate(7deg); opacity: 0.94; }
+  .hero-art-glow { position: absolute; inset: 12% 6% 10% 10%; z-index: -1; border-radius: 999px; background: rgba(56,225,200,0.18); filter: blur(46px); }
 
-  .domain-groups { display: flex; flex-direction: column; }
-  .domain-groups .domain-group.lines-strip { max-width: none; width: 100%; margin: 0; padding: 0; }
-  .domain-groups .domain-group.lines-strip + .domain-group.lines-strip { margin-top: 40px; }
-  .domain-group h2 { margin: 0 0 4px; }
-  .domain-group .sub { margin: 0 0 16px; color: var(--muted); font-size: 0.9rem; }
-
-  /* Grid that FILLS its row instead of leaving empty tracks (auto-fill on a
-     3-col column left one blank cell whenever a line had 2 cards — the ragged
-     gaps). auto-fit collapses empty tracks; equal-height rows keep cards level. */
-  ul.domain-grid {
-    list-style: none; padding: 0; margin: 0;
-    display: grid; gap: 14px;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    align-items: stretch;
-  }
-  ul.domain-grid .domain-card {
-    display: flex;
-    background: var(--panel); border: 1px solid var(--border);
-    border-radius: 12px; overflow: hidden;
-    transition: border-color .15s, transform .15s;
-  }
-  ul.domain-grid .domain-card:hover { border-color: var(--border-strong); }
-  ul.domain-grid .domain-card.is-readonly { background: var(--bg-soft); }
-  ul.domain-grid .domain-card .card-inner {
-    display: flex; flex-direction: column; gap: 7px;
-    padding: 14px; width: 100%; color: inherit; text-decoration: none;
-  }
-  ul.domain-grid .domain-card .card-inner:hover { text-decoration: none; }
-
-  /* Uniform thumbnail band: fixed aspect so crops never look cut-off or empty;
-     an absent screenshot keeps the same footprint (thumb-empty) so the name
-     baseline stays aligned across the row. */
-  .thumb-wrap {
-    display: block; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden;
-    border: 1px solid var(--border); background: var(--readout-void);
-  }
-  .thumb-wrap.thumb-empty { background:
-    repeating-linear-gradient(45deg, transparent 0 6px, rgba(74,92,168,0.10) 6px 12px); }
-  .thumb-wrap .thumb { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
-
-  ul.domain-grid .domain-card .name { font-weight: 700; font-family: var(--mono); color: var(--text); font-size: 0.98rem; line-height: 1.3; }
-  ul.domain-grid .domain-card .agent { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); }
-  ul.domain-grid .domain-card .desc { color: var(--muted); font-size: 0.9rem; line-height: 1.55; }
-  ul.domain-grid .domain-card .faces,
-  ul.domain-grid .domain-card .uses { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); opacity: 0.85; }
-
-  /* Pin the status row to the card bottom so badges line up across a row even
-     when descriptions differ in length. */
-  ul.domain-grid .domain-card .meta {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
-    margin-top: auto; padding-top: 8px;
-  }
-  ul.domain-grid .domain-card .badge {
-    display: inline-flex; align-items: center; gap: 6px;
-    font-family: var(--mono); font-size: 0.7rem;
-  }
-  ul.domain-grid .domain-card .dot { width: 6px; height: 6px; border-radius: 999px; background: var(--muted); }
-  .badge-available .dot { background: var(--accent); }
-  .badge-login .dot { background: var(--accent-2, #6aa6ff); }
-  .badge-stale .dot { background: var(--muted); }
-  .badge-internal .dot { background: var(--muted); }
-  ul.domain-grid .domain-card .open { font-family: var(--mono); font-size: 0.74rem; color: var(--accent-2, #6aa6ff); margin-left: auto; }
-
-  @media (max-width: 560px) {
-    ul.domain-grid { grid-template-columns: 1fr; }
-  }
-  ul.domain-grid .domain-card .card-hit { display: flex; flex-direction: column; gap: 7px; color: inherit; text-decoration: none; flex: 1; }
-  ul.domain-grid .domain-card .card-hit:hover { text-decoration: none; }
-  ul.domain-grid .domain-card .uses-abilities { color: var(--accent); opacity: 1; }
-  ul.domain-grid .domain-card .facet-cta { margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--border); }
-  ul.domain-grid .domain-card .facet-cta a { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); text-decoration: none; }
-  ul.domain-grid .domain-card .facet-cta a:hover { text-decoration: underline; }
-
-  .catalog-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin: 0 0 18px; padding: 16px 18px; border: 1px solid var(--border-strong); border-radius: 14px; background: linear-gradient(135deg, rgba(56,225,200,0.07), transparent 55%), var(--panel); }
-  .catalog-stats { display: flex; flex-wrap: wrap; gap: 12px 30px; align-items: baseline; }
+  /* ── Summary / coverage ──────────────────────────────────────────── */
+  .catalog-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin: 0 0 14px; padding: 15px 18px; border: 1px solid var(--border-strong); border-radius: 14px; background: linear-gradient(135deg, rgba(56,225,200,0.06), transparent 55%), var(--panel); }
+  .catalog-stats { display: flex; flex-wrap: wrap; gap: 10px 30px; align-items: baseline; }
   .catalog-stats div { display: flex; align-items: baseline; gap: 6px; }
   .catalog-stats b { font-size: 1.5rem; line-height: 1; color: var(--accent); letter-spacing: -0.03em; }
   .catalog-stats span { color: var(--muted); font-size: 0.8rem; }
@@ -312,29 +313,87 @@ const groups = groupBySolutionFamily({ ...domainsData, domains: hydrated }, solu
   .catalog-link-primary { background: var(--accent); color: var(--accent-ink); }
   .catalog-link-ghost { border: 1px solid var(--border-strong); color: var(--text); font-weight: 500; }
   .catalog-link-primary:hover, .catalog-link-ghost:hover { text-decoration: none; filter: brightness(1.05); }
+
+  .coverage-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 1px; margin: 0 0 14px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--border); }
+  .coverage-row { display: flex; flex-direction: column; gap: 7px; min-width: 0; padding: 11px 13px; background: var(--bg-soft); }
+  .coverage-label { font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .coverage-value { display: inline-flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 1rem; line-height: 1; color: var(--text); letter-spacing: -0.02em; }
+  .coverage-row.real-run .mint-dot { display: inline-block; width: 6px; height: 6px; border-radius: 999px; background: var(--accent); flex-shrink: 0; }
+
+  .page-note { margin: 0 0 22px; padding: 10px 14px; border: 1px dashed var(--border-strong); border-radius: 10px; background: transparent; color: var(--muted); font-size: 0.82rem; line-height: 1.65; }
+
+  /* ── Filter bar ──────────────────────────────────────────────────── */
+  .filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 26px; }
+  .dd-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+  .dd-filters button { border: 1px solid var(--border); background: transparent; color: var(--muted); border-radius: 999px; padding: 5px 12px; font-size: 0.78rem; cursor: pointer; font-family: var(--mono); letter-spacing: 0.01em; transition: color .15s, border-color .15s, background .15s; }
+  .dd-filters button:hover { color: var(--text); border-color: var(--border-strong); }
+  .dd-filters button.is-active { border-color: var(--accent); color: var(--accent); background: rgba(56,225,200,0.06); }
+  .filter-summary { margin-left: auto; font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+
+  /* ── Family groups ───────────────────────────────────────────────── */
+  .domain-groups { display: flex; flex-direction: column; }
+  .domain-group + .domain-group { margin-top: 42px; }
+  .group-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; margin: 0 0 16px; padding-bottom: 11px; border-bottom: 1px solid var(--border); }
+  .group-no { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); }
+  .group-head h2 { margin: 0; font-family: var(--font-display); font-size: 1.18rem; line-height: 1.2; letter-spacing: -0.02em; }
+  .group-en { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.04em; color: var(--muted); }
+  .group-count { margin-left: auto; font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+
+  /* Fixed 3-column grid: every card has the same width across families, no
+     stretched cards when a family has only one or two solutions. */
+  ul.domain-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+  ul.domain-grid .domain-card { display: flex; min-width: 0; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; transition: border-color .15s, transform .15s, box-shadow .15s; }
+  ul.domain-grid .domain-card:hover { border-color: var(--border-strong); transform: translateY(-2px); box-shadow: 0 18px 36px rgba(0,0,0,0.28); }
+  ul.domain-grid .domain-card.is-readonly { background: var(--bg-soft); }
+  ul.domain-grid .domain-card .card-inner { display: flex; flex-direction: column; width: 100%; min-width: 0; }
+  ul.domain-grid .domain-card .card-main { display: flex; flex-direction: column; gap: 10px; flex: 1; padding: 13px 14px 11px; color: inherit; text-decoration: none; min-width: 0; }
+  ul.domain-grid .domain-card .card-main:hover { text-decoration: none; }
+
+  .thumb-wrap { display: block; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--readout-void); }
+  .thumb-wrap .thumb { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s ease; }
+  ul.domain-grid .domain-card:hover .thumb-wrap .thumb { transform: scale(1.025); }
+
+  .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; min-width: 0; }
+  ul.domain-grid .domain-card .name { min-width: 0; font-family: var(--font-display); font-weight: 700; color: var(--text); font-size: 1.04rem; line-height: 1.32; letter-spacing: -0.02em; }
+  .badge { flex: none; display: inline-flex; align-items: center; gap: 5px; margin-top: 2px; font-family: var(--mono); font-size: 0.66rem; color: var(--muted); white-space: nowrap; }
+  ul.domain-grid .domain-card .dot { width: 6px; height: 6px; border-radius: 999px; background: var(--muted); }
+  .badge-available { color: var(--accent); }
+  .badge-available .dot { background: var(--accent); }
+  .badge-login { color: var(--accent-2, #6aa6ff); }
+  .badge-login .dot { background: var(--accent-2, #6aa6ff); }
+
+  ul.domain-grid .domain-card .desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--muted); font-size: 0.85rem; line-height: 1.62; min-height: 2.75em; }
+  ul.domain-grid .domain-card .facts { display: flex; flex-wrap: wrap; gap: 5px 12px; font-family: var(--mono); font-size: 0.68rem; color: var(--muted); }
+  ul.domain-grid .domain-card .facts b { color: var(--accent); font-size: 0.8rem; font-weight: 600; }
+  ul.domain-grid .domain-card .card-tags { display: flex; flex-wrap: wrap; gap: 5px; min-height: 0; }
+  ul.domain-grid .domain-card .card-tags span { border-radius: 5px; background: rgba(255,255,255,0.045); padding: 2px 6px; color: var(--muted); font-size: 0.68rem; line-height: 1.5; }
+  ul.domain-grid .domain-card .card-tags .tag-agent { color: var(--accent); background: rgba(56,225,200,0.07); font-family: var(--mono); }
+  ul.domain-grid .domain-card .open { margin-top: auto; padding-top: 4px; font-family: var(--mono); font-size: 0.74rem; color: var(--accent); }
+  ul.domain-grid .domain-card .card-links { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px 12px; border-top: 1px solid var(--border); }
+  ul.domain-grid .domain-card .card-links a { font-family: var(--mono); font-size: 0.7rem; text-decoration: none; }
+  ul.domain-grid .domain-card .card-links a:hover { text-decoration: underline; }
+  ul.domain-grid .domain-card .link-detail { color: var(--muted); }
+  ul.domain-grid .domain-card .link-detail:hover { color: var(--text); }
+  ul.domain-grid .domain-card .link-facet { color: var(--accent-2, #6aa6ff); }
+
+  @media (max-width: 960px) {
+    ul.domain-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .catalog-hero { grid-template-columns: 1fr; gap: 22px; padding: 28px; }
+    .hero-art { order: 2; height: 214px; max-width: 520px; width: 100%; margin: 0 auto; }
+    .hero-lead { max-width: 68ch; }
+  }
   @media (max-width: 640px) {
-    .catalog-stats { gap: 10px 18px; }
+    .catalog-hero { padding: 22px 18px; border-radius: 16px; }
+    .hero-art { height: 168px; }
+    .hero-art-card { width: 66%; }
+    .catalog-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 12px 18px; }
     .catalog-stats b { font-size: 1.25rem; }
     .catalog-links { width: 100%; }
     .catalog-link-primary, .catalog-link-ghost { flex: 1 1 auto; justify-content: center; }
-  }
-
-  /* Coverage stats — compact row above filters, mono numbers, one mint accent */
-  .coverage-stats {
-    display: flex; flex-wrap: wrap; gap: 16px; align-items: center;
-    margin: 0 0 20px; padding: 10px 14px; border: 1px solid var(--border);
-    border-radius: 10px; background: var(--bg-soft); color: var(--muted);
-    font-size: 0.82rem; line-height: 1.5;
-  }
-  .coverage-row { display: inline-flex; align-items: center; gap: 6px; }
-  .coverage-label { font-size: 0.82rem; color: var(--muted); }
-  .coverage-value { font-family: var(--mono); color: var(--text); }
-  .coverage-row.real-run .mint-dot {
-    width: 7px; height: 7px; border-radius: 999px; background: var(--accent);
-    flex-shrink: 0; margin-left: 4px;
-  }
-  @media (max-width: 560px) {
-    .coverage-stats { gap: 10px; font-size: 0.78rem; }
-    .coverage-label { font-size: 0.78rem; }
+    .coverage-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .coverage-row:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .filter-summary { margin-left: 0; width: 100%; }
+    ul.domain-grid { grid-template-columns: 1fr; }
+    .domain-group + .domain-group { margin-top: 34px; }
   }
 </style>

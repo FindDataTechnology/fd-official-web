@@ -1,5 +1,5 @@
 // Gate: every solution detail page renders the eight-section public template.
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
@@ -27,6 +27,17 @@ if (!template.includes('data-solution-section="abilities"')) issues.push('Domain
 for (const s of catalog.solutions) {
   if (!s.related?.repos?.length) issues.push(`${s.id}: open-source repos missing`);
   if (!s.evidence?.some((e) => e.kind === 'probe')) issues.push(`${s.id}: probe evidence missing`);
+}
+// Landing pages + covers must be reachable from every catalog surface.
+const grid = readFileSync(resolve(ROOT, 'src/components/DomainGrid.astro'), 'utf8');
+const lpTemplate = readFileSync(resolve(ROOT, 'src/pages/zh/lp/[id].astro'), 'utf8');
+if (!grid.includes('domain-covers/')) issues.push('DomainGrid cards must render /domain-covers/<id>.svg thumbnails');
+if (!grid.includes('href={d.lp}') || !grid.includes('data-lp-link')) issues.push('DomainGrid cards must link their landing page');
+if (!solutionPage.includes('domain-covers/')) issues.push('solution catalog cards must render cover thumbnails');
+if (!solutionPage.includes('`lp/${s.id}`')) issues.push('solution catalog cards must link /zh/lp/<id>/');
+if (!lpTemplate.includes('domain-covers/${solution.id}.svg')) issues.push('landing page hero must render the solution cover');
+for (const s of catalog.solutions) {
+  if (!existsSync(resolve(ROOT, 'public/domain-covers', `${s.id}.svg`))) issues.push(`${s.id}: missing public/domain-covers/${s.id}.svg`);
 }
 if (issues.length) {
   console.error('[solution-sections] FAIL:\n  ' + issues.join('\n  '));

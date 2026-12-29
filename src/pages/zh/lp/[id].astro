@@ -51,27 +51,33 @@ const statusClass = solution.status === 'available' ? 'lp-status-ok' : 'lp-statu
     </nav>
 
     <section class="lp-hero" data-lp-section="hero">
-      <div class="lp-hero-main">
-        <p class="lp-eyebrow">FINDATA · {familyName} · SOLUTION LANDING</p>
-        <div class="lp-title-row">
-          <h1>{name}</h1>
-          <span class={`lp-status ${statusClass}`}>{statusLabel}</span>
+      <div class="lp-hero-grid">
+        <div class="lp-hero-main">
+          <p class="lp-eyebrow">FINDATA · {familyName} · SOLUTION LANDING</p>
+          <div class="lp-title-row">
+            <h1>{name}</h1>
+            <span class={`lp-status ${statusClass}`}>{statusLabel}</span>
+          </div>
+          <p class="lp-oneliner">{oneLiner}</p>
+          <p class="lp-mission">寻数让个人和组织从现在开始构建自己的多智能体协同体系。这套方案不是孤立的功能页，而是一套可组合、可验证、可长期演进的智能体体系中的一块拼图。</p>
+          <div class="lp-cta">
+            <a class="lp-btn lp-btn-primary" href={primaryHref} target="_blank" rel="noopener noreferrer" data-lp-link>在千面打开现场试 ↗</a>
+            <a class="lp-btn" href={detailHref}>查看完整方案结构 →</a>
+            <a class="lp-btn lp-btn-quiet" href="/solution/#catalog">浏览全部方案</a>
+          </div>
         </div>
-        <p class="lp-oneliner">{oneLiner}</p>
-        <p class="lp-mission">寻数让个人和组织从现在开始构建自己的多智能体协同体系。这套方案不是孤立的功能页，而是一套可组合、可验证、可长期演进的智能体体系中的一块拼图。</p>
-        <div class="lp-cta">
-          <a class="lp-btn lp-btn-primary" href={primaryHref} target="_blank" rel="noopener noreferrer" data-lp-link>在千面打开现场试 ↗</a>
-          <a class="lp-btn" href={detailHref}>查看完整方案结构 →</a>
-          <a class="lp-btn lp-btn-quiet" href="/solution/#catalog">浏览全部方案</a>
-        </div>
-        <dl class="lp-stats" data-testid="lp-stats">
-          <div><dt>{counts.abilities ?? abilities.length}</dt><dd>已登记 Ability</dd></div>
-          <div><dt>{counts.capabilities ?? capabilities.length}</dt><dd>能力域</dd></div>
-          <div><dt>{counts.packs ?? 0}</dt><dd>Packs</dd></div>
-          <div><dt>{counts.evidence ?? evidence.length}</dt><dd>可核对证据</dd></div>
-          <div><dt>{counts.repos ?? solution.related?.repos?.length ?? 0}</dt><dd>开源仓库</dd></div>
-        </dl>
+        <figure class="lp-hero-art">
+          <img src={`/domain-covers/${solution.id}.svg`} alt={`${name} 解决方案封面`} width="1200" height="675" loading="eager" data-testid="lp-cover" />
+          <figcaption><span>FINDATA</span><span>千面 FACET · SOLUTION COVER</span></figcaption>
+        </figure>
       </div>
+      <dl class="lp-stats" data-testid="lp-stats">
+        <div><dt>{counts.abilities ?? abilities.length}</dt><dd>已登记 Ability</dd></div>
+        <div><dt>{counts.capabilities ?? capabilities.length}</dt><dd>能力域</dd></div>
+        <div><dt>{counts.packs ?? 0}</dt><dd>Packs</dd></div>
+        <div><dt>{counts.evidence ?? evidence.length}</dt><dd>可核对证据</dd></div>
+        <div><dt>{counts.repos ?? solution.related?.repos?.length ?? 0}</dt><dd>开源仓库</dd></div>
+      </dl>
     </section>
 
     <section class="lp-section lp-two-col" data-lp-section="problem">
@@ -243,7 +249,13 @@ const statusClass = solution.status === 'available' ? 'lp-status-ok' : 'lp-statu
   .lp-crumb { display: flex; flex-wrap: wrap; gap: 8px; padding: 18px 0 0; font-family: var(--mono); font-size: 0.74rem; color: var(--muted); }
   .lp-crumb a { color: var(--muted); }
   .lp-crumb a:hover { color: var(--accent); }
-  .lp-hero { padding: 26px 0 36px; border-bottom: 1px solid var(--border); }
+  .lp-hero { padding: 24px 0 34px; border-bottom: 1px solid var(--border); }
+  .lp-hero-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 34px; align-items: center; }
+  .lp-hero-main { min-width: 0; }
+  .lp-hero-art { position: relative; margin: 0; min-width: 0; padding: 8px; border: 1px solid var(--border-strong); border-radius: 18px; background: linear-gradient(145deg, rgba(56,225,200,0.10), rgba(106,166,255,0.07) 55%, rgba(11,18,38,0.8)); box-shadow: 0 24px 60px rgba(0,0,0,0.36); }
+  .lp-hero-art img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 11px; border: 1px solid rgba(255,255,255,0.12); }
+  .lp-hero-art figcaption { display: flex; justify-content: space-between; gap: 10px; padding: 9px 4px 2px; font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.08em; color: var(--muted); }
+  .lp-hero-art figcaption span:first-child { color: var(--accent); }
   .lp-eyebrow, .lp-kicker { margin: 0; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
   .lp-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 14px; }
   .lp-hero h1 { margin: 0; font-family: var(--font-display); font-size: clamp(2rem, 4.6vw, 3.35rem); line-height: 1.12; letter-spacing: -0.045em; }
@@ -258,7 +270,7 @@ const statusClass = solution.status === 'available' ? 'lp-status-ok' : 'lp-statu
   .lp-btn-primary:hover { filter: brightness(1.05); }
   .lp-btn-quiet { border-color: transparent; color: var(--muted); font-weight: 400; }
   .lp-btn-quiet:hover { color: var(--accent); border-color: transparent; }
-  .lp-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; margin: 30px 0 0; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--border); }
+  .lp-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; margin: 28px 0 0; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--border); }
   .lp-stats div { background: var(--panel); padding: 14px 16px; }
   .lp-stats dt { font-family: var(--mono); font-size: 1.6rem; line-height: 1; letter-spacing: -0.04em; }
   .lp-stats dd { margin: 7px 0 0; color: var(--muted); font-size: 0.76rem; }
@@ -327,6 +339,8 @@ const statusClass = solution.status === 'available' ? 'lp-status-ok' : 'lp-statu
   .lp-closing-sub { margin: 14px 0 0; max-width: 64ch; color: var(--muted); font-size: 0.9rem; line-height: 1.8; }
 
   @media (max-width: 900px) {
+    .lp-hero-grid { grid-template-columns: 1fr; gap: 22px; }
+    .lp-hero-art { max-width: 560px; width: 100%; }
     .lp-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .lp-two-col { grid-template-columns: 1fr; gap: 18px; }
     .lp-layer:nth-child(n) { margin-left: 0; }
@@ -335,6 +349,7 @@ const statusClass = solution.status === 'available' ? 'lp-status-ok' : 'lp-statu
   @media (max-width: 600px) {
     .lp-hero { padding-top: 20px; }
     .lp-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lp-stats div:last-child:nth-child(odd) { grid-column: 1 / -1; }
     .lp-section { padding-top: 38px; }
     .lp-closing { padding: 24px 20px; }
   }
