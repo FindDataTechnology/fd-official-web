@@ -1,6 +1,9 @@
 ---
 import { t } from '../i18n';
 import { getRelativeLocaleUrl } from 'astro:i18n';
+// Self-contained pages: EdgeOne 522s on fresh asset misses can otherwise leave
+// a page unstyled when /global.css is fetched separately.
+import globalCss from '../../public/global.css?raw';
 
 interface Props {
   locale: string;
@@ -70,7 +73,7 @@ const ghPath =
     {alternates?.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
     {noindex ? <meta name="robots" content="noindex, nofollow" /> : null}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="stylesheet" href="/global.css" />
+    <style is:inline set:html={globalCss}></style>
   </head>
   <body>
     <header class="site">

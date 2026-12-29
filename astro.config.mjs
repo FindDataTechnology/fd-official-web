@@ -12,6 +12,10 @@ export default defineConfig({
   adapter: node({ mode: 'standalone' }),
   // ponytail: site feeds canonical/sitemap URLs; live post-HTTPS domain (cutover 2026-08-21)
   site: 'https://www.finddatatech.cloud',
+  // EdgeOne can 522 on fresh external asset misses and holds HTML longer than
+  // origin max-age; inline CSS makes each HTML self-contained so a stale/failed
+  // hashed CSS request can never leave a page unstyled.
+  build: { inlineStylesheets: 'always' },
   i18n: {
     locales: ['en', 'zh'],
     defaultLocale: 'en',
