@@ -4,6 +4,7 @@
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { t } from '../i18n';
 import domainsData from '../data/domains.json';
+import solutionCatalog from '../data/solution-catalog.json';
 import DomainDemo from './DomainDemo.astro';
 import { cardEvidenceState } from '../lib/evidenceFilter';
 
@@ -14,6 +15,12 @@ interface Props {
 const { locale, domain: d } = Astro.props;
 const isEn = locale === 'en';
 const pick = (zh?: string, en?: string) => (isEn ? en || zh || '' : zh || '');
+const pickLoc = (pair?: { zh?: string; en?: string }) => (pair ? pick(pair.zh, pair.en) : '');
+const solutionById = new Map<string, any>((solutionCatalog.solutions as any[]).map((s) => [s.id, s]));
+const sol: any = solutionById.get(d.id) ?? null;
+const solutionEvidence: any[] = sol?.evidence ?? [];
+const solutionRepos: string[] = sol?.related?.repos ?? [];
+const solutionRelated = (sol?.related?.solutions ?? []).map((id: string) => solutionById.get(id)).filter(Boolean) as any[];
 const pretty = (v: unknown) => {
   const t = String(v ?? '');
   try { return JSON.stringify(JSON.parse(t), null, 2); } catch { return t; }
@@ -45,6 +52,7 @@ const L = isEn
       toolHint: 'This is an agent-callable tool face; the one-line request above is the fastest check.',
       ask: 'Send this', run: 'A real run', seeTutorial: 'See the walkthrough', noRun: 'Capability summary',
       distinct: 'What is different', solves: 'What it solves', evidence: 'Evidence', uses: 'Capability domains it uses', noFace: 'No standalone front door — reachable through the entry points below.',
+      evidenceTitle: 'Verifiable evidence', evidenceSource: 'Source', evidenceScope: 'Scope', openSource: 'Open source & code', repoOrg: 'FindDataTechnology on GitHub', noRepos: 'No public repository is claimed for this solution yet.', relatedTitle: 'Related solutions', allSolutions: 'All solutions',
     }
   : {
       back: '全部领域方案', problem: '要解决的问题', audience: '适合谁',
@@ -62,6 +70,7 @@ const L = isEn
       toolHint: '这是给 agent 调用的工具面；上面那句请求是最快的验证。',
       ask: '发这句话', run: '一次真实运行', seeTutorial: '看完整走法', noRun: '能力摘要',
       distinct: '不同之处', solves: '它解决什么', evidence: '证据', uses: '用到的能力域', noFace: '没有独立门脸——通过下面的入口可达。',
+      evidenceTitle: '可核对证据', evidenceSource: '来源', evidenceScope: '范围', openSource: '开源与代码', repoOrg: 'GitHub · FindDataTechnology', noRepos: '该方案暂未声明公开仓库。', relatedTitle: '相关方案与下一步', allSolutions: '全部领域方案',
     };
 const cls = cardEvidenceState(d as any);
 const access = d.access as string | undefined;
@@ -111,14 +120,21 @@ const uses: string[] = d.uses ?? [];
 const capById = new Map<string, any>(((domainsData as any).capabilities ?? []).map((c: any) => [c.id, c]));
 const usedCaps = uses.map((id) => capById.get(id)).filter(Boolean);
 const usesReason: { zh?: string; en?: string } | null = dossier?.uses_reason ?? null;
+const catalogEntries: any[] = (sol?.entries ?? []).filter((e: any) => e?.url?.startsWith('http') && !e.url.includes(`/domains/${d.id}`));
+const entryList = [
+  ...faces.map((f) => ({ kind: f.kind, url: f.url, verified_at: f.verified_at, label: faceLabel(f.kind) })),
+  ...catalogEntries.filter((e: any) => !faces.some((f) => f.url === e.url)).map((e: any) => ({
+    kind: e.kind, url: e.url, verified_at: '', label: pickLoc(e.label) || e.kind,
+  })),
+];
 const distinct = d.distinct ? pick(d.distinct.zh, d.distinct.en) : '';
 const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; evidence_en?: string }[] = d.solves ?? [];
 ---
 
-<article class="domain-detail">
+<article class="domain-detail" data-solution-id={d.id} data-catalog-generated-at={sol ? "present" : "missing"}>
   <p class="dd-back"><a href={home}>← {L.back}</a> · {lineLabel}</p>
 
-  <section class="dd-hero">
+  <section class="dd-hero" data-solution-section="value">
     <div class="dd-hero-copy">
       <h1 class="page">{pick(d.label, d.label_en)}</h1>
       <p class="page-sub">{pick(d.tagline, d.tagline_en)}</p>
@@ -156,7 +172,7 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
     </aside>
   </section>
 
-  {dossier?.problem ? <p class="dd-lead">{pick(dossier.problem, dossier.problem_en)}</p> : null}
+  {dossier?.problem ? <p class="dd-lead" data-solution-section="problem">{pick(dossier.problem, dossier.problem_en)}</p> : null}
 
   <div class="dd-core">
   {dossier?.audience ? (
@@ -184,7 +200,7 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
       正因此判红。这里按载荷原样渲染，不做二次派生：SPA 的「三步解法」是带 evidence 的
       另一种形状，两者不是同一段。 */}
   {dossier?.how_it_works?.length ? (
-    <section class="dd-block dd-how-block">
+    <section class="dd-block dd-how-block" data-solution-section="approach">
       <h2>{L.how}</h2>
       <ol class="dd-how-list">
         {dossier.how_it_works.map((s2: any) => <li>{pick(s2.zh, s2.en)}</li>)}
@@ -214,14 +230,14 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
 
   <div class="dd-support">
   {dossier?.boundaries?.length ? (
-    <section class="dd-block dd-boundaries">
+    <section class="dd-block dd-boundaries" data-solution-section="boundaries">
       <h2>{L.boundaries}</h2>
       <ul class="dd-bounds">
         {dossier.boundaries.map((b: any) => <li>{pick(b.zh, b.en)}</li>)}
       </ul>
     </section>
   ) : (
-    <section class="dd-block dd-boundaries" data-testid="domain-empty-boundaries">
+    <section class="dd-block dd-boundaries" data-testid="domain-empty-boundaries" data-solution-section="boundaries">
       <h2>{L.boundaries}</h2>
       <p>{isEn ? 'Boundaries have not been registered yet; do not infer limits from this absence.' : '尚未登记明确边界；不要据此推断没有限制。'}</p>
     </section>
@@ -266,14 +282,14 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
     </section>
   )}
 
-  <section class="dd-block dd-entry">
+  <section class="dd-block dd-entry" data-solution-section="entries">
     <h2>{L.entry}</h2>
-    {faces.length ? (
+    {entryList.length ? (
       <ul class="dd-faces">
-        {faces.map((f) => (
+        {entryList.map((f) => (
           <li>
-            <span class="dd-face-kind">{faceLabel(f.kind)}</span>
-            <a class="dd-open" href={f.url} target="_blank" rel="noopener noreferrer">{f.url.replace(/^https?:\/\//, '')} ↗</a>
+            <span class="dd-face-kind">{f.kind}</span>
+            <a class="dd-open" href={f.url} target="_blank" rel="noopener noreferrer">{f.label && f.label !== f.kind ? `${f.label} · ` : ''}{f.url.replace(/^https?:\/\//, '')} ↗</a>
             {f.verified_at ? <span class="dd-face-verified">{L.lastVerified}: {f.verified_at}</span> : null}
           </li>
         ))}
@@ -289,6 +305,37 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
     ) : (
       <p data-testid="domain-empty-faces">{L.noFace}</p>
     )}
+  </section>
+
+  <section class="dd-block dd-evidence" data-solution-section="evidence">
+    <h2>{L.evidenceTitle}</h2>
+    {solutionEvidence.length ? (
+      <ul class="dd-evidence-list">
+        {solutionEvidence.map((ev) => (
+          <li>
+            <span class="dd-evidence-kind">{ev.kind}</span>
+            <p>{pickLoc(ev.summary)}</p>
+            <p class="dd-evidence-meta">{ev.asOf ? String(ev.asOf).slice(0, 10) : ''}{ev.source ? ` · ${L.evidenceSource}: ${ev.source}` : ''}{ev.scope ? ` · ${L.evidenceScope}: ${ev.scope}` : ''}{ev.url ? <> · <a href={ev.url} target="_blank" rel="noopener noreferrer">{ev.url.replace(/^https?:\/\//, '')} ↗</a></> : null}</p>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p data-testid="domain-empty-evidence">{isEn ? 'No verifiable evidence has been recorded yet; do not infer claims from this absence.' : '尚未登记可核对证据；不要据此推断能力不存在。'}</p>
+    )}
+  </section>
+
+  <section class="dd-block dd-open-source" data-solution-section="open-source">
+    <h2>{L.openSource}</h2>
+    {solutionRepos.length ? (
+      <ul class="dd-repos">
+        {solutionRepos.map((repo) => (
+          <li><a href={`https://github.com/FindDataTechnology/${repo}`} target="_blank" rel="noopener noreferrer">{repo} ↗</a></li>
+        ))}
+      </ul>
+    ) : (
+      <p>{L.noRepos}</p>
+    )}
+    <p class="dd-repo-org"><a href="https://github.com/FindDataTechnology" target="_blank" rel="noopener noreferrer">{L.repoOrg} ↗</a></p>
   </section>
 
   {distinct ? (
@@ -330,14 +377,15 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
     </section>
   ) : null}
 
-  {siblings.length ? (
-    <section class="dd-block dd-related-block">
-      <h2>{L.related}</h2>
-      <p class="dd-related">
-        {siblings.map((s: any) => <a href={getRelativeLocaleUrl(locale, `domains/${s.id}`)}>{pick(s.label, s.label_en)}</a>)}
-      </p>
-    </section>
-  ) : null}
+  <section class="dd-block dd-related-block" data-solution-section="related">
+    <h2>{L.relatedTitle}</h2>
+    <p class="dd-related">
+      {(solutionRelated.length ? solutionRelated : siblings).map((s: any) => (
+        <a href={getRelativeLocaleUrl(locale, `domains/${s.id}`)}>{pickLoc(s.names) || pick(s.label, s.label_en)}</a>
+      ))}
+      <a href={getRelativeLocaleUrl(locale, 'domains')}>{L.allSolutions}</a>
+    </p>
+  </section>
   </div>
 </article>
 
@@ -353,6 +401,20 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
       else done();
     });
   });
+  (function () {
+    var keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+    var params = new URLSearchParams(window.location.search);
+    var carry = {};
+    keys.forEach(function (k) { var v = params.get(k); if (v) carry[k] = v; });
+    if (!Object.keys(carry).length) return;
+    document.querySelectorAll('a.dd-open[href]').forEach(function (a) {
+      try {
+        var u = new URL(a.getAttribute('href'), window.location.origin);
+        Object.keys(carry).forEach(function (k) { if (!u.searchParams.has(k)) u.searchParams.set(k, carry[k]); });
+        a.setAttribute('href', u.toString());
+      } catch (e) {}
+    });
+  })();
 </script>
 
 <style>
@@ -480,4 +542,14 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
     .dd-hero-copy h1 { font-size: 1.85rem; }
     .dd-bubble { max-width: 100%; }
   }
+  .dd-evidence, .dd-open-source { grid-column: span 12; }
+  .dd-evidence-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px; }
+  .dd-evidence-list li { border-top: 1px solid var(--border); padding-top: 12px; }
+  .dd-evidence-kind { font-family: var(--mono); font-size: 0.68rem; text-transform: uppercase; color: var(--accent-2); }
+  .dd-evidence-list p { margin: 6px 0 0; font-size: 0.92rem; line-height: 1.65; }
+  .dd-evidence-meta { color: var(--muted); font-family: var(--mono); font-size: 0.7rem; }
+  .dd-repos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+  .dd-repos a { font-family: var(--mono); font-size: 0.84rem; color: var(--accent); }
+  .dd-repo-org { margin: 12px 0 0; font-family: var(--mono); font-size: 0.78rem; }
+  .dd-repo-org a { color: var(--muted); }
 </style>

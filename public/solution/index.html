@@ -77,6 +77,15 @@
     section{padding:18px 0 4px;break-inside:avoid-page}
     .figure svg{min-width:0}
   }
+
+  .sol-catalog { display: grid; gap: 18px; margin-top: 18px; }
+  .sol-family h3 { margin: 0 0 8px; font-size: 1.05rem; }
+  .sol-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  .sol-card { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid #e5e7eb; border-radius: 10px; text-decoration: none; color: inherit; background: #fff; }
+  .sol-card:hover { border-color: #2563eb; }
+  .sol-card b { font-size: 0.98rem; }
+  .sol-card span { color: #4b5563; font-size: 0.86rem; line-height: 1.55; }
+  .sol-card small { color: #2563eb; font-size: 0.78rem; }
 </style>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 </head>
@@ -90,7 +99,7 @@
 </header>
 
 <nav class="anchors"><div class="wrap">
-  <a href="#idea">① 理念</a><a href="#arch">② 架构</a><a href="#evidence">③ 实证</a><a href="#scenes">④ 场景</a><a href="#trial">⑤ 试用</a>
+  <a href="#idea">① 理念</a><a href="#arch">② 架构</a><a href="#evidence">③ 实证</a><a href="#scenes">④ 场景</a><a href="#trial">⑤ 试用</a><a href="#catalog">⑥ 方案目录</a>
 </div></nav>
 
 <main class="wrap">
@@ -255,11 +264,69 @@
   <p class="muted">演示账号、入口与试走路径详见《演示指南》（本包交付物 ❸）；视频演示（主片 + 两条辅片）见演示包。</p>
 </section>
 
+<section id="catalog">
+  <h2><span class="no">六、</span>领域解决方案目录：17 个方案 · 8 大业务族</h2>
+  <p>按业务问题组织，不按旧产品线导览。每个方案详情页给出可运行入口、可核对证据、开源代码与能力边界；机器可读目录见 <a href="/solution-catalog.json">/solution-catalog.json</a>。来自投放的链接参数会随方案入口继续透传。</p>
+  <div class="sol-catalog">
+<div class="sol-family"><h3>平台入口 <span class="muted">· 3 个方案</span></h3><div class="sol-grid">
+<a class="sol-card" data-solution-id="facet" data-campaign-key="solution-facet" href="/zh/domains/facet"><b>千面（FACET · 方案与能力目录）</b><span>智能体团队、Packs 与能力目录</span><small>查看方案 →</small></a>
+<a class="sol-card" data-solution-id="wanxing" data-campaign-key="solution-wanxing" href="/zh/domains/wanxing"><b>万星（Constellation · Agent 云端平台）</b><span>让 Agent 部署到云端、持续运行并与人和其他 Agent 交互</span><small>查看方案 →</small></a>
+<a class="sol-card" data-solution-id="yizuo-platform" data-campaign-key="solution-yizuo-platform" href="/zh/domains/yizuo-platform"><b>壹座（Base · 开源执行底座）</b><span>开源的执行底座：构建自己的 Harness（内部试用）</span><small>查看方案 →</small></a>
+</div></div>
+<div class="sol-family"><h3>交易与投研 <span class="muted">· 2 个方案</span></h3><div class="sol-grid">
+<a class="sol-card" data-solution-id="investment-research" data-campaign-key="solution-investment-research" href="/zh/domains/investment-research"><b>投研与商业分析（数据/看板/MCP）</b><span>数据系列、商业分析与策略事件，一句话问到真实数据行</span><small>查看方案 →</small></a>
+<a class="sol-card" data-solution-id="securities-trading" data-campaign-key="solution-securities-trading" href="/zh/domains/securities-trading"><b>证券交易（模拟盘/量化）</b><span>模拟盘下单即成交，量化计算口径可查</span><small>查看方案 →</small></a>
+</div></div>
+<div class="sol-family"><h3>数据流与数据资产 <span class="muted">· 1 个方案</span></h3><div class="sol-grid">
+<a class="sol-card" data-solution-id="data-ontology" data-campaign-key="solution-data-ontology" href="/zh/domains/data-ontology"><b>数据本体（ontology / legal KG）</b><span>数据本体与法律 KG：实体、关系与引证可机读查询</span><small>查看方案 →</small></a>
+</div></div>
+<div class="sol-family"><h3>ERP 与企业运营 <span class="muted">· 2 个方案</span></h3><div class="sol-grid">
+<a class="sol-card" data-solution-id="erp" data-campaign-key="solution-erp" href="/zh/domains/erp"><b>ERP（店面/订单/账本）</b><span>复式账本内核 + 行业模板，订单·收款·库存三方可对账</span><small>查看方案 →</small></a>
+<a class="sol-card" data-solution-id="ecommerce" data-campaign-key="solution-ecommerce" href="/zh/domains/ecommerce"><b>电商（店面）</b><span>匿名可读、可下单的自有店面：商品、付款指引与查单</span><small>查看方案 →</small></a>
+</div></div>
+<div class="sol-family"><h3>法律与政务 <span class="muted">· 4 个方案</span></h3><div class="sol-grid">
+<a class="sol-card" data-solution-id="serious-text" data-campaign-key="solution-serious-text" href="/zh/domains/serious-text"><b>严肃文本（识律/时论）</b><span>法律/政务文本的检索与预设，按文书口径取数</span><small>查看方案 →</small></a>
+<a class="sol-card" data-solution-id="law-workbench" data-campaign-key="solution-law-workbench" href="/zh/domains/law-workbench"><b>知验台（法律事项工作台）</b><span>按事项收材料、跑审查表、核引证，导出审查报告与 Word 修订稿</span><small>查看方案 →</small></a>
+<a class="sol-card" data-solution-id="bench" data-campaign-key="solution-bench" href="/zh/domains/bench"><b>基准（知验台 / bench）</b><span>法律/政务/数据本体三域评测批次可列</span><small>查看方案 →</small></a>
+<a class="sol-card" data-solution-id="gov-politics" data-campaign-key="solution-gov-politics" href="/zh/domains/gov-politics"><b>政务/政法</b><span>政务信息流与来源水位，健康状态可实时查</span><small>查看方案 →</small></a>
+</div></div>
+<div class="sol-family"><h3>营销与增长 <span class="muted">· 1 个方案</span></h3><div class="sol-grid">
+<a class="sol-card" data-solution-id="marketing" data-campaign-key="solution-marketing" href="/zh/domains/marketing"><b>营销（信号 → 线索 → 战役）</b><span>信号→线索→战役，营销情报一条链路跑通</span><small>查看方案 →</small></a>
+</div></div>
+<div class="sol-family"><h3>教育与内容创作 <span class="muted">· 2 个方案</span></h3><div class="sol-grid">
+<a class="sol-card" data-solution-id="education" data-campaign-key="solution-education" href="/zh/domains/education"><b>教育（启材 · 教与学工作台）</b><span>许可素材目录 + 智能体学习伙伴：先修门控、FSRS 复习与互动课堂</span><small>查看方案 →</small></a>
+<a class="sol-card" data-solution-id="video-creation" data-campaign-key="solution-video-creation" href="/zh/domains/video-creation"><b>视频创作</b><span>剧创把剧本转成分镜与生成提示词，真出图并经 VAAS 图生视频出片</span><small>查看方案 →</small></a>
+</div></div>
+<div class="sol-family"><h3>协同与社交 <span class="muted">· 2 个方案</span></h3><div class="sol-grid">
+<a class="sol-card" data-solution-id="serious-social" data-campaign-key="solution-serious-social" href="/zh/domains/serious-social"><b>严肃社交（智语）</b><span>和你的智能体分身同场开会说话</span><small>查看方案 →</small></a>
+<a class="sol-card" data-solution-id="commitment-market" data-campaign-key="solution-commitment-market" href="/zh/domains/commitment-market"><b>承诺市场（求职/招聘 · 双边可裁）</b><span>把岗位打包变成可裁承诺：边界、判据、期限与在险额写进一份可复跑的凭证</span><small>查看方案 →</small></a>
+</div></div>
+  </div>
+  <p class="muted">当前投放链接：复制页面 URL 并附带 <code>utm_source</code>、<code>utm_medium</code>、<code>utm_campaign</code>、<code>utm_content</code>，下方方案入口会自动保留这些参数。</p>
+</section>
+
 <footer><div class="wrap">
   <p>寻数科技 FindData · 官网 <a href="https://www.finddatatech.cloud">www.finddatatech.cloud</a> · 开源 <a href="https://github.com/FindDataTechnology">github.com/FindDataTechnology</a></p>
   <p>口径边界：只讲公开信息；定价按需报价、签约时确定。<span class="tag">通用版 · 行业场景可裁剪</span></p>
 </div><p class="filing"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">粤ICP备2026118740号-1</a> · <a href="https://beian.mps.gov.cn/#/query/webSearch?code=44030002016558" target="_blank" rel="noopener noreferrer">粤公网安备44030002016558号</a></p>
 </footer>
 
+<script>
+(function () {
+  var keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+  var params = new URLSearchParams(window.location.search);
+  var carry = {};
+  keys.forEach(function (k) { var v = params.get(k); if (v) carry[k] = v; });
+  if (!Object.keys(carry).length) return;
+  document.querySelectorAll('a.sol-card[href]').forEach(function (a) {
+    var u = new URL(a.getAttribute('href'), window.location.origin);
+    Object.keys(carry).forEach(function (k) { if (!u.searchParams.has(k)) u.searchParams.set(k, carry[k]); });
+    a.setAttribute('href', u.toString());
+  });
+  document.querySelectorAll('[data-catalog-campaign]').forEach(function (el) {
+    el.textContent = (carry.utm_campaign || '') + (carry.utm_content ? ' · ' + carry.utm_content : '');
+  });
+})();
+</script>
 </body>
 </html>

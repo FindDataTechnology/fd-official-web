@@ -1,0 +1,30 @@
+// Gate: every solution detail page renders the eight-section public template.
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const template = readFileSync(resolve(ROOT, 'src/components/DomainDetail.astro'), 'utf8');
+const catalog = JSON.parse(readFileSync(resolve(ROOT, 'src/data/solution-catalog.json'), 'utf8'));
+const REQUIRED = ['value', 'problem', 'approach', 'entries', 'evidence', 'open-source', 'boundaries', 'related'];
+const issues = [];
+for (const name of REQUIRED) {
+  if (!template.includes(`data-solution-section="${name}"`)) issues.push(`DomainDetail missing section: ${name}`);
+}
+if (!template.includes('solution-catalog.json')) issues.push('DomainDetail must render from unified solution-catalog.json');
+if (!template.includes('related?.repos')) issues.push('DomainDetail must render related.repos as open-source links');
+if (!template.includes('data-solution-id')) issues.push('DomainDetail must expose data-solution-id for attribution');
+if (!template.includes("querySelectorAll('a.dd-open[href]')")) issues.push('DomainDetail must propagate UTM params to entry links');
+const solutionPage = readFileSync(resolve(ROOT, 'public/solution/index.html'), 'utf8');
+if (!solutionPage.includes('id="catalog"')) issues.push('solution page missing unified catalog section');
+if ((solutionPage.match(/data-solution-id="/g) || []).length !== catalog.solutions.length) issues.push('solution page must list every catalog solution');
+if (!solutionPage.includes("querySelectorAll('a.sol-card[href]')") || !solutionPage.includes('utm_campaign')) issues.push('solution page must propagate UTM params to solution cards');
+for (const s of catalog.solutions) {
+  if (!s.related?.repos?.length) issues.push(`${s.id}: open-source repos missing`);
+  if (!s.evidence?.some((e) => e.kind === 'probe')) issues.push(`${s.id}: probe evidence missing`);
+}
+if (issues.length) {
+  console.error('[solution-sections] FAIL:\n  ' + issues.join('\n  '));
+  process.exit(1);
+}
+console.log(`[solution-sections] ok — 8 sections × ${catalog.solutions.length} solutions`);

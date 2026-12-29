@@ -23,6 +23,8 @@ for (const s of catalog.solutions) {
   if (!s.entries?.length) issues.push(`${s.id}: no entries`);
   if (!s.evidence?.length) issues.push(`${s.id}: no evidence`);
   if (!s.boundaries?.length) issues.push(`${s.id}: no boundaries`);
+  if (!s.related?.repos?.length) issues.push(`${s.id}: no related.repos`);
+  if (!s.evidence?.some((e) => e.kind === 'probe')) issues.push(`${s.id}: no live probe evidence`);
 }
 const text = JSON.stringify(catalog);
 for (const bad of ['谦面', '萬星', '萬星词元', 'Base / Platform', 'Base/Platform']) {
