@@ -1,0 +1,103 @@
+{
+  "schema": "object-instance/1",
+  "envelope": "spec-envelope/1",
+  "id": "pkt-001-change-summary",
+  "title": "变更摘要",
+  "version": "0.1.0",
+  "status": "review",
+  "owner": "tide",
+  "objectType": "document",
+  "kind": "change-summary",
+  "template": {
+    "id": "doc-change-summary",
+    "version": "1.0.0",
+    "digest": "sha256:95e0fec7433b391bb86f76ae330ecdbb23b91725dfa56634fc3db7f5049bb5e7"
+  },
+  "blocks": {
+    "summary": "清理星研课程与 2026-09-30 发布说明中的繁体字与退役旧名（萬星→万星、谦面→千面），保留课程 slug、链接与技术标识不变，并把旧名/繁体机检扩展到全部对外 HTML 与 src/content 内容源。",
+    "changes": [
+      {
+        "area": "src/content/academy/zh/*.md（6 个课程文件）",
+        "description": "把课程标题、摘要、正文与 source_material 中的「萬星」「谦面」统一为现行简体产品名「万星」「千面」；保留课程 slug、链接路径、英文技术标识（facet / wanxing）与 pack_url 不变。"
+      },
+      {
+        "area": "src/content/releases/zh/2026-09-30.md",
+        "description": "发布说明命名释义句中的「壹与萬」「识、柏、谦」改为现行简体写法「壹与万」「识、柏、千」，与同文其他简体产品名保持一致。"
+      },
+      {
+        "area": "scripts/check-external-presentation.mjs",
+        "description": "把旧名/繁体机检从 3 个核心中文页面扩展到全部对外 HTML 产物与 src/content 内容源（星研课程、产品与仓库介绍、发布说明），并在通过统计中输出「旧名/繁体检查 0 处命中」。"
+      }
+    ],
+    "verification": [
+      {
+        "command": "grep -RInE '萬星|謙面|谦面' src/content",
+        "result": "0 处命中（无输出，退出码 1）",
+        "status": "passed"
+      },
+      {
+        "command": "bash scripts/tide-verify.sh",
+        "result": "退出码 0；✓ 对外展示面一致性检查通过（17 个方案 LP · 33 项领域能力 · 16 个能力域 · 首页星研最新：让智能体替你判断：委托状的三个旋钮 / 数据质量不靠抽查，靠声明式规则 / 知识复利引擎：四类知识资产与一条可审计的生产线 · 旧名/繁体检查 0 处命中 · Ability 快照 13 项）；✓ /facet-api 反代检查通过",
+        "status": "passed"
+      },
+      {
+        "command": "负向探针：写入含「谦面」的临时内容文件后运行 node scripts/check-external-presentation.mjs（探针用后即删）",
+        "result": "退出码 1，输出「内容源 src/content/.pkt001-banned-probe.md 出现退役旧名或繁体：谦面」，确认扩展后的门禁能拦截内容源旧名",
+        "status": "passed"
+      }
+    ],
+    "risks": [
+      "构建期从上游 GitHub README 生成的 src/content/repos/（gitignored 投影）不在本包改动范围；若上游仓库 README 仍含旧名，需要在对应上游仓库侧清理。",
+      "scripts/fixtures/strapi/courses.json 等测试夹具仍保留旧名文本，不进入对外产物，未纳入本次清理。",
+      "设计用的五字阶梯印记（壹/识/柏/谦/萬）保留，旧名机检只匹配退役词组合（谦面/謙面/萬星/萬星词元），不做全量繁体字表扫描。"
+    ],
+    "followUps": [
+      "在 Goal Loop 收口时同步 docs/external-presentation-memory.md 中「src/content 仍有旧名/繁体残留」的快照条目。",
+      "如后续需要覆盖任意繁体字，可在展示门禁引入繁简字表并排除品牌印记用字。"
+    ]
+  },
+  "refs": [
+    {
+      "path": "../../../../../src/content/academy/zh/wanxing-facet-workflow.md",
+      "label": "星研课程二：万星与千面协作入门"
+    },
+    {
+      "path": "../../../../../src/content/academy/zh/yizuo-install-pack.md",
+      "label": "星研课程：安装能力包"
+    },
+    {
+      "path": "../../../../../src/content/academy/zh/yizuo-getting-started.md",
+      "label": "星研课程一：壹座上手"
+    },
+    {
+      "path": "../../../../../src/content/academy/zh/yizuo-first-run-setup.md",
+      "label": "星研课程：首次运行设置"
+    },
+    {
+      "path": "../../../../../src/content/academy/zh/yizuo-fleet-orchestration.md",
+      "label": "星研课程：集群编排"
+    },
+    {
+      "path": "../../../../../src/content/academy/zh/facet-keyless-connect.md",
+      "label": "星研课程：千面无键连接"
+    },
+    {
+      "path": "../../../../../src/content/releases/zh/2026-09-30.md",
+      "label": "2026-09-30 发布说明（中文）"
+    },
+    {
+      "path": "../../../../../scripts/check-external-presentation.mjs",
+      "label": "对外展示面一致性检查脚本"
+    }
+  ],
+  "changelog": [
+    {
+      "version": "0.1.0",
+      "change": "由模板 doc-change-summary@1.0.0 初始化"
+    },
+    {
+      "version": "0.1.0",
+      "change": "补全 pkt-001 变更摘要：记录内容清理范围、扩展后的旧名/繁体机检与真实验证结果，状态置为 review"
+    }
+  ]
+}

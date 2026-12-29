@@ -4,7 +4,7 @@ summary: "给壹座接上现成的行业能力：连接市场、订阅能力包�
 order: 2
 level: use
 updated: "2026-10-18"
-source_material: "壹座·萬星使用手册 §1.3（能力包安装动线）"
+source_material: "壹座·万星使用手册 §1.3（能力包安装动线）"
 pack_url: "https://facet.finddatatech.cloud/#/packs/bQ-NlOBloZegGfkiczktDA"
 ---
 
@@ -56,6 +56,6 @@ pack_url: "https://facet.finddatatech.cloud/#/packs/bQ-NlOBloZegGfkiczktDA"
 
 ## 下一步
 
-能力装上了。想把这些能力组装成你自己的固定工作流、甚至部署成给程序调用的服务？那是「动手自建」层的内容，见《萬星与谦面协作入门》（需要先完成本课）。
+能力装上了。想把这些能力组装成你自己的固定工作流、甚至部署成给程序调用的服务？那是「动手自建」层的内容，见《万星与千面协作入门》（需要先完成本课）。
 
-配套谦面 pack：本课的双载体能力包在谦面市场上架后，从本页的 pack 卡片进入订阅安装。
+配套千面 pack：本课的双载体能力包在千面市场上架后，从本页的 pack 卡片进入订阅安装。
