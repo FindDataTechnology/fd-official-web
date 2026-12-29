@@ -48,6 +48,25 @@ const title = t(locale, 'apps.title') + ' — FindData Technology';
   <LineTabs locale={locale} line={line} />
   <LineIntro locale={locale} line={line} />
   {
+    // FACET line page carries a lightweight entry into the independent Tide
+    // landing page (both locales) without replacing any existing route.
+    line === 'facet' && (
+      <section class="tide-entry" data-testid="tide-entry">
+        <h2>{t(locale, 'tide.entry.title')}</h2>
+        <div class="card tide-entry-card">
+          <a class="card-main" href={getRelativeLocaleUrl(locale, 'products/tide')}>
+            <span class="name">{t(locale, 'home.pillar.tide.name')}</span>
+            <span class="why">{t(locale, 'tide.entry.body')}</span>
+            <span class="tide-entry-cta">{t(locale, 'tide.entry.cta')} →</span>
+          </a>
+          <a class="tide-entry-alt" href={locale === 'zh' ? '/products/tide/' : '/zh/products/tide/'} hreflang={locale === 'zh' ? 'en' : 'zh'}>
+            {locale === 'zh' ? 'English' : '简体中文'}
+          </a>
+        </div>
+      </section>
+    )
+  }
+  {
     // wire line only: entry to the Baixun B2B platform (wire-platform-v1).
     // Pure external link — the site renders identically whether or not the
     // target is reachable (no runtime dependency). The pricing CTA is a
@@ -137,6 +156,58 @@ const title = t(locale, 'apps.title') + ' — FindData Technology';
 </Layout>
 
 <style>
+  /* FACET line · lightweight entry into the independent Tide landing page. */
+  .tide-entry {
+    margin: 0 0 28px;
+  }
+  .tide-entry h2 {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    margin: 0 0 12px;
+  }
+  .tide-entry-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px 20px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    max-width: 640px;
+  }
+  .tide-entry-card:hover {
+    border-color: var(--accent);
+  }
+  .tide-entry-card .card-main {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: var(--text);
+  }
+  .tide-entry-card .card-main:hover {
+    text-decoration: none;
+  }
+  .tide-entry-card .name {
+    font-weight: 700;
+    font-family: var(--mono);
+  }
+  .tide-entry-card .why {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .tide-entry-cta {
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 0.82rem;
+  }
+  .tide-entry-alt {
+    align-self: flex-start;
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  .tide-entry-alt:hover {
+    color: var(--accent);
+  }
   /* wire platform entry group: primary demo-cta strip + pricing outline
      button directly beneath (same visual group, no extra mint emphasis). */
   .wire-entry {

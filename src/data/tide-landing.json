@@ -1,0 +1,582 @@
+{
+  "schema": "tide-landing/1",
+  "brandPack": "finddata-tide@0.1.0",
+  "brand": {
+    "name": "潮汐 Tide",
+    "company": "寻数科技 / FindData",
+    "platform": "FACET",
+    "positioning": "寻数科技 → FACET → 潮汐 Tide：面向 Coding 的企业级 Multi-Harness × BDD 解决方案",
+    "palette": {
+      "background": "#F4F9FF",
+      "surface": "#FFFFFF",
+      "text": "#0F1E3A",
+      "primary": "#2563EB",
+      "controlSurface": "#14213D",
+      "accent1": "#0FB5A6",
+      "accent2": "#7C5CFF"
+    }
+  },
+  "routes": {
+    "en": "/products/tide/",
+    "zh": "/zh/products/tide/"
+  },
+  "repoUrl": "https://github.com/FindDataTechnology/facet-tide",
+  "locales": {
+    "en": {
+      "meta": {
+        "title": "Tide — Enterprise Multi-Harness × BDD Coding on FACET",
+        "description": "Tide is FindData's Coding solution in the FindData → FACET → Tide chain: enterprise Multi-Harness × BDD turns OpenSpec changes into gated multi-harness agent waves, settled on deterministic evidence rather than an agent's claim that it is done.",
+        "navAriaLabel": "Tide landing sections"
+      },
+      "nav": [
+        {
+          "label": "Why Tide",
+          "href": "#why"
+        },
+        {
+          "label": "How it works",
+          "href": "#how-it-works"
+        },
+        {
+          "label": "Four pillars",
+          "href": "#pillars"
+        },
+        {
+          "label": "Evidence",
+          "href": "#evidence"
+        },
+        {
+          "label": "Quick start",
+          "href": "#quickstart"
+        },
+        {
+          "label": "Boundary",
+          "href": "#boundary"
+        }
+      ],
+      "hero": {
+        "wordmark": {
+          "text": "潮汐 Tide",
+          "placeholderNote": "Text wordmark with a three-wave line placeholder — the official logo source file is not yet available."
+        },
+        "eyebrow": "FindData → FACET → Tide",
+        "title": "Enterprise Multi-Harness × BDD Coding",
+        "claim": "Upgrade Coding from individual single-harness tooling to governed agent-swarm collaboration.",
+        "sub": "Tide is the Coding solution in the FindData → FACET → Tide chain, built on FACET. It turns OpenSpec changes into gated multi-harness agent waves and settles every task on evidence, not on an agent's claim that it is done.",
+        "primaryCta": {
+          "label": "View Tide on GitHub",
+          "href": "https://github.com/FindDataTechnology/facet-tide"
+        },
+        "secondaryCta": {
+          "label": "See how it closes the loop",
+          "href": "#how-it-works"
+        },
+        "diagram": {
+          "title": "Control plane + evidence loop",
+          "note": "Schematic only — not a real console screenshot",
+          "controlPlaneLabel": "Control plane",
+          "controlPlaneItems": [
+            "Dispatch & waves",
+            "Permissions",
+            "Gates",
+            "Context relay",
+            "Budget",
+            "Approval"
+          ],
+          "runtimeLabel": "Ephemeral sandbox runtime",
+          "persistentLabel": "Persistent capability / memory assets",
+          "evidenceBaseLabel": "Execution & evidence base",
+          "evidenceBaseItems": [
+            "TIDE",
+            "CODE",
+            "GATE",
+            "PROOF"
+          ],
+          "loop": [
+            {
+              "label": "OpenSpec change",
+              "detail": "Given / When / Then acceptance criteria"
+            },
+            {
+              "label": "Wave + run-card/1",
+              "detail": "Task card, whitelist and ledger lease"
+            },
+            {
+              "label": "Harness turn",
+              "detail": "FACET (facet chat) or raw ACP"
+            },
+            {
+              "label": "Four deterministic gates",
+              "detail": "pass only when all four agree"
+            },
+            {
+              "label": "Ledger evidence",
+              "detail": "append-only task_events"
+            }
+          ]
+        }
+      },
+      "why": {
+        "eyebrow": "The gap",
+        "title": "Single-harness prompting cannot govern delivery",
+        "intro": "AI coding agents finish turns and claim success. A claim is not evidence. Tide exists to close the gap between \"claimed done\" and deterministic, reviewable proof.",
+        "items": [
+          {
+            "title": "A claim is not evidence",
+            "body": "An agent saying it is done proves nothing. A task only reaches done when four machine checks agree: file whitelist, CI verdict, acceptance criteria and openspec validate --strict. unknown never counts as pass."
+          },
+          {
+            "title": "Single-harness tool silos",
+            "body": "Personal, prompt-by-prompt collaboration inside one harness does not scale into team-governed work. Tide orchestrates multiple harnesses under one control plane, with explicit, per-agent, per-pack and global harness resolution."
+          },
+          {
+            "title": "Specs stuck in documents",
+            "body": "A specification that never becomes an enforceable check leaves no cross-harness closure. Tide turns every OpenSpec change into a run-card/1 task card with explicit BDD acceptance criteria."
+          }
+        ]
+      },
+      "how": {
+        "eyebrow": "How it works",
+        "title": "From an OpenSpec change to evidence in the ledger",
+        "intro": "Five steps: specification first, deterministic gates to judge, and a ledger that keeps every transition.",
+        "steps": [
+          {
+            "no": "01",
+            "title": "OpenSpec change",
+            "body": "Start from an OpenSpec change with proposal, design, tasks and specs. Its acceptance criteria are written as Given / When / Then.",
+            "output": "proposal · design · tasks · specs"
+          },
+          {
+            "no": "02",
+            "title": "Dispatch wave and task cards",
+            "body": "tide dispatch builds a run-card/1 task card for each change — repo, baseSha, branch, file whitelist, acceptance criteria and deliverable declaration — and registers it in the SQLite ledger.",
+            "output": "wave + run-card/1 + ledger lease"
+          },
+          {
+            "no": "03",
+            "title": "Harness turn",
+            "body": "Turns run through FACET (facet chat) or a raw ACP adapter. Harness selection is layered: explicit → per-agent → per-pack → global default → built-in dsh.",
+            "output": "facet chat or --runner acp"
+          },
+          {
+            "no": "04",
+            "title": "Four deterministic gates",
+            "body": "A converged turn is judged by four machine checks: file whitelist, CI verdict, acceptance criteria and openspec validate --strict. Only four agreeing checks earn pass; unknown means \"could not judge\" and never counts as pass.",
+            "output": "file-whitelist · ci · acceptance · openspec"
+          },
+          {
+            "no": "05",
+            "title": "Evidence in the ledger",
+            "body": "Waves, task cards, claims, leases and events live in one SQLite ledger (TIDE_DB, default ~/.facet/tide.db) with an append-only task_events table. A turn that ends with end_turn but no observable deliverable in the worktree is not done: Tide continues the same attempt with a continuation prompt (3 rounds by default).",
+            "output": "SQLite ledger · append-only task_events"
+          }
+        ],
+        "note": "Convergence, not a chat reply: a turn that ends with end_turn but leaves no observable deliverable in the worktree is not done."
+      },
+      "pillarsSection": {
+        "eyebrow": "Four pillars",
+        "title": "What holds the single claim up",
+        "intro": "Each pillar carries one part of the claim and names its evidence and source label.",
+        "evidenceLabel": "Evidence",
+        "sourceLabel": "Source"
+      },
+      "pillars": [
+        {
+          "title": "Methodology: Multi-Harness × BDD",
+          "body": "OpenSpec changes become task cards with Given / When / Then acceptance criteria, and multiple harnesses converge in waves. Specification and acceptance scenarios come first.",
+          "evidence": "Every change becomes a run-card/1 task card; openspec validate --strict is one of the four deterministic gate checks.",
+          "source": "facet-tide README · How it works; docs/tide-landing-page.md · Positioning card"
+        },
+        {
+          "title": "Architecture: control plane + ephemeral sandbox runtime + persistent capability / memory assets + execution and evidence base",
+          "body": "The control plane owns dispatch, permissions, gates, context relay, budget and approval. The runtime is ephemeral; capabilities and memory persist; TIDE / CODE / GATE / PROOF form the execution and evidence base.",
+          "evidence": "Six control-plane responsibilities; ephemeral runtime with persistent capability and memory; TIDE / CODE / GATE / PROOF as the execution and evidence base.",
+          "source": "Brand Pack v0.1 · Positioning card; docs/tide-landing-page.md · Positioning card"
+        },
+        {
+          "title": "Preset content and preset capabilities",
+          "body": "Packs, roles, skills and workflows are reusable, and domain capabilities are delivered as packs.",
+          "evidence": "Reusable Pack / role / skill / workflow assets and domain-pack delivery.",
+          "source": "Brand Pack v0.1 · Positioning card; docs/tide-landing-page.md · Positioning card"
+        },
+        {
+          "title": "Enterprise-grade governance",
+          "body": "Permission management and capability management are built in. Gates and approvals live in the control plane and deterministic gates, not in an agent's self-report.",
+          "evidence": "Permission and capability management; gates and approvals are decided by the control plane and deterministic gates.",
+          "source": "Brand Pack v0.1 · Positioning card; facet-tide README · Evidence, gate and status"
+        }
+      ],
+      "evidence": {
+        "eyebrow": "Verifiable evidence",
+        "title": "Done means the deterministic gate passed on real evidence",
+        "intro": "Every item below is traceable to the facet-tide README or Brand Pack v0.1 — at most eight points, no padding.",
+        "items": [
+          {
+            "tag": "LEDGER",
+            "title": "A ledger, not a temporary file",
+            "body": "Waves, task cards, claims, leases and events live in one SQLite ledger (TIDE_DB, default ~/.facet/tide.db) with an append-only task_events table that stays queryable after the process exits."
+          },
+          {
+            "tag": "GATE",
+            "title": "A deterministic gate, not a green check",
+            "body": "Four machine checks must agree: file whitelist, CI verdict, acceptance criteria and openspec validate --strict. Only four agreeing checks earn pass; unknown never counts as pass."
+          },
+          {
+            "tag": "CONVERGE",
+            "title": "Convergence, not a chat reply",
+            "body": "A turn that ends with end_turn but no observable deliverable in the worktree is not done: Tide continues the same attempt with a continuation prompt (3 rounds by default, max 10) and records every round."
+          },
+          {
+            "tag": "HARNESS",
+            "title": "Real harnesses, not a stub",
+            "body": "Turns run through FACET (facet chat) or a raw ACP adapter (--runner acp); harness selection is layered: explicit → per-agent → per-pack → global default → built-in dsh."
+          },
+          {
+            "tag": "BDD",
+            "title": "BDD Coding, not vibes",
+            "body": "Each OpenSpec change becomes a run-card/1 task card; acceptance criteria are evaluated against real files, exit codes, artifacts or browser steps before the gate can pass."
+          }
+        ]
+      },
+      "quickstart": {
+        "eyebrow": "Quick start",
+        "title": "Install and dispatch your first wave",
+        "intro": "Four prerequisites and three command blocks to preview, dispatch and inspect a wave.",
+        "prereqsTitle": "Prerequisites",
+        "prereqs": [
+          "Node.js ≥ 22",
+          "FACET ≥ 0.5.0 on PATH (peer dependency; check with facet --version)",
+          "One harness FACET can drive (for example doubao or claude), and a git worktree with an OpenSpec change at openspec/changes/<change>/",
+          "openspec CLI on PATH so the gate's openspec check can judge; without it that check reports unknown"
+        ],
+        "commandsTitle": "Install and dispatch",
+        "commands": [
+          {
+            "comment": "1) Install the tide command (FACET is its peer)",
+            "code": "npm i -g @finddatatechnology/facet-tide\ntide help"
+          },
+          {
+            "comment": "2) Preview the wave: builds cards and prints the plan, dispatches nothing",
+            "code": "tide dispatch --changes my-change \\\n  --repo /path/to/repo --cwd /path/to/worktree \\\n  --harness doubao --dry-run"
+          },
+          {
+            "comment": "3) Dispatch for real: drop --dry-run. Single-repo task id: bl-my-change",
+            "code": "tide dispatch --changes my-change \\\n  --repo /path/to/repo --cwd /path/to/worktree \\\n  --harness doubao"
+          }
+        ],
+        "inspectTitle": "Inspect the ledger",
+        "inspectCommands": [
+          "tide status",
+          "tide list",
+          "tide show bl-my-change --json",
+          "tide events bl-my-change --json"
+        ],
+        "repoLabel": "Tide on GitHub",
+        "repoNote": "The full command surface, environment variables and gate semantics live in the repository README."
+      },
+      "boundary": {
+        "eyebrow": "Boundary",
+        "title": "One link in the chain, not the whole of FACET",
+        "body": "Tide is the Coding solution in the FindData → FACET → Tide chain — not the whole of FACET or FindData. Tide builds on FACET: @finddatatechnology/facet >= 0.5.0 is a peerDependency, and Tide talks to FACET as a peer command through FACET_BIN (default facet).",
+        "chainLabel": "Brand and product hierarchy",
+        "chain": [
+          "FindData (company)",
+          "FACET (platform / infrastructure)",
+          "Tide (Coding solution)"
+        ],
+        "notLabel": "What Tide is not",
+        "notItems": [
+          "Not the whole of FACET",
+          "Not the whole of FindData",
+          "No unsourced customer, performance or ranking claims"
+        ],
+        "cta": {
+          "label": "View Tide on GitHub",
+          "href": "https://github.com/FindDataTechnology/facet-tide"
+        }
+      },
+      "languageSwitch": {
+        "label": "中文",
+        "ariaLabel": "Switch to Chinese"
+      }
+    },
+    "zh": {
+      "meta": {
+        "title": "潮汐 Tide — 跑在 FACET 之上的企业级 Multi-Harness × BDD Coding 方案",
+        "description": "潮汐 Tide 是寻数科技 → FACET → 潮汐 Tide 链路中的 Coding 解决方案：以企业级 Multi-Harness × BDD 把 OpenSpec change 变成受确定性 gate 判定的多 harness 智能体波次，用真实证据而不是 agent 的自述来结算完成。",
+        "navAriaLabel": "潮汐 Tide 页面区块导航"
+      },
+      "nav": [
+        {
+          "label": "为什么是潮汐",
+          "href": "#why"
+        },
+        {
+          "label": "工作原理",
+          "href": "#how-it-works"
+        },
+        {
+          "label": "四根支柱",
+          "href": "#pillars"
+        },
+        {
+          "label": "可验证的证据",
+          "href": "#evidence"
+        },
+        {
+          "label": "快速开始",
+          "href": "#quickstart"
+        },
+        {
+          "label": "边界与收口",
+          "href": "#boundary"
+        }
+      ],
+      "hero": {
+        "wordmark": {
+          "text": "潮汐 Tide",
+          "placeholderNote": "文字字标 + 三波纹线占位——官方 Logo 源文件尚未取得。"
+        },
+        "eyebrow": "寻数科技 → FACET → 潮汐 Tide",
+        "title": "企业级 Multi-Harness × BDD Coding 方案",
+        "claim": "把 Coding 从个人单 Harness 工具协作，升级为可治理的智能体集群协作。",
+        "sub": "潮汐 Tide 是寻数科技 → FACET → 潮汐 Tide 链路中的 Coding 解决方案，构建在 FACET 之上。它把 OpenSpec change 落成受门禁判定的多 harness 智能体波次，用证据而不是 agent 的自述来结算每个任务。",
+        "primaryCta": {
+          "label": "在 GitHub 查看潮汐 Tide",
+          "href": "https://github.com/FindDataTechnology/facet-tide"
+        },
+        "secondaryCta": {
+          "label": "看它如何收口",
+          "href": "#how-it-works"
+        },
+        "diagram": {
+          "title": "控制面与证据闭环",
+          "note": "示意 · 非真实后台截图",
+          "controlPlaneLabel": "控制面",
+          "controlPlaneItems": [
+            "调度与波次",
+            "权限",
+            "门禁",
+            "上下文接力",
+            "预算",
+            "审批"
+          ],
+          "runtimeLabel": "临时沙箱运行时",
+          "persistentLabel": "持久能力 / 记忆资产",
+          "evidenceBaseLabel": "执行与证据基座",
+          "evidenceBaseItems": [
+            "TIDE",
+            "CODE",
+            "GATE",
+            "PROOF"
+          ],
+          "loop": [
+            {
+              "label": "OpenSpec change",
+              "detail": "Given / When / Then 验收判据"
+            },
+            {
+              "label": "波次与 run-card/1 任务卡",
+              "detail": "任务卡、白名单与台账租约"
+            },
+            {
+              "label": "Harness 回合",
+              "detail": "FACET（facet chat）或原生 ACP"
+            },
+            {
+              "label": "四项确定性 gate",
+              "detail": "四项全部同意才 pass"
+            },
+            {
+              "label": "台账留证",
+              "detail": "只增不改 task_events"
+            }
+          ]
+        }
+      },
+      "why": {
+        "eyebrow": "旧方式的问题",
+        "title": "单 Harness 提示词协作，撑不起可治理的交付",
+        "intro": "AI coding agent 会结束回合并宣称成功；但宣称不是证据。潮汐 Tide 要补上的，是「宣称完成」之后的确定性证据闭环。",
+        "items": [
+          {
+            "title": "宣称完成 ≠ 证据",
+            "body": "agent 说「做完了」不算数。只有四项机器判据——文件白名单、CI 判定、验收判据、openspec validate --strict——全部同意，任务才能拿到 pass；unknown 永远不算通过。"
+          },
+          {
+            "title": "单 Harness 工具孤岛",
+            "body": "个人在单一 harness 里逐提示词协作，无法升级为团队可治理的协作。潮汐把多个 harness 纳入同一控制面下的波次编排，按显式、按 agent、按 pack、全局默认分层解析。"
+          },
+          {
+            "title": "规范停留在文档",
+            "body": "规范如果无法变成可执行、可判定的检查，就缺少跨 Harness 收口。潮汐把每个 OpenSpec change 落成带 BDD 验收判据的 run-card/1 任务卡。"
+          }
+        ]
+      },
+      "how": {
+        "eyebrow": "工作原理",
+        "title": "从一个 OpenSpec change 到台账里的证据",
+        "intro": "五步主链路：规格先行，确定性 gate 判定，台账记录每一次迁移。",
+        "steps": [
+          {
+            "no": "01",
+            "title": "OpenSpec change",
+            "body": "从包含 proposal、design、tasks、specs 的 OpenSpec change 开始，验收判据以 Given / When / Then 写明。",
+            "output": "proposal · design · tasks · specs"
+          },
+          {
+            "no": "02",
+            "title": "dispatch 波次与任务卡",
+            "body": "tide dispatch 为每个 change 构建 run-card/1 任务卡——仓库、baseSha、分支、文件白名单、验收判据与交付声明——并登记到 SQLite 台账。",
+            "output": "波次 + run-card/1 + 台账租约"
+          },
+          {
+            "no": "03",
+            "title": "Harness 回合",
+            "body": "回合经 FACET（facet chat）或原生 ACP 适配器执行；harness 按 显式 → 按 agent → 按 pack → 全局默认 → 内置 dsh 分层解析。",
+            "output": "facet chat 或 --runner acp"
+          },
+          {
+            "no": "04",
+            "title": "四项确定性 gate",
+            "body": "收敛后的回合由四项机器判据裁决：文件白名单、CI 判定、验收判据、openspec validate --strict。四项全部同意才 pass；unknown 表示无法判断，永远不算通过。",
+            "output": "file-whitelist · ci · acceptance · openspec"
+          },
+          {
+            "no": "05",
+            "title": "台账留证",
+            "body": "波次、任务卡、领取、租约与事件写入同一份 SQLite 台账（TIDE_DB，默认 ~/.facet/tide.db），task_events 只增不改，进程退出后仍可查询。回合以 end_turn 结束但工作区没有可观察交付物时不算完成：在同一 attempt 内带续跑提示继续（默认 3 轮）。",
+            "output": "SQLite 台账 · 只增不改 task_events"
+          }
+        ],
+        "note": "以收敛判交付，而不是以聊天回复判交付：回合 end_turn 但工作区无可观察交付物，不算完成。"
+      },
+      "pillarsSection": {
+        "eyebrow": "四根支柱",
+        "title": "单一主张背后的四根支柱",
+        "intro": "每根支柱各承担主张的一部分，并各自标明证据点与来源。",
+        "evidenceLabel": "证据",
+        "sourceLabel": "来源"
+      },
+      "pillars": [
+        {
+          "title": "方法论：Multi-Harness × BDD",
+          "body": "OpenSpec change 落成带 Given / When / Then 验收判据的任务卡，多 harness 按波次收敛；规格与验收场景先行。",
+          "evidence": "每个 change 落成 run-card/1 任务卡；openspec validate --strict 是四项确定性 gate 之一。",
+          "source": "facet-tide README · How it works；docs/tide-landing-page.md · 定位卡"
+        },
+        {
+          "title": "架构：控制面 + 临时沙箱运行时 + 持久能力 / 记忆资产 + 执行与证据基座",
+          "body": "控制面负责调度、权限、门禁、上下文接力、预算与审批；运行时是临时的，能力与记忆是持久的；TIDE / CODE / GATE / PROOF 组成执行与证据基座。",
+          "evidence": "控制面六项职责；运行时临时、能力与记忆持久；TIDE / CODE / GATE / PROOF 执行与证据基座。",
+          "source": "Brand Pack v0.1 · 定位卡；docs/tide-landing-page.md · 定位卡"
+        },
+        {
+          "title": "预置内容与预置能力",
+          "body": "Pack、角色、技能与工作流可复用，领域能力以 Pack 化方式交付。",
+          "evidence": "可复用的 Pack / 角色 / 技能 / 工作流资产，与领域 Pack 化交付。",
+          "source": "Brand Pack v0.1 · 定位卡；docs/tide-landing-page.md · 定位卡"
+        },
+        {
+          "title": "企业级治理",
+          "body": "权限管理与能力管理内建；门禁与审批落在控制面和确定性 gate 上，而不是靠 agent 自述。",
+          "evidence": "权限管理与能力管理；门禁与审批由控制面与确定性 gate 裁决。",
+          "source": "Brand Pack v0.1 · 定位卡；facet-tide README · Evidence, gate and status"
+        }
+      ],
+      "evidence": {
+        "eyebrow": "可验证的证据",
+        "title": "完成，是确定性 gate 在真实证据上通过",
+        "intro": "以下证据项均可回溯到 facet-tide README 或 Brand Pack v0.1，最多 8 条，不堆砌。",
+        "items": [
+          {
+            "tag": "台账",
+            "title": "台账，而不是临时文件",
+            "body": "波次、任务卡、领取、租约与事件写入同一份 SQLite 台账（TIDE_DB，默认 ~/.facet/tide.db），task_events 只增不改，进程退出后仍可查询。"
+          },
+          {
+            "tag": "门禁",
+            "title": "确定性 gate，而不是绿勾",
+            "body": "文件白名单、CI 判定、验收判据、openspec validate --strict 四项机器判据全部同意才 pass；unknown 表示无法判断，永远不算通过。"
+          },
+          {
+            "tag": "收敛",
+            "title": "以收敛判交付，而不是聊天回复",
+            "body": "回合以 end_turn 结束但工作区没有可观察交付物时不算完成：潮汐在同一 attempt 内带续跑提示继续（默认 3 轮，最多 10 轮），并记录每一轮。"
+          },
+          {
+            "tag": "HARNESS",
+            "title": "真 harness，而不是桩",
+            "body": "回合经 FACET（facet chat）或原生 ACP 适配器（--runner acp）执行；harness 按 显式 → 按 agent → 按 pack → 全局默认 → 内置 dsh 分层解析。"
+          },
+          {
+            "tag": "BDD",
+            "title": "BDD Coding，而不是凭感觉",
+            "body": "每个 OpenSpec change 落成 run-card/1 任务卡；验收判据针对真实文件、退出码、产物或浏览器步骤求值，全部通过 gate 才能 pass。"
+          }
+        ]
+      },
+      "quickstart": {
+        "eyebrow": "快速开始",
+        "title": "安装并派发你的第一个波次",
+        "intro": "四项前置条件，三组命令完成预览、派发与台账查看。",
+        "prereqsTitle": "前置条件",
+        "prereqs": [
+          "Node.js ≥ 22",
+          "FACET ≥ 0.5.0 在 PATH 上（peer dependency，可用 facet --version 检查）",
+          "一个 FACET 能驱动的 harness（例如 doubao 或 claude），以及包含 openspec/changes/<change>/ 的 git worktree",
+          "openspec CLI 在 PATH 上供 gate 的 openspec 检查判定；缺少时该项报告 unknown"
+        ],
+        "commandsTitle": "安装与派发",
+        "commands": [
+          {
+            "comment": "1) 安装 tide 命令（FACET 是其 peer）",
+            "code": "npm i -g @finddatatechnology/facet-tide\ntide help"
+          },
+          {
+            "comment": "2) 预览波次：构建任务卡并打印计划，不派发",
+            "code": "tide dispatch --changes my-change \\\n  --repo /path/to/repo --cwd /path/to/worktree \\\n  --harness doubao --dry-run"
+          },
+          {
+            "comment": "3) 正式派发：去掉 --dry-run。单仓库任务 id：bl-my-change",
+            "code": "tide dispatch --changes my-change \\\n  --repo /path/to/repo --cwd /path/to/worktree \\\n  --harness doubao"
+          }
+        ],
+        "inspectTitle": "查看台账",
+        "inspectCommands": [
+          "tide status",
+          "tide list",
+          "tide show bl-my-change --json",
+          "tide events bl-my-change --json"
+        ],
+        "repoLabel": "GitHub 仓库",
+        "repoNote": "完整命令面、环境变量与 gate 语义见仓库 README。"
+      },
+      "boundary": {
+        "eyebrow": "边界与收口",
+        "title": "链路中的一环，不是 FACET 的全部",
+        "body": "潮汐 Tide 是寻数科技 → FACET → 潮汐 Tide 链路中的 Coding 解决方案，不是 FACET 或寻数科技的全部。潮汐构建在 FACET 之上：@finddatatechnology/facet >= 0.5.0 是 peerDependency，潮汐通过 FACET_BIN（默认 facet）以 peer 命令的方式与 FACET 对话。",
+        "chainLabel": "品牌与产品层级",
+        "chain": [
+          "寻数科技 / FindData（公司）",
+          "FACET（平台 / 基础设施层）",
+          "潮汐 Tide（面向 Coding 的解决方案）"
+        ],
+        "notLabel": "潮汐不是什么",
+        "notItems": [
+          "不是 FACET 的全部",
+          "不是寻数科技的全部",
+          "不写无来源的客户、性能或排名数据"
+        ],
+        "cta": {
+          "label": "在 GitHub 查看潮汐 Tide",
+          "href": "https://github.com/FindDataTechnology/facet-tide"
+        }
+      },
+      "languageSwitch": {
+        "label": "EN",
+        "ariaLabel": "Switch to English"
+      }
+    }
+  }
+}

@@ -1,0 +1,1189 @@
+---
+// Tide independent product landing page (/products/tide/ and /zh/products/tide/).
+// Both routes share this one component; every bilingual string comes from
+// src/data/tide-landing.json — the positioning card is the single content source.
+// Brand Pack v0.1 (finddata-tide@0.1.0): light engineering-blueprint canvas ×
+// dark ink control-plane schematic; text wordmark + three-wave placeholder, no
+// fabricated official logo. The schematic is labelled as a schematic, never as a
+// real console screenshot.
+import Layout from './Layout.astro';
+import landing from '../data/tide-landing.json';
+
+interface Props {
+  locale: 'en' | 'zh';
+}
+
+const { locale } = Astro.props;
+const other = locale === 'zh' ? 'en' : 'zh';
+const copy = landing.locales[locale];
+const routes = landing.routes;
+const repoUrl = landing.repoUrl;
+const palette = landing.brand.palette;
+const alternates = [
+  { hreflang: 'en', href: routes.en },
+  { hreflang: 'zh', href: routes.zh },
+  { hreflang: 'x-default', href: routes.en },
+];
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<Layout
+  locale={locale}
+  title={copy.meta.title}
+  description={copy.meta.description}
+  alternates={alternates}
+>
+  <div class="tide-lp" data-page="tide-landing" data-locale={locale} data-brand-pack={landing.brandPack}>
+    <nav class="tl-subnav" aria-label={copy.meta.navAriaLabel}>
+      <a class="tl-wordmark" href="#hero" data-testid="tide-wordmark">
+        <span class="tl-wave" data-testid="tide-waveform" aria-hidden="true">
+          <svg viewBox="0 0 40 24" width="38" height="24" fill="none" stroke-linecap="round" stroke-width="2">
+            <path d="M2 6 Q7 1 12 6 T22 6 T32 6 T38 5" stroke={palette.primary}></path>
+            <path d="M2 12 Q7 7 12 12 T22 12 T32 12 T38 11" stroke={palette.accent1}></path>
+            <path d="M2 18 Q7 13 12 18 T22 18 T32 18 T38 17" stroke={palette.accent2}></path>
+          </svg>
+        </span>
+        <span class="tl-wordmark-text">{copy.hero.wordmark.text}</span>
+      </a>
+      <ul class="tl-nav-list">
+        {
+          copy.nav.map((item) => (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+      <a
+        class="tl-lang-switch"
+        data-testid="tide-lang-switch"
+        href={routes[other]}
+        hreflang={other}
+        lang={other}
+        aria-label={copy.languageSwitch.ariaLabel}
+      >{copy.languageSwitch.label}</a>
+    </nav>
+
+    <header class="tl-hero" id="hero">
+      <div class="tl-hero-copy">
+        <p class="tl-eyebrow">{copy.hero.eyebrow}</p>
+        <h1>{copy.hero.title}</h1>
+        <p class="tl-claim">{copy.hero.claim}</p>
+        <p class="tl-sub">{copy.hero.sub}</p>
+        <div class="tl-cta-row">
+          <a
+            class="tl-btn tl-btn-primary"
+            data-testid="tide-primary-cta"
+            href={copy.hero.primaryCta.href}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {copy.hero.primaryCta.label}
+            <span aria-hidden="true">↗</span>
+          </a>
+          <a class="tl-btn tl-btn-secondary" href={copy.hero.secondaryCta.href}>
+            {copy.hero.secondaryCta.label}
+          </a>
+        </div>
+        <p class="tl-wordmark-note">{copy.hero.wordmark.placeholderNote}</p>
+      </div>
+
+      <aside class="tl-diagram" aria-label={copy.hero.diagram.title}>
+        <div class="tl-diagram-head">
+          <span class="tl-diagram-title">{copy.hero.diagram.title}</span>
+          <span class="tl-badge" data-testid="tide-schematic-note">{copy.hero.diagram.note}</span>
+        </div>
+
+        <div class="tl-control">
+          <span class="tl-node-label">{copy.hero.diagram.controlPlaneLabel}</span>
+          <ul class="tl-chips">
+            {
+              copy.hero.diagram.controlPlaneItems.map((item) => (
+                <li>{item}</li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="tl-diagram-grid">
+          <div class="tl-diagram-card tl-diagram-runtime">
+            <span>{copy.hero.diagram.runtimeLabel}</span>
+          </div>
+          <div class="tl-diagram-card tl-diagram-persist">
+            <span>{copy.hero.diagram.persistentLabel}</span>
+          </div>
+        </div>
+
+        <div class="tl-evidence-base">
+          <span class="tl-node-label">{copy.hero.diagram.evidenceBaseLabel}</span>
+          <div class="tl-base-items">
+            {
+              copy.hero.diagram.evidenceBaseItems.map((item) => (
+                <code>{item}</code>
+              ))
+            }
+          </div>
+        </div>
+
+        <ol class="tl-loop">
+          {
+            copy.hero.diagram.loop.map((step, i) => (
+              <li>
+                <span class="tl-loop-no">{pad(i + 1)}</span>
+                <span class="tl-loop-text">
+                  <strong>{step.label}</strong>
+                  <small>{step.detail}</small>
+                </span>
+              </li>
+            ))
+          }
+        </ol>
+      </aside>
+    </header>
+
+    <section class="tl-section" id="why">
+      <p class="tl-eyebrow">{copy.why.eyebrow}</p>
+      <h2>{copy.why.title}</h2>
+      <p class="tl-section-intro">{copy.why.intro}</p>
+      <div class="tl-card-grid">
+        {
+          copy.why.items.map((item) => (
+            <article class="tl-card">
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="tl-section" id="how-it-works">
+      <p class="tl-eyebrow">{copy.how.eyebrow}</p>
+      <h2>{copy.how.title}</h2>
+      <p class="tl-section-intro">{copy.how.intro}</p>
+      <ol class="tl-steps">
+        {
+          copy.how.steps.map((step) => (
+            <li class="tl-step">
+              <span class="tl-step-no">{step.no}</span>
+              <div class="tl-step-body">
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
+                <code class="tl-step-out">{step.output}</code>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="tl-callout">{copy.how.note}</p>
+    </section>
+
+    <section class="tl-section" id="pillars">
+      <p class="tl-eyebrow">{copy.pillarsSection.eyebrow}</p>
+      <h2>{copy.pillarsSection.title}</h2>
+      <p class="tl-section-intro">{copy.pillarsSection.intro}</p>
+      <div class="tl-pillar-grid">
+        {
+          copy.pillars.map((pillar, i) => (
+            <article class="tl-pillar">
+              <span class="tl-pillar-no">{pad(i + 1)}</span>
+              <h3>{pillar.title}</h3>
+              <p>{pillar.body}</p>
+              <dl>
+                <dt>{copy.pillarsSection.evidenceLabel}</dt>
+                <dd>{pillar.evidence}</dd>
+                <dt>{copy.pillarsSection.sourceLabel}</dt>
+                <dd>{pillar.source}</dd>
+              </dl>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="tl-section" id="evidence">
+      <p class="tl-eyebrow">{copy.evidence.eyebrow}</p>
+      <h2>{copy.evidence.title}</h2>
+      <p class="tl-section-intro">{copy.evidence.intro}</p>
+      <ul class="tl-evidence-list">
+        {
+          copy.evidence.items.map((item) => (
+            <li class="tl-evidence-item">
+              <span class="tl-tag">{item.tag}</span>
+              <div>
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="tl-section" id="quickstart">
+      <p class="tl-eyebrow">{copy.quickstart.eyebrow}</p>
+      <h2>{copy.quickstart.title}</h2>
+      <p class="tl-section-intro">{copy.quickstart.intro}</p>
+      <div class="tl-quickstart-grid">
+        <div class="tl-prereqs">
+          <h3>{copy.quickstart.prereqsTitle}</h3>
+          <ul>
+            {
+              copy.quickstart.prereqs.map((item) => (
+                <li>{item}</li>
+              ))
+            }
+          </ul>
+        </div>
+        <div class="tl-commands">
+          <h3>{copy.quickstart.commandsTitle}</h3>
+          {
+            copy.quickstart.commands.map((cmd) => (
+              <div class="tl-cmd">
+                <p class="tl-cmd-comment">{cmd.comment}</p>
+                <pre><code>{cmd.code}</code></pre>
+              </div>
+            ))
+          }
+          <h3>{copy.quickstart.inspectTitle}</h3>
+          <pre class="tl-cmd-inspect"><code>{copy.quickstart.inspectCommands.join('\n')}</code></pre>
+          <p class="tl-repo-line">
+            <a href={repoUrl} target="_blank" rel="noopener noreferrer">{copy.quickstart.repoLabel} ↗</a>
+            <span class="tl-repo-note">{copy.quickstart.repoNote}</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="tl-section tl-boundary" id="boundary">
+      <p class="tl-eyebrow">{copy.boundary.eyebrow}</p>
+      <h2>{copy.boundary.title}</h2>
+      <p class="tl-section-intro">{copy.boundary.body}</p>
+      <div class="tl-boundary-grid">
+        <div class="tl-chain">
+          <h3>{copy.boundary.chainLabel}</h3>
+          <ol>
+            {
+              copy.boundary.chain.map((item, i) => (
+                <li>
+                  <span>{i + 1}</span>
+                  {item}
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+        <div class="tl-not">
+          <h3>{copy.boundary.notLabel}</h3>
+          <ul>
+            {
+              copy.boundary.notItems.map((item) => (
+                <li>{item}</li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+      <div class="tl-closing">
+        <a
+          class="tl-btn tl-btn-primary"
+          data-testid="tide-closing-cta"
+          href={copy.boundary.cta.href}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {copy.boundary.cta.label}
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<style is:global>
+  /* The landing page owns a light engineering-blueprint canvas inside the
+     site's dark shell (Brand Pack v0.1: #F4F9FF background, #0F1E3A ink). */
+  body:has(.tide-lp) {
+    background: #F4F9FF;
+    color: #0F1E3A;
+  }
+  body:has(.tide-lp) main {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+  body:has(.tide-lp) footer.site {
+    background: #F4F9FF;
+    color: #33456b;
+    border-top-color: rgba(15, 30, 58, 0.14);
+  }
+  body:has(.tide-lp) footer.site a {
+    color: #1d4ed8;
+  }
+  body:has(.tide-lp) footer.site a:hover {
+    color: #0F1E3A;
+  }
+  body:has(.tide-lp) a:focus-visible {
+    outline-color: #2563EB;
+  }
+  body:has(.tide-lp) ::selection {
+    background: rgba(37, 99, 235, 0.18);
+    color: #0F1E3A;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tide-lp *,
+    .tide-lp *::before,
+    .tide-lp *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+  .tl-lang-switch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 11px;
+    border: 1px solid rgba(37, 99, 235, 0.35);
+    border-radius: 999px;
+    color: #1d4ed8;
+    font-family: "SF Mono", "Menlo", "JetBrains Mono", "PingFang SC", sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .tl-lang-switch:hover {
+    border-color: #2563EB;
+    background: rgba(37, 99, 235, 0.08);
+  }
+</style>
+
+<style>
+  .tide-lp {
+    /* Brand Pack v0.1 palette (finddata-tide@0.1.0). */
+    --tl-bg: #F4F9FF;
+    --tl-surface: #FFFFFF;
+    --tl-text: #0F1E3A;
+    --tl-primary: #2563EB;
+    --tl-control: #14213D;
+    --tl-accent-1: #0FB5A6;
+    --tl-accent-2: #7C5CFF;
+    --tl-muted: #3d4d6b;
+    --tl-border: rgba(15, 30, 58, 0.12);
+    --tl-sans: 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+    --tl-mono: 'SF Mono', 'Menlo', 'JetBrains Mono', 'Consolas', monospace;
+
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    overflow-wrap: break-word;
+    color: var(--tl-text);
+    font-family: var(--tl-sans);
+    line-height: 1.6;
+    background-color: var(--tl-bg);
+    background-image:
+      linear-gradient(rgba(37, 99, 235, 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(37, 99, 235, 0.055) 1px, transparent 1px),
+      radial-gradient(circle at 10% 0%, rgba(124, 92, 255, 0.11), transparent 42%),
+      radial-gradient(circle at 90% 3%, rgba(15, 181, 166, 0.11), transparent 38%);
+    background-size: 28px 28px, 28px 28px, auto, auto;
+  }
+
+  .tide-lp *,
+  .tide-lp *::before,
+  .tide-lp *::after {
+    box-sizing: border-box;
+  }
+
+  .tl-subnav,
+  .tl-hero,
+  .tl-section {
+    width: 100%;
+    max-width: 1140px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: clamp(18px, 4vw, 40px);
+    padding-right: clamp(18px, 4vw, 40px);
+  }
+
+  .tl-subnav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 22px;
+    padding-top: 18px;
+    padding-bottom: 8px;
+  }
+
+  .tl-wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--tl-text);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    min-width: 0;
+  }
+  .tl-wordmark:hover {
+    text-decoration: none;
+    color: var(--tl-primary);
+  }
+  .tl-wave {
+    display: inline-flex;
+    flex: none;
+  }
+  .tl-wave svg {
+    display: block;
+  }
+
+  .tl-nav-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.86rem;
+  }
+  .tl-nav-list a {
+    color: #1e3a8a;
+    text-decoration: none;
+    padding: 3px 0;
+    border-bottom: 1px solid transparent;
+  }
+  .tl-nav-list a:hover {
+    color: var(--tl-primary);
+    border-bottom-color: var(--tl-primary);
+    text-decoration: none;
+  }
+
+  .tl-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+    align-items: center;
+    gap: 34px;
+    padding-top: 30px;
+    padding-bottom: 46px;
+  }
+  .tl-hero-copy {
+    min-width: 0;
+  }
+
+  .tl-eyebrow {
+    margin: 0 0 8px;
+    color: var(--tl-primary);
+    font-family: var(--tl-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .tl-hero h1 {
+    margin: 10px 0 16px;
+    color: var(--tl-text);
+    font-family: var(--tl-sans);
+    font-size: clamp(2rem, 4.4vw, 3.3rem);
+    font-weight: 800;
+    line-height: 1.14;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .tl-claim {
+    margin: 0 0 14px;
+    color: var(--tl-control);
+    font-size: clamp(1.06rem, 1.7vw, 1.25rem);
+    font-weight: 700;
+    line-height: 1.5;
+    max-width: 58ch;
+  }
+
+  .tl-sub {
+    margin: 0;
+    color: var(--tl-muted);
+    font-size: 0.98rem;
+    line-height: 1.75;
+    max-width: 62ch;
+  }
+
+  .tl-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .tl-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    max-width: 100%;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-decoration: none;
+    transition: transform 100ms ease, filter 100ms ease, border-color 100ms ease;
+  }
+  .tl-btn:hover {
+    text-decoration: none;
+    transform: translateY(-1px);
+  }
+  .tl-btn-primary {
+    background: var(--tl-primary);
+    color: #ffffff;
+    box-shadow: 0 10px 24px -12px rgba(37, 99, 235, 0.65);
+  }
+  .tl-btn-primary:hover {
+    filter: brightness(1.06);
+  }
+  .tl-btn-secondary {
+    background: var(--tl-surface);
+    color: #1d4ed8;
+    border: 1px solid rgba(37, 99, 235, 0.32);
+  }
+  .tl-btn-secondary:hover {
+    border-color: var(--tl-primary);
+  }
+
+  .tl-wordmark-note {
+    margin: 16px 0 0;
+    color: #5a6b8c;
+    font-family: var(--tl-mono);
+    font-size: 0.72rem;
+    line-height: 1.55;
+  }
+
+  /* dark-ink control plane schematic — explicitly labelled as a schematic */
+  .tl-diagram {
+    min-width: 0;
+    padding: 20px;
+    border-radius: 18px;
+    color: #e6edf9;
+    background-color: var(--tl-control);
+    background-image:
+      radial-gradient(circle at 100% 0%, rgba(124, 92, 255, 0.22), transparent 46%),
+      radial-gradient(circle at 0% 100%, rgba(15, 181, 166, 0.18), transparent 42%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 24px 50px -30px rgba(15, 30, 58, 0.75);
+  }
+
+  .tl-diagram-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    margin-bottom: 16px;
+  }
+  .tl-diagram-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+  .tl-badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(15, 181, 166, 0.5);
+    background: rgba(15, 181, 166, 0.14);
+    color: #8ff4e6;
+    font-family: var(--tl-mono);
+    font-size: 0.68rem;
+    line-height: 1.5;
+  }
+
+  .tl-node-label {
+    display: block;
+    margin-bottom: 7px;
+    color: #9fb0d4;
+    font-family: var(--tl-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .tl-control {
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(124, 92, 255, 0.55);
+    background: rgba(124, 92, 255, 0.14);
+  }
+  .tl-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tl-chips li {
+    padding: 3px 9px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #e6edf9;
+    font-size: 0.76rem;
+    line-height: 1.5;
+  }
+
+  .tl-diagram-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .tl-diagram-card {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .tl-diagram-runtime {
+    border: 1px dashed rgba(159, 176, 212, 0.5);
+    color: #cfd9ee;
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .tl-diagram-persist {
+    border: 1px solid rgba(15, 181, 166, 0.55);
+    color: #b9f5ec;
+    background: rgba(15, 181, 166, 0.12);
+  }
+
+  .tl-evidence-base {
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(15, 181, 166, 0.55);
+    background: rgba(15, 181, 166, 0.1);
+  }
+  .tl-base-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tl-base-items code {
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(15, 30, 58, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #e6edf9;
+    font-family: var(--tl-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+  }
+
+  .tl-loop {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tl-loop li {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 10px;
+    padding: 8px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+  }
+  .tl-loop li:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .tl-loop li:last-child {
+    padding-bottom: 0;
+  }
+  .tl-loop-no {
+    color: #8ff4e6;
+    font-family: var(--tl-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+  .tl-loop-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+  .tl-loop-text strong {
+    color: #e6edf9;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  .tl-loop-text small {
+    color: #9fb0d4;
+    font-size: 0.72rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .tl-section {
+    padding-top: 42px;
+    padding-bottom: 42px;
+    border-top: 1px solid var(--tl-border);
+    scroll-margin-top: 76px;
+  }
+
+  .tl-section h2 {
+    margin: 0 0 10px;
+    color: var(--tl-text);
+    font-family: var(--tl-sans);
+    font-size: clamp(1.45rem, 2.6vw, 2.05rem);
+    font-weight: 800;
+    line-height: 1.22;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .tl-section-intro {
+    margin: 0 0 22px;
+    color: var(--tl-muted);
+    font-size: 0.98rem;
+    line-height: 1.75;
+    max-width: 74ch;
+  }
+
+  .tl-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 16px;
+  }
+  .tl-card {
+    padding: 20px;
+    border-radius: 14px;
+    background: var(--tl-surface);
+    border: 1px solid var(--tl-border);
+    border-top: 3px solid var(--tl-accent-2);
+    box-shadow: 0 14px 30px -26px rgba(15, 30, 58, 0.55);
+  }
+  .tl-card:nth-child(2) {
+    border-top-color: var(--tl-primary);
+  }
+  .tl-card:nth-child(3) {
+    border-top-color: var(--tl-accent-1);
+  }
+  .tl-card h3 {
+    margin: 0 0 8px;
+    color: var(--tl-text);
+    font-size: 1.04rem;
+    line-height: 1.4;
+  }
+  .tl-card p {
+    margin: 0;
+    color: var(--tl-muted);
+    font-size: 0.92rem;
+    line-height: 1.7;
+  }
+
+  .tl-steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tl-step {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    gap: 14px;
+    padding: 17px 0;
+    border-top: 1px dashed rgba(15, 30, 58, 0.18);
+  }
+  .tl-step:first-child {
+    border-top: 0;
+    padding-top: 4px;
+  }
+  .tl-step-no {
+    color: var(--tl-primary);
+    font-family: var(--tl-mono);
+    font-size: 0.92rem;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+  .tl-step-body {
+    min-width: 0;
+  }
+  .tl-step-body h3 {
+    margin: 0 0 6px;
+    color: var(--tl-text);
+    font-size: 1.04rem;
+    line-height: 1.4;
+  }
+  .tl-step-body p {
+    margin: 0;
+    color: var(--tl-muted);
+    font-size: 0.92rem;
+    line-height: 1.72;
+    max-width: 78ch;
+  }
+  .tl-step-out {
+    display: inline-block;
+    max-width: 100%;
+    margin-top: 8px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: rgba(37, 99, 235, 0.08);
+    border: 1px solid rgba(37, 99, 235, 0.16);
+    color: #1e3a8a;
+    font-family: var(--tl-mono);
+    font-size: 0.76rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .tl-callout {
+    margin: 24px 0 0;
+    padding: 12px 16px;
+    border-left: 3px solid var(--tl-accent-1);
+    border-radius: 0 10px 10px 0;
+    background: rgba(15, 181, 166, 0.11);
+    color: #0b3d3a;
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.65;
+  }
+
+  .tl-pillar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+    gap: 16px;
+  }
+  .tl-pillar {
+    min-width: 0;
+    padding: 22px;
+    border-radius: 16px;
+    background: var(--tl-surface);
+    border: 1px solid var(--tl-border);
+    box-shadow: 0 16px 34px -30px rgba(15, 30, 58, 0.6);
+  }
+  .tl-pillar-no {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--tl-primary);
+    font-family: var(--tl-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  .tl-pillar h3 {
+    margin: 0 0 8px;
+    color: var(--tl-text);
+    font-size: 1.05rem;
+    line-height: 1.42;
+  }
+  .tl-pillar p {
+    margin: 0;
+    color: var(--tl-muted);
+    font-size: 0.92rem;
+    line-height: 1.72;
+  }
+  .tl-pillar dl {
+    margin: 14px 0 0;
+    padding-top: 12px;
+    border-top: 1px dashed rgba(15, 30, 58, 0.18);
+  }
+  .tl-pillar dt {
+    margin-top: 8px;
+    color: var(--tl-primary);
+    font-family: var(--tl-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .tl-pillar dt:first-child {
+    margin-top: 0;
+  }
+  .tl-pillar dd {
+    margin: 2px 0 0;
+    color: #26385c;
+    font-size: 0.86rem;
+    line-height: 1.62;
+    overflow-wrap: anywhere;
+  }
+
+  .tl-evidence-list {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tl-evidence-item {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+    padding: 16px 18px;
+    border-radius: 12px;
+    background: var(--tl-surface);
+    border: 1px solid var(--tl-border);
+  }
+  .tl-tag {
+    justify-self: start;
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--tl-control);
+    color: #dbe6fa;
+    font-family: var(--tl-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    line-height: 1.6;
+    text-align: center;
+  }
+  .tl-evidence-item h3 {
+    margin: 0 0 5px;
+    color: var(--tl-text);
+    font-size: 1rem;
+    line-height: 1.42;
+  }
+  .tl-evidence-item p {
+    margin: 0;
+    color: var(--tl-muted);
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+
+  .tl-quickstart-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .tl-quickstart-grid > * {
+    min-width: 0;
+  }
+  .tl-prereqs {
+    min-width: 0;
+    padding: 20px;
+    border-radius: 14px;
+    background: var(--tl-surface);
+    border: 1px solid var(--tl-border);
+  }
+  .tl-prereqs h3,
+  .tl-commands h3 {
+    margin: 0 0 10px;
+    color: var(--tl-text);
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .tl-prereqs ul {
+    margin: 0;
+    padding-left: 1.15em;
+    color: var(--tl-muted);
+    font-size: 0.9rem;
+    line-height: 1.68;
+  }
+  .tl-prereqs li {
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+  }
+  .tl-prereqs li:last-child {
+    margin-bottom: 0;
+  }
+
+  .tl-commands {
+    min-width: 0;
+  }
+  .tl-commands h3 {
+    margin-top: 18px;
+  }
+  .tl-commands h3:first-child {
+    margin-top: 0;
+  }
+  .tl-cmd-comment {
+    margin: 10px 0 6px;
+    color: #4b5c7e;
+    font-family: var(--tl-mono);
+    font-size: 0.74rem;
+    line-height: 1.5;
+  }
+  .tl-commands pre {
+    max-width: 100%;
+    margin: 0;
+    padding: 13px 15px;
+    border-radius: 12px;
+    background: var(--tl-control);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #e6edf9;
+    font-family: var(--tl-mono);
+    font-size: 0.78rem;
+    line-height: 1.55;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    white-space: pre;
+  }
+  .tl-commands pre code {
+    font-family: inherit;
+  }
+  .tl-repo-line {
+    margin: 16px 0 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+  .tl-repo-line a {
+    color: #1d4ed8;
+    font-weight: 700;
+  }
+  .tl-repo-note {
+    display: block;
+    margin-top: 4px;
+    color: #4b5c7e;
+    font-size: 0.82rem;
+    overflow-wrap: anywhere;
+  }
+
+  .tl-boundary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+  .tl-boundary-grid h3 {
+    margin: 0 0 10px;
+    color: var(--tl-text);
+    font-size: 0.98rem;
+    line-height: 1.4;
+  }
+  .tl-chain ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tl-chain li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--tl-surface);
+    border: 1px solid var(--tl-border);
+    color: #26385c;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+  .tl-chain li span {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    border-radius: 6px;
+    background: rgba(37, 99, 235, 0.1);
+    color: var(--tl-primary);
+    font-family: var(--tl-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+  .tl-not ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tl-not li {
+    position: relative;
+    margin-bottom: 8px;
+    padding: 9px 12px 9px 28px;
+    border-radius: 10px;
+    background: rgba(124, 92, 255, 0.07);
+    border: 1px solid rgba(124, 92, 255, 0.22);
+    color: #26385c;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+  .tl-not li::before {
+    content: '—';
+    position: absolute;
+    left: 11px;
+    color: var(--tl-accent-2);
+    font-family: var(--tl-mono);
+    font-weight: 700;
+  }
+  .tl-closing {
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tl-card,
+    .tl-pillar,
+    .tl-evidence-item {
+      animation: tl-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .tl-card:nth-child(2),
+    .tl-pillar:nth-child(2),
+    .tl-evidence-item:nth-child(2) {
+      animation-delay: 90ms;
+    }
+    .tl-card:nth-child(3),
+    .tl-pillar:nth-child(3),
+    .tl-evidence-item:nth-child(3) {
+      animation-delay: 180ms;
+    }
+    .tl-pillar:nth-child(4),
+    .tl-evidence-item:nth-child(4) {
+      animation-delay: 270ms;
+    }
+  }
+  @keyframes tl-rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (max-width: 920px) {
+    .tl-hero {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 28px;
+      padding-top: 22px;
+      padding-bottom: 36px;
+    }
+    .tl-quickstart-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .tl-evidence-item {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+    .tl-step {
+      grid-template-columns: 32px minmax(0, 1fr);
+      gap: 10px;
+    }
+    .tl-diagram {
+      padding: 16px;
+    }
+    .tl-section {
+      padding-top: 34px;
+      padding-bottom: 34px;
+    }
+  }
+</style>

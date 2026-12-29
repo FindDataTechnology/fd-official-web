@@ -1,0 +1,163 @@
+{
+  "generatedAt": "2026-12-29T20:11:02.763Z",
+  "localOnly": true,
+  "deploy": false,
+  "baseUrl": "http://127.0.0.1:58609",
+  "playwrightCorePath": "/opt/homebrew/lib/node_modules/@playwright/cli/node_modules/playwright-core",
+  "chromeHeadlessPath": "/Users/chengsishi/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+  "verdict": "PASS",
+  "rows": [
+    {
+      "name": "en-1440",
+      "route": "/products/tide/",
+      "url": "http://127.0.0.1:58609/products/tide/",
+      "viewport": "1440x1000",
+      "status": 200,
+      "overflow": 0,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "h1Count": 1,
+      "h1Text": "Enterprise Multi-Harness × BDD Coding",
+      "h1Visible": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "primaryCta": {
+        "visible": true,
+        "href": "https://github.com/FindDataTechnology/facet-tide",
+        "label": "View Tide on GitHub↗"
+      },
+      "langSwitch": {
+        "visible": true,
+        "href": "/zh/products/tide/",
+        "label": "中文"
+      },
+      "screenshot": "docs/tide-landing-page/en-1440.png",
+      "screenshotBytes": 2245932,
+      "checks": {
+        "http200": true,
+        "noOverflow": true,
+        "uniqueVisibleH1": true,
+        "noConsoleErrors": true,
+        "noPageErrors": true,
+        "ctaVisibleWithHref": true,
+        "langSwitchVisibleWithHref": true,
+        "screenshotNonEmpty": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "name": "zh-1440",
+      "route": "/zh/products/tide/",
+      "url": "http://127.0.0.1:58609/zh/products/tide/",
+      "viewport": "1440x1000",
+      "status": 200,
+      "overflow": 0,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "h1Count": 1,
+      "h1Text": "企业级 Multi-Harness × BDD Coding 方案",
+      "h1Visible": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "primaryCta": {
+        "visible": true,
+        "href": "https://github.com/FindDataTechnology/facet-tide",
+        "label": "在 GitHub 查看潮汐 Tide↗"
+      },
+      "langSwitch": {
+        "visible": true,
+        "href": "/products/tide/",
+        "label": "EN"
+      },
+      "screenshot": "docs/tide-landing-page/zh-1440.png",
+      "screenshotBytes": 2182107,
+      "checks": {
+        "http200": true,
+        "noOverflow": true,
+        "uniqueVisibleH1": true,
+        "noConsoleErrors": true,
+        "noPageErrors": true,
+        "ctaVisibleWithHref": true,
+        "langSwitchVisibleWithHref": true,
+        "screenshotNonEmpty": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "name": "en-390",
+      "route": "/products/tide/",
+      "url": "http://127.0.0.1:58609/products/tide/",
+      "viewport": "390x844",
+      "status": 200,
+      "overflow": 0,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "h1Count": 1,
+      "h1Text": "Enterprise Multi-Harness × BDD Coding",
+      "h1Visible": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "primaryCta": {
+        "visible": true,
+        "href": "https://github.com/FindDataTechnology/facet-tide",
+        "label": "View Tide on GitHub↗"
+      },
+      "langSwitch": {
+        "visible": true,
+        "href": "/zh/products/tide/",
+        "label": "中文"
+      },
+      "screenshot": "docs/tide-landing-page/en-390.png",
+      "screenshotBytes": 1359593,
+      "checks": {
+        "http200": true,
+        "noOverflow": true,
+        "uniqueVisibleH1": true,
+        "noConsoleErrors": true,
+        "noPageErrors": true,
+        "ctaVisibleWithHref": true,
+        "langSwitchVisibleWithHref": true,
+        "screenshotNonEmpty": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "name": "zh-390",
+      "route": "/zh/products/tide/",
+      "url": "http://127.0.0.1:58609/zh/products/tide/",
+      "viewport": "390x844",
+      "status": 200,
+      "overflow": 0,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "h1Count": 1,
+      "h1Text": "企业级 Multi-Harness × BDD Coding 方案",
+      "h1Visible": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "primaryCta": {
+        "visible": true,
+        "href": "https://github.com/FindDataTechnology/facet-tide",
+        "label": "在 GitHub 查看潮汐 Tide↗"
+      },
+      "langSwitch": {
+        "visible": true,
+        "href": "/products/tide/",
+        "label": "EN"
+      },
+      "screenshot": "docs/tide-landing-page/zh-390.png",
+      "screenshotBytes": 1332513,
+      "checks": {
+        "http200": true,
+        "noOverflow": true,
+        "uniqueVisibleH1": true,
+        "noConsoleErrors": true,
+        "noPageErrors": true,
+        "ctaVisibleWithHref": true,
+        "langSwitchVisibleWithHref": true,
+        "screenshotNonEmpty": true
+      },
+      "verdict": "PASS"
+    }
+  ]
+}
