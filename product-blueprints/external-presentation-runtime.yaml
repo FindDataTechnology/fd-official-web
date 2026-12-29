@@ -1,0 +1,40 @@
+schema: product-blueprint/v1
+version: 1
+updated: 2026-12-30
+title: 官网桌面与移动端运行时视觉巡检（收口）
+vision: 在清理掉 Tide 运行态 `.facet-*` 跟踪文件的主分支上，用一条命令检查官网首页、/solution/ 与 17 个领域 LP 的 1440/390 视口布局、横向溢出与控制台错误，产出真实截图与报告。
+problem: 上一轮 `external-presentation` 的 pkt-001/002/004 已集成，但 pkt-003 运行时巡检在集成时因 `.facet-chat-session.json` 运行态文件冲突反复失败；根因已通过 `.gitignore` 与取消跟踪修复，需要从干净主分支重新交付该故事。
+outcomes:
+  - id: O1
+    text: 官网桌面 1440 与移动 390 运行时巡检可一条命令复跑并产出 38 条页面/视口记录与截图
+  - id: O2
+    text: 运行时报告落盘，发现的问题逐条标注已修复或阻塞及证据
+  - id: O3
+    text: 既有 presentation:check 与 tide-verify 不回归
+roles:
+  - id: r-operator
+    name: 对外展示迭代者
+    wants: 每次官网迭代都能复跑桌面/移动端视觉巡检并看到真实截图和溢出/控制台错误证据
+out_of_scope:
+  - 不自动 push 到远端 gitee、不自动部署生产
+  - 不修改冻结的 product-blueprints/external-presentation.yaml
+user_stories:
+  - id: us-ext-runtime-visual-audit
+    title: 官网桌面与移动端运行时视觉巡检可重复执行
+    as_a: 对外展示迭代者
+    i_want: 用一条命令在本地预览上检查首页、/solution/ 与 17 个领域 LP 的 1440/390 布局、横向溢出与控制台错误并产出截图/报告
+    so_that: 每次迭代都能发现像素级与移动端回归，而不是只靠文案机检
+    status: ready
+    acceptance:
+      - id: A1
+        given: 本地已完成 astro build 且仓库内预览服务可启动
+        when: 运行 npm run presentation:runtime-check
+        then: 退出码 0；检查覆盖 /zh/、/solution/ 与 17 个 /zh/lp/<id>/ 的 1440/390 视口；任一页面横向溢出（scrollWidth > clientWidth）、空 h1 或 pageerror 时脚本退出非 0。如依赖 Playwright，可从本机已安装目录解析，缺失时明确 BLOCKED，不伪造通过
+      - id: A2
+        given: runtime check 已执行
+        when: 查看 docs/external-presentation-visual-audit.md
+        then: 报告列出 19 个页面 × 2 视口的真实结果与截图路径（至少 38 条记录）；发现的问题逐条标注「已修复」或「阻塞」及证据
+      - id: A3
+        given: 官网正常依赖
+        when: 运行 bash scripts/tide-verify.sh
+        then: 退出码 0，既有 presentation:check 不回归
