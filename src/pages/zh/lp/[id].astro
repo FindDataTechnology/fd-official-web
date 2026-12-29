@@ -4,6 +4,7 @@
 // Marketing entry: problem → approach → layers → capabilities/abilities → evidence → CTA.
 import Layout from '../../../components/Layout.astro';
 import solutionCatalog from '../../../data/solution-catalog.json';
+import { bust } from '../../../lib/cacheBust';
 
 const catalog: any = solutionCatalog;
 
@@ -36,7 +37,7 @@ const counts = solution.counts ?? {};
 const familyName = zh(family.name);
 const statusLabel = solution.status === 'available' ? '公开可用' : solution.status === 'internal' ? '内部 / 接入中' : solution.status ?? '接入中';
 const primaryHref = `https://facet.finddatatech.cloud/#/domains/${encodeURIComponent(solution.id)}`;
-const detailHref = `/zh/domains/${encodeURIComponent(solution.id)}/`;
+const detailHref = bust(`/zh/domains/${encodeURIComponent(solution.id)}/`);
 const canonical = `https://www.finddatatech.cloud/zh/lp/${solution.id}/`;
 const title = `${name} · ${familyName}解决方案 — FindData Technology`;
 const description = oneLiner || problem;
@@ -47,7 +48,7 @@ const statusClass = solution.status === 'available' ? 'lp-status-ok' : 'lp-statu
 <Layout locale="zh" title={title} description={description} canonical={canonical} noindex={solution.status === 'internal'}>
   <div class="lp-page" data-solution-id={solution.id} data-lp-template="solution-landing/1">
     <nav class="lp-crumb" aria-label="面包屑">
-      <a href="/solution/">解决方案总览</a><span>/</span><a href="/zh/domains/">领域解决方案</a><span>/</span><span aria-current="page">{familyName}</span>
+      <a href={bust('/solution/')}>解决方案总览</a><span>/</span><a href={bust('/zh/domains/')}>领域解决方案</a><span>/</span><span aria-current="page">{familyName}</span>
     </nav>
 
     <section class="lp-hero" data-lp-section="hero">
@@ -63,11 +64,11 @@ const statusClass = solution.status === 'available' ? 'lp-status-ok' : 'lp-statu
           <div class="lp-cta">
             <a class="lp-btn lp-btn-primary" href={primaryHref} target="_blank" rel="noopener noreferrer" data-lp-link>在千面打开现场试 ↗</a>
             <a class="lp-btn" href={detailHref}>查看完整方案结构 →</a>
-            <a class="lp-btn lp-btn-quiet" href="/solution/#catalog">浏览全部方案</a>
+            <a class="lp-btn lp-btn-quiet" href={bust('/solution/#catalog')}>浏览全部方案</a>
           </div>
         </div>
         <figure class="lp-hero-art">
-          <img src={`/domain-covers/${solution.id}.svg`} alt={`${name} 解决方案封面`} width="1200" height="675" loading="eager" data-testid="lp-cover" />
+          <img src={bust(`/domain-covers/${solution.id}.svg`)} alt={`${name} 解决方案封面`} width="1200" height="675" loading="eager" data-testid="lp-cover" />
           <figcaption><span>FINDATA</span><span>千面 FACET · SOLUTION COVER</span></figcaption>
         </figure>
       </div>
@@ -220,7 +221,7 @@ const statusClass = solution.status === 'available' ? 'lp-status-ok' : 'lp-statu
       <p class="lp-closing-sub">寻数提供壹座 Base、千面 FACET、万星 Constellation 与 Tide：从单 Agent Harness 到多智能体协同，把方法论、基础设施与领域方案一次交到你手里。</p>
       <div class="lp-cta">
         <a class="lp-btn lp-btn-primary" href={primaryHref} target="_blank" rel="noopener noreferrer" data-lp-link>在千面打开现场试 ↗</a>
-        <a class="lp-btn" href="/solution/#catalog">查看其他领域方案</a>
+        <a class="lp-btn" href={bust('/solution/#catalog')}>查看其他领域方案</a>
         <a class="lp-btn lp-btn-quiet" href="https://www.finddatatech.cloud/zh/products/">了解产品体系 →</a>
       </div>
     </section>

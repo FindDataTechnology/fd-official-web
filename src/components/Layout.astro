@@ -1,6 +1,7 @@
 ---
 import { t } from '../i18n';
 import { getRelativeLocaleUrl } from 'astro:i18n';
+import { bust } from '../lib/cacheBust';
 // Self-contained pages: EdgeOne 522s on fresh asset misses can otherwise leave
 // a page unstyled when /global.css is fetched separately.
 import globalCss from '../../public/global.css?raw';
@@ -24,13 +25,14 @@ const path = Astro.url.pathname.replace(/^\/zh(?=\/|$)/, '') || '/';
 // The old five-line /products catalogue is a legacy compatibility surface and
 // lives in the footer as "Product archive", not in the primary nav.
 const nav = [
-  { href: getRelativeLocaleUrl(locale, 'domains'), key: 'nav.domains' },
+  { href: bust(getRelativeLocaleUrl(locale, 'domains')), key: 'nav.domains' },
   { href: getRelativeLocaleUrl(locale, 'research'), key: 'nav.research' },
   { href: getRelativeLocaleUrl(locale, 'updates'), key: 'nav.updates' },
 ];
 const isActive = (href: string) => {
-  if (href === '' || href === '/') return path === '/';
-  return path === href || path.startsWith(`${href.replace(/\/$/, '')}/`);
+  const clean = href.split(/[?#]/)[0];
+  if (clean === '' || clean === '/') return path === '/';
+  return path === clean || path.startsWith(`${clean.replace(/\/$/, '')}/`);
 };
 const sunk = [
   { href: getRelativeLocaleUrl(locale, 'data'), key: 'nav.data' },
@@ -45,7 +47,7 @@ const sunk = [
   // site-shell pins the header to three entries; this page is a "read the whole
   // picture" surface, not a product tab. It is a static asset (public/solution/),
   // not an Astro route, and its content is Chinese — both locales link to /solution/.
-  { href: '/solution/', key: 'nav.solution' },
+  { href: bust('/solution/'), key: 'nav.solution' },
 ];
 // ponytail: inline SVG, one path reused for both footer GitHub links
 const ghPath =

@@ -7,6 +7,7 @@ import { getRelativeLocaleUrl } from 'astro:i18n';
 import { t } from '../i18n';
 import domainsData from '../data/domains.json';
 import { cardEvidenceState } from '../lib/evidenceFilter';
+import { bust } from '../lib/cacheBust';
 import solutionCatalog from '../data/solution-catalog.json';
 import solutionFamilies from '../data/solution-families.json';
 import { coverageStats, groupBySolutionFamily } from '../../scripts/domains-render.mjs';
@@ -82,9 +83,9 @@ const hydrated = (domainsData.domains as any[]).map((d) => {
   const caps = (sol?.capabilities ?? []).map((c: any) => pick(c.label?.zh ?? '', c.label?.en)).filter(Boolean);
   return {
     id: d.id,
-    href: getRelativeLocaleUrl(locale, `domains/${d.id}`),
-    lp: `/zh/lp/${encodeURIComponent(d.id)}/`,
-    cover: `/domain-covers/${d.id}.svg`,
+    href: bust(getRelativeLocaleUrl(locale, `domains/${d.id}`)),
+    lp: bust(`/zh/lp/${encodeURIComponent(d.id)}/`),
+    cover: bust(`/domain-covers/${d.id}.svg`),
     name: pick(d.label, d.label_en),
     tagline: pick(d.tagline, d.tagline_en),
     intro: pick((d as { intro?: string }).intro ?? d.tagline, (d as { intro_en?: string }).intro_en),
@@ -118,7 +119,7 @@ const groups = groupBySolutionFamily({ ...domainsData, domains: hydrated }, solu
 
 const heroCovers = ['facet', 'investment-research', 'erp'].map((id) => ({
   id,
-  src: `/domain-covers/${id}.svg`,
+  src: bust(`/domain-covers/${id}.svg`),
   alt: pick(solutionById.get(id)?.names?.zh ?? id, solutionById.get(id)?.names?.en),
 }));
 const heroLead = isEn
@@ -133,7 +134,7 @@ const heroLead = isEn
     <p class="hero-lead">{heroLead}</p>
     <div class="hero-cta">
       <a class="hero-btn hero-btn-primary" href="#catalog">{isEn ? `Browse ${domainsData.domains.length} solutions ↓` : `浏览 ${domainsData.domains.length} 个方案 ↓`}</a>
-      <a class="hero-btn" href="/solution/">{isEn ? 'Solution overview →' : '解决方案总览 →'}</a>
+      <a class="hero-btn" href={bust('/solution/')}>{isEn ? 'Solution overview →' : '解决方案总览 →'}</a>
     </div>
     <p class="hero-proof"><span class="mint-dot" aria-hidden="true"></span>{isEn ? 'Every solution: five-layer stack · capability domains & Abilities · verifiable evidence · live FACET entry' : '每个方案：五层结构 · 能力域与 Ability · 可核对证据 · 千面现场入口'}</p>
   </div>
@@ -156,7 +157,7 @@ const heroLead = isEn
   </div>
   <div class="catalog-links">
     <a class="catalog-link-primary" href="https://facet.finddatatech.cloud/#/abilities" target="_blank" rel="noopener noreferrer">{isEn ? 'Browse all Abilities in FACET' : '在千面查看全部 Ability'} ↗</a>
-    <a class="catalog-link-ghost" href="/solution/">{isEn ? 'Solution overview' : '解决方案总览'} →</a>
+    <a class="catalog-link-ghost" href={bust('/solution/')}>{isEn ? 'Solution overview' : '解决方案总览'} →</a>
   </div>
 </section>
 
