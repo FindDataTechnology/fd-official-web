@@ -25,7 +25,19 @@ for (const s of catalog.solutions) {
   if (!s.boundaries?.length) issues.push(`${s.id}: no boundaries`);
   if (!s.related?.repos?.length) issues.push(`${s.id}: no related.repos`);
   if (!s.evidence?.some((e) => e.kind === 'probe')) issues.push(`${s.id}: no live probe evidence`);
+  const counts = s.counts ?? {};
+  if (counts.abilities !== (s.abilities ?? []).length) issues.push(`${s.id}: counts.abilities mismatch`);
+  if (counts.capabilities !== (s.capabilities ?? []).length) issues.push(`${s.id}: counts.capabilities mismatch`);
+  if (counts.evidence !== (s.evidence ?? []).length) issues.push(`${s.id}: counts.evidence mismatch`);
+  if ((s.layers ?? []).length !== 5) issues.push(`${s.id}: expected 5 architecture layers`);
 }
+const summary = catalog.summary ?? {};
+if (summary.solutions !== catalog.solutions.length) issues.push('summary.solutions mismatch');
+if (summary.families !== catalog.families.length) issues.push('summary.families mismatch');
+const totalAbilities = catalog.solutions.reduce((n, s) => n + (s.counts?.abilities ?? 0), 0);
+if (summary.abilities !== totalAbilities) issues.push(`summary.abilities ${summary.abilities} != ${totalAbilities}`);
+if ((catalog.architecture ?? []).length !== 5) issues.push('catalog.architecture must define 5 layers');
+if (!catalog.architecture?.every((l) => l.label?.zh && l.label?.en && l.summary?.zh)) issues.push('architecture layers need zh/en labels and summaries');
 const text = JSON.stringify(catalog);
 for (const bad of ['谦面', '萬星', '萬星词元', 'Base / Platform', 'Base/Platform']) {
   if (text.includes(bad)) issues.push(`retired term present: ${bad}`);

@@ -17,7 +17,7 @@
 import { readFile } from 'node:fs/promises';
 
 const MD = new URL('../collateral/solution/solution.md', import.meta.url);
-const HTML = new URL('../public/solution/index.html', import.meta.url);
+const HTML = new URL('../public/solution/report/index.html', import.meta.url);
 const NUMBERS = new URL('../src/data/solution-numbers.json', import.meta.url);
 
 const CHAPTERS = ['一、', '二、', '三、', '四、', '五、'];
@@ -202,7 +202,7 @@ async function main() {
   }
 
   if (problems.length) {
-    console.error(`[solution-parity] ${problems.length} difference(s) between collateral/solution/solution.md and public/solution/index.html:`);
+    console.error(`[solution-parity] ${problems.length} difference(s) between collateral/solution/solution.md and public/solution/report/index.html:`);
     for (const p of problems) console.error(`  - ${p}`);
     process.exit(1);
   }

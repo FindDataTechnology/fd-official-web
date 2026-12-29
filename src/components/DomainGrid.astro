@@ -37,6 +37,9 @@ const HOWTO = {
 
 // Coverage stats (computed at build time from the committed domains.json)
 const coverage = coverageStats(domainsData);
+const abilityTotal = (domainsData.domains as any[]).reduce((n, x) => n + ((x.abilities ?? []).length), 0);
+const capabilityTotal = ((domainsData as any).capabilities ?? []).length;
+const familyTotal = (solutionFamilies as any).groups?.length ?? 0;
 const COVERAGE_LABELS = isEn
   ? {
       total: 'Domains',
@@ -65,6 +68,7 @@ const hydrated = domainsData.domains.map((d) => {
   // "no standalone front door", which is not the same as internal.
   const faces = ((d as { faces?: { kind: string; url: string }[] }).faces ?? []);
   const usesCount = ((d as { uses?: string[] }).uses ?? []).length;
+  const abilitiesCount = (((d as { abilities?: unknown[] }).abilities ?? []).length);
   const demo = (d as { demo?: { agent?: { name?: string; name_en?: string } } }).demo;
   const outcomes = (d as { dossier?: { outcomes?: { zh: string; en?: string }[] } }).dossier?.outcomes ?? [];
   return {
@@ -77,6 +81,7 @@ const hydrated = domainsData.domains.map((d) => {
     clickable: access === 'public' || access === 'login',
     faces,
     usesCount,
+    abilitiesCount,
     badge: ACCESS[access] ?? ACCESS.login,
     filter,
     status: STATUS[filter] ?? STATUS.internal,
@@ -96,6 +101,19 @@ const groups = groupBySolutionFamily({ ...domainsData, domains: hydrated }, solu
 ---
 
 <p class="page-note">{isEn ? HOWTO.en : HOWTO.zh}</p>
+
+<section class="catalog-summary" data-testid="domains-summary" aria-label={isEn ? 'Solution catalog summary' : '方案目录汇总'}>
+  <div class="catalog-stats">
+    <div><b class="font-mono">{domainsData.domains.length}</b><span>{isEn ? 'solutions' : '个方案'}</span></div>
+    <div><b class="font-mono">{abilityTotal}</b><span>Ability</span></div>
+    <div><b class="font-mono">{capabilityTotal}</b><span>{isEn ? 'capability domains' : '个能力域'}</span></div>
+    <div><b class="font-mono">{familyTotal}</b><span>{isEn ? 'business families' : '大业务族'}</span></div>
+  </div>
+  <div class="catalog-links">
+    <a class="catalog-link-primary" href="https://facet.finddatatech.cloud/#/abilities" target="_blank" rel="noopener noreferrer">{isEn ? 'Browse all Abilities in FACET' : '在千面查看全部 Ability'} ↗</a>
+    <a class="catalog-link-ghost" href="/solution/">{isEn ? 'Solution overview' : '解决方案总览'} →</a>
+  </div>
+</section>
 
 <!-- Coverage stats row — compact, mono numbers, mint dot only for real-run evidence -->
 <div class="coverage-stats" data-testid="domains-coverage-stats">
@@ -145,27 +163,28 @@ const groups = groupBySolutionFamily({ ...domainsData, domains: hydrated }, solu
         <ul class="domain-grid">
           {g.items.map((d) => (
             <li class={`domain-card${d.clickable ? '' : ' is-readonly'}`} data-status={d.filter}>
-              <a class="card-inner" href={d.href}>
-                {d.shot ? <span class="thumb-wrap"><img class="thumb" src={d.shot.src} alt={d.shot.alt_en || d.shot.alt} loading="lazy" /></span> : <span class="thumb-wrap thumb-empty" aria-hidden="true"></span>}
-                <span class="name lines-name">{d.name}</span>
-                <a class="grid-facet-cta" href={`https://facet.finddatatech.cloud/#/domains/${encodeURIComponent(d.id)}`} target="_blank" rel="noopener noreferrer">{t(locale, 'domains.facetLink')} ↗</a>
-                {d.agent ? <span class="agent">{d.agent}</span> : null}
-                <span class="desc">{d.outcome || d.intro}</span>
-                {d.faces.length ? (
-                  <span class="faces">{isEn ? 'Faces' : '对外形态'}: {d.faces.map((f: { kind: string }) => f.kind).join(' · ')}</span>
-                ) : null}
-                {d.usesCount ? <span class="uses">{isEn ? `${d.usesCount} capability domain(s)` : `用到 ${d.usesCount} 个能力域`}</span> : null}
-                <span class="meta">
-                  <span class={`badge badge-${d.filter}`}>
-                    <span class="dot" aria-hidden="true" />
-                    {d.status[isEn ? 'en' : 'zh']}
+              <div class="card-inner">
+                <a class="card-hit" href={d.href}>
+                  {d.shot ? <span class="thumb-wrap"><img class="thumb" src={d.shot.src} alt={d.shot.alt_en || d.shot.alt} loading="lazy" /></span> : <span class="thumb-wrap thumb-empty" aria-hidden="true"></span>}
+                  <span class="name lines-name">{d.name}</span>
+                  {d.agent ? <span class="agent">{d.agent}</span> : null}
+                  <span class="desc">{d.outcome || d.intro}</span>
+                  {d.faces.length ? (
+                    <span class="faces">{isEn ? 'Faces' : '对外形态'}: {d.faces.map((f: { kind: string }) => f.kind).join(' · ')}</span>
+                  ) : null}
+                  <span class="uses uses-abilities">{isEn ? `${d.abilitiesCount} Abilities · ${d.usesCount} capability domain(s)` : `${d.abilitiesCount} 个 Ability · ${d.usesCount} 个能力域`}</span>
+                  <span class="meta">
+                    <span class={`badge badge-${d.filter}`}>
+                      <span class="dot" aria-hidden="true" />
+                      {d.status[isEn ? 'en' : 'zh']}
+                    </span>
+                    <span class="open">{isEn ? 'Read the solution →' : '看完整方案 →'}</span>
                   </span>
-                  <span class="open">{isEn ? 'Read the solution →' : '看完整方案 →'}</span>
-                </span>
-                <span class="facet-cta">
-                  <a href={`https://facet.finddatatech.cloud/#/domains/${encodeURIComponent(d.id)}`} target="_blank" rel="noopener noreferrer">{isEn ? 'Open in Facet' : '在千面查看'} ↗</a>
-                </span>
-              </a>
+                </a>
+                <div class="facet-cta">
+                  <a href={`https://facet.finddatatech.cloud/#/domains/${encodeURIComponent(d.id)}`} target="_blank" rel="noopener noreferrer">{isEn ? 'Open in FACET' : '在千面查看'} ↗</a>
+                </div>
+              </div>
             </li>
           ))}
         </ul>
@@ -211,8 +230,9 @@ const groups = groupBySolutionFamily({ ...domainsData, domains: hydrated }, solu
   .dd-filters button.is-active { border-color: var(--accent); color: var(--accent); background: rgba(56,225,200,0.06); }
 
   .domain-groups { display: flex; flex-direction: column; }
-  .domain-group + .domain-group { margin-top: 40px; }
-  .domain-group h2 { margin-bottom: 4px; }
+  .domain-groups .domain-group.lines-strip { max-width: none; width: 100%; margin: 0; padding: 0; }
+  .domain-groups .domain-group.lines-strip + .domain-group.lines-strip { margin-top: 40px; }
+  .domain-group h2 { margin: 0 0 4px; }
   .domain-group .sub { margin: 0 0 16px; color: var(--muted); font-size: 0.9rem; }
 
   /* Grid that FILLS its row instead of leaving empty tracks (auto-fill on a
@@ -275,10 +295,29 @@ const groups = groupBySolutionFamily({ ...domainsData, domains: hydrated }, solu
   @media (max-width: 560px) {
     ul.domain-grid { grid-template-columns: 1fr; }
   }
-  .grid-facet-cta { display: inline-block; margin-top: 6px; font-size: 0.78rem; color: var(--accent); text-decoration: none; }
-  ul.domain-grid .domain-card .facet-cta { margin-top: 4px; }
+  ul.domain-grid .domain-card .card-hit { display: flex; flex-direction: column; gap: 7px; color: inherit; text-decoration: none; flex: 1; }
+  ul.domain-grid .domain-card .card-hit:hover { text-decoration: none; }
+  ul.domain-grid .domain-card .uses-abilities { color: var(--accent); opacity: 1; }
+  ul.domain-grid .domain-card .facet-cta { margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--border); }
   ul.domain-grid .domain-card .facet-cta a { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); text-decoration: none; }
   ul.domain-grid .domain-card .facet-cta a:hover { text-decoration: underline; }
+
+  .catalog-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin: 0 0 18px; padding: 16px 18px; border: 1px solid var(--border-strong); border-radius: 14px; background: linear-gradient(135deg, rgba(56,225,200,0.07), transparent 55%), var(--panel); }
+  .catalog-stats { display: flex; flex-wrap: wrap; gap: 12px 30px; align-items: baseline; }
+  .catalog-stats div { display: flex; align-items: baseline; gap: 6px; }
+  .catalog-stats b { font-size: 1.5rem; line-height: 1; color: var(--accent); letter-spacing: -0.03em; }
+  .catalog-stats span { color: var(--muted); font-size: 0.8rem; }
+  .catalog-links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .catalog-link-primary, .catalog-link-ghost { display: inline-flex; align-items: center; border-radius: 9px; padding: 8px 13px; font-size: 0.82rem; font-weight: 600; }
+  .catalog-link-primary { background: var(--accent); color: var(--accent-ink); }
+  .catalog-link-ghost { border: 1px solid var(--border-strong); color: var(--text); font-weight: 500; }
+  .catalog-link-primary:hover, .catalog-link-ghost:hover { text-decoration: none; filter: brightness(1.05); }
+  @media (max-width: 640px) {
+    .catalog-stats { gap: 10px 18px; }
+    .catalog-stats b { font-size: 1.25rem; }
+    .catalog-links { width: 100%; }
+    .catalog-link-primary, .catalog-link-ghost { flex: 1 1 auto; justify-content: center; }
+  }
 
   /* Coverage stats — compact row above filters, mono numbers, one mint accent */
   .coverage-stats {

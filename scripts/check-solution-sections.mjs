@@ -15,10 +15,15 @@ if (!template.includes('solution-catalog.json')) issues.push('DomainDetail must 
 if (!template.includes('related?.repos')) issues.push('DomainDetail must render related.repos as open-source links');
 if (!template.includes('data-solution-id')) issues.push('DomainDetail must expose data-solution-id for attribution');
 if (!template.includes("querySelectorAll('a.dd-open[href]')")) issues.push('DomainDetail must propagate UTM params to entry links');
-const solutionPage = readFileSync(resolve(ROOT, 'public/solution/index.html'), 'utf8');
+const solutionPage = readFileSync(resolve(ROOT, 'src/pages/solution.astro'), 'utf8');
+if (!solutionPage.includes('../data/solution-catalog.json')) issues.push('solution overview must render from unified solution-catalog.json');
 if (!solutionPage.includes('id="catalog"')) issues.push('solution page missing unified catalog section');
-if ((solutionPage.match(/data-solution-id="/g) || []).length !== catalog.solutions.length) issues.push('solution page must list every catalog solution');
+if (!solutionPage.includes('data-solution-id={s.id}') || !solutionPage.includes('catalog.solutions')) issues.push('solution page must list every catalog solution');
+if (!solutionPage.includes('catalog.architecture')) issues.push('solution page must render the five-layer architecture');
 if (!solutionPage.includes("querySelectorAll('a.sol-card[href]')") || !solutionPage.includes('utm_campaign')) issues.push('solution page must propagate UTM params to solution cards');
+if (!template.includes('domain.abilities') && !template.includes('sol?.abilities')) issues.push('DomainDetail must render catalog abilities');
+if (!template.includes('data-solution-section="architecture"')) issues.push('DomainDetail missing architecture layer section');
+if (!template.includes('data-solution-section="abilities"')) issues.push('DomainDetail missing capabilities/abilities section');
 for (const s of catalog.solutions) {
   if (!s.related?.repos?.length) issues.push(`${s.id}: open-source repos missing`);
   if (!s.evidence?.some((e) => e.kind === 'probe')) issues.push(`${s.id}: probe evidence missing`);

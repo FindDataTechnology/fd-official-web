@@ -26,8 +26,8 @@ const STATIC = [
   'crm',
 ];
 
-// Pages that exist in one language only. /solution/ is a static asset
-// (public/solution/) whose content is Chinese; there is no /zh/solution/.
+// Pages that exist in one language only. /solution/ is Chinese-only;
+// there is no /zh/solution/.
 const SINGLE_LOCALE = ['solution'];
 
 const ZONES: Record<string, string> = {

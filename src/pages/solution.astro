@@ -1,0 +1,397 @@
+---
+// Solution overview — the public entry to FindData's solution portfolio.
+// Renders from the single source src/data/solution-catalog.json (solution-catalog/1):
+// 17 solutions × 8 business families × 33 Abilities × 16 capability domains.
+import Layout from '../components/Layout.astro';
+import solutionCatalog from '../data/solution-catalog.json';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+
+const catalog: any = solutionCatalog;
+const summary = catalog.summary ?? {};
+const families: any[] = catalog.families ?? [];
+const solutions: any[] = catalog.solutions ?? [];
+const architecture: any[] = catalog.architecture ?? [];
+const familyById = new Map<string, any>(families.map((f) => [f.id, f]));
+const familySolutions = families.map((f) => ({
+  ...f,
+  items: solutions.filter((s) => s.family === f.id),
+})).filter((f) => f.items.length);
+const title = '解决方案总览 — FindData Technology';
+const description = '寻数（FindData）让个人和组织从现在开始构建自己的多智能体协同体系。17 个领域解决方案、8 大业务族、33 个 Ability、16 个能力域，统一在千面 FACET 与壹座 Base 之上交付。';
+const canonical = 'https://www.finddatatech.cloud/solution/';
+
+const pillars = [
+  {
+    id: 'base',
+    name: '壹座 Base',
+    en: 'DSH',
+    role: '单智能体 Harness',
+    text: '让用户拥有自己的 Harness：从单 Agent 起步，工作区、工具、记忆与约束都可控、可改、可带走。',
+    href: getRelativeLocaleUrl('zh', 'products/base'),
+  },
+  {
+    id: 'facet',
+    name: '千面 FACET',
+    en: 'Solution layer',
+    role: '领域解决方案与 Ability',
+    text: '17 个领域方案、16 个能力域、33 个 Ability 的统一目录；每个方案都能在千面里按能力域拆开看、直接试。',
+    href: 'https://facet.finddatatech.cloud/#/domains',
+  },
+  {
+    id: 'constellation',
+    name: '万星 Constellation',
+    en: 'Agent cloud',
+    role: '云端智能体与交互',
+    text: '把智能体部署到云端，让智能体之间、智能体与人之间持续协作；面向大规模 Agent 运行与交互的基础设施。',
+    href: 'https://wanxing.finddatatech.cloud/',
+  },
+  {
+    id: 'tide',
+    name: 'Tide',
+    en: 'Coding flagship',
+    role: '重新定义编程',
+    text: '跑在千面之上的 Coding 旗舰：以 Multi-Harness × BDD 的新方法论，用智能体体系稳定交付高质量软件。',
+    href: '/zh/domains/facet/',
+  },
+];
+
+const governance = ['证据', '权限', '安全', '观测', '边界'];
+---
+
+<Layout locale="zh" title={title} description={description} canonical={canonical}>
+  <div class="sol-page" data-solution-catalog-schema={catalog.schema}>
+    <section class="sol-hero">
+      <p class="sol-eyebrow">FINDATA · SOLUTION OVERVIEW</p>
+      <h1>让个人和组织从现在开始<br />构建自己的多智能体协同体系。</h1>
+      <p class="sol-hero-sub">
+        我们相信下一代软件不是让人去操作的工具，而是人拥有的一套智能体体系。寻数为此打造了壹座 Base、千面 FACET、万星 Constellation 与 Tide，提供从单 Agent 到 Multi-Harness 协同的完整基础设施。
+      </p>
+      <div class="sol-hero-cta">
+        <a class="sol-btn sol-btn-primary" href="#catalog">浏览 {summary.solutions ?? solutions.length} 个领域方案 ↓</a>
+        <a class="sol-btn" href="https://facet.finddatatech.cloud/#/abilities" target="_blank" rel="noopener noreferrer">在千面查看 {summary.abilities ?? 0} 个 Ability ↗</a>
+        <a class="sol-btn sol-btn-quiet" href="/solution/report/">旧版方案长文 →</a>
+      </div>
+      <dl class="sol-stats">
+        <div><dt>{summary.solutions ?? solutions.length}</dt><dd>领域解决方案</dd></div>
+        <div><dt>{summary.families ?? families.length}</dt><dd>大业务族</dd></div>
+        <div><dt>{summary.abilities ?? 0}</dt><dd>已登记 Ability</dd></div>
+        <div><dt>{summary.capabilityDomains ?? 0}</dt><dd>能力域</dd></div>
+        <div><dt>{summary.solutionsWithAbilities ?? 0}</dt><dd>已有 Ability 的方案</dd></div>
+      </dl>
+    </section>
+
+    <section class="sol-section sol-philosophy">
+      <div class="sol-section-head">
+        <div>
+          <p class="sol-kicker">HOW WE SEE THE WORLD</p>
+          <h2>我们怎么看待下一代软件</h2>
+        </div>
+        <p class="sol-section-sub">不是再做一个更聪明的聊天框，而是让每个人都拥有一支可组合、可验证、可长期演进的智能体队伍。</p>
+      </div>
+      <div class="sol-philosophy-grid">
+        <article>
+          <span class="sol-num">01</span>
+          <h3>软件的重心从“操作”转向“委托”</h3>
+          <p>下一代软件的核心不是页面和按钮，而是你拥有哪些智能体、它们能调用哪些能力、以什么约束协作，以及结果如何被验证。</p>
+        </article>
+        <article>
+          <span class="sol-num">02</span>
+          <h3>未来主要做工作的是智能体体系</h3>
+          <p>能不能以高质量、高稳定性、低成本构建一套有效的智能体体系，并持续给客户或其他 AI 提供服务，会成为个人与企业长期竞争力的分水岭。</p>
+        </article>
+        <article>
+          <span class="sol-num">03</span>
+          <h3>Tide 重新定义“怎么编程”</h3>
+          <p>在 Tide 里，编程不是一个人逐行写代码，而是用 Multi-Harness × BDD 把意图变成可执行、可审查、可交付的智能体协作过程。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="sol-section sol-architecture">
+      <div class="sol-section-head">
+        <div>
+          <p class="sol-kicker">SOLUTION STACK</p>
+          <h2>一个方案的五层结构</h2>
+        </div>
+        <p class="sol-section-sub">官网、千面与每个方案的详情页使用同一套分层口径，用户始终知道入口在哪、能力原子有多少、底座是什么。</p>
+      </div>
+      <ol class="sol-stack">
+        {architecture.map((layer: any, i: number) => (
+          <li class={`sol-layer sol-layer-${layer.id}`}>
+            <span class="sol-layer-index">{String(i + 1).padStart(2, '0')}</span>
+            <div class="sol-layer-body">
+              <div class="sol-layer-title">
+                <h3>{layer.label?.zh}</h3>
+                <span>{layer.label?.en}</span>
+              </div>
+              <p>{layer.summary?.zh}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div class="sol-governance">
+        <span>横向治理</span>
+        {governance.map((g) => <em>{g}</em>)}
+        <span class="sol-governance-note">每一层都带证据、权限、安全、观测与明确边界；不把规划写成已交付。</span>
+      </div>
+    </section>
+
+    <section class="sol-section sol-pillars">
+      <div class="sol-section-head">
+        <div>
+          <p class="sol-kicker">THE STACK</p>
+          <h2>四块拼图，一套体系</h2>
+        </div>
+        <p class="sol-section-sub">从单 Agent Harness 到云端协同，再到跑在千面之上的 Coding 旗舰。</p>
+      </div>
+      <div class="sol-pillar-grid">
+        {pillars.map((p) => (
+          <a class="sol-pillar" href={p.href} target={p.href.startsWith('http') ? '_blank' : undefined} rel={p.href.startsWith('http') ? 'noopener noreferrer' : undefined}>
+            <span class="sol-pillar-role">{p.role}</span>
+            <h3>{p.name} <small>{p.en}</small></h3>
+            <p>{p.text}</p>
+            <span class="sol-pillar-link">了解 {p.name} →</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="sol-section sol-catalog" id="catalog">
+      <div class="sol-section-head">
+        <div>
+          <p class="sol-kicker">SOLUTION CATALOG</p>
+          <h2>按业务问题浏览领域方案</h2>
+        </div>
+        <p class="sol-section-sub">每个方案都列出已登记的 Ability、能力域、Packs 与可核对证据；点进去看完整分层结构与现场试。</p>
+      </div>
+
+      <div class="sol-catalog-bar">
+        <div class="sol-family-filters" role="group" aria-label="按业务族筛选">
+          <button type="button" data-family-filter="all" class="is-active">全部 {solutions.length}</button>
+          {familySolutions.map((f) => (
+            <button type="button" data-family-filter={f.id}>{f.name?.zh} {f.items.length}</button>
+          ))}
+        </div>
+        <label class="sol-search">
+          <span class="sr-only">搜索方案</span>
+          <input type="search" id="sol-search-input" placeholder="搜索方案、能力域或 Ability…" autocomplete="off" />
+        </label>
+      </div>
+
+      <div class="sol-catalog-groups" id="sol-catalog-groups">
+        {familySolutions.map((f) => (
+          <section class="sol-family-group" data-family-group={f.id}>
+            <div class="sol-family-head">
+              <h3>{f.name?.zh}</h3>
+              <span>{f.name?.en}</span>
+              <em>{f.items.length} 个方案</em>
+            </div>
+            <div class="sol-card-grid">
+              {f.items.map((s: any) => {
+                const counts = s.counts ?? {};
+                const searchText = [s.names?.zh, s.names?.en, s.oneLiner?.zh, s.oneLiner?.en, ...(s.abilities ?? []).map((a: any) => a.label?.zh), ...(s.capabilities ?? []).map((c: any) => c.label?.zh)].filter(Boolean).join(' ').toLowerCase();
+                return (
+                  <a class="sol-card" href={getRelativeLocaleUrl('zh', `domains/${s.id}`)} data-solution-id={s.id} data-family={s.family} data-search={searchText}>
+                    <div class="sol-card-top">
+                      <span class="sol-card-family">{familyById.get(s.family)?.name?.zh}</span>
+                      <span class={`sol-card-status sol-status-${s.status ?? 'internal'}`}>{s.status === 'available' ? '可用' : s.status === 'stale' ? '待复测' : '内部 / 接入中'}</span>
+                    </div>
+                    <h4>{s.names?.zh}</h4>
+                    <p class="sol-card-line">{s.oneLiner?.zh}</p>
+                    <div class="sol-card-counts">
+                      <span><b>{counts.abilities ?? 0}</b> Ability</span>
+                      <span><b>{counts.capabilities ?? 0}</b> 能力域</span>
+                      <span><b>{counts.packs ?? 0}</b> Packs</span>
+                      <span><b>{counts.evidence ?? 0}</b> 证据</span>
+                    </div>
+                    <div class="sol-card-tags">
+                      {(s.capabilities ?? []).slice(0, 3).map((c: any) => <span>{c.label?.zh}</span>)}
+                      {(s.abilities ?? []).length > 0 ? <span class="sol-card-ability-tag">{(s.abilities ?? []).length} 个 Ability</span> : <span class="sol-card-gap">Ability 待登记</span>}
+                    </div>
+                    <span class="sol-card-cta">看完整方案 →</span>
+                  </a>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+      </div>
+      <p class="sol-empty" id="sol-empty" hidden>没有匹配的方案，换个关键词试试。</p>
+      <div class="sol-catalog-foot">
+        <a href="https://facet.finddatatech.cloud/#/domains" target="_blank" rel="noopener noreferrer">在千面看全部方案与能力域 ↗</a>
+        <a href="https://facet.finddatatech.cloud/#/abilities" target="_blank" rel="noopener noreferrer">在千面按 Ability 浏览 ↗</a>
+        <a href="/solution-catalog.json" target="_blank" rel="noopener">读取 solution-catalog.json（单一真源）↗</a>
+      </div>
+    </section>
+
+    <section class="sol-closing">
+      <p class="sol-kicker">NEXT STEP</p>
+      <h2>先看一条你所在领域的方案，再决定要不要开始搭自己的体系。</h2>
+      <div class="sol-hero-cta">
+        <a class="sol-btn sol-btn-primary" href="#catalog">挑一个领域方案 ↓</a>
+        <a class="sol-btn" href="https://facet.finddatatech.cloud/#/domains" target="_blank" rel="noopener noreferrer">直接打开千面 FACET ↗</a>
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<script is:inline>
+  (function () {
+    var familyButtons = Array.prototype.slice.call(document.querySelectorAll('[data-family-filter]'));
+    var cards = Array.prototype.slice.call(document.querySelectorAll('.sol-card[data-solution-id]'));
+    var groups = Array.prototype.slice.call(document.querySelectorAll('[data-family-group]'));
+    var search = document.getElementById('sol-search-input');
+    var empty = document.getElementById('sol-empty');
+    var activeFamily = 'all';
+
+    function applyFilter() {
+      var q = (search && search.value ? search.value : '').trim().toLowerCase();
+      var visible = 0;
+      cards.forEach(function (card) {
+        var okFamily = activeFamily === 'all' || card.getAttribute('data-family') === activeFamily;
+        var okSearch = !q || (card.getAttribute('data-search') || '').indexOf(q) !== -1;
+        var show = okFamily && okSearch;
+        card.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      groups.forEach(function (group) {
+        var hasVisible = !!group.querySelector('.sol-card[data-solution-id]:not([style*="display: none"])');
+        group.style.display = hasVisible ? '' : 'none';
+      });
+      if (empty) empty.hidden = visible !== 0;
+    }
+    familyButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activeFamily = btn.getAttribute('data-family-filter') || 'all';
+        familyButtons.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+        applyFilter();
+      });
+    });
+    if (search) search.addEventListener('input', applyFilter);
+
+    // Attribution: carry UTM parameters into solution detail links.
+    var keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+    var params = new URLSearchParams(window.location.search);
+    var carry = {};
+    keys.forEach(function (k) { var v = params.get(k); if (v) carry[k] = v; });
+    if (!Object.keys(carry).length) return;
+    document.querySelectorAll('a.sol-card[href]').forEach(function (a) {
+      try {
+        var u = new URL(a.getAttribute('href'), window.location.origin);
+        Object.keys(carry).forEach(function (k) { if (!u.searchParams.has(k)) u.searchParams.set(k, carry[k]); });
+        a.setAttribute('href', u.toString());
+      } catch (e) {}
+    });
+  })();
+</script>
+
+<style>
+  .sol-page { max-width: 1120px; margin: 0 auto; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+
+  .sol-hero { padding: 44px 0 40px; border-bottom: 1px solid var(--border); }
+  .sol-eyebrow, .sol-kicker { margin: 0; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
+  .sol-hero h1 { margin: 16px 0 20px; max-width: 100%; font-family: var(--font-display); font-size: clamp(2.05rem, 4.5vw, 3.55rem); line-height: 1.14; letter-spacing: -0.045em; }
+  .sol-hero-sub { margin: 0; max-width: 68ch; color: var(--muted); font-size: 1.06rem; line-height: 1.8; }
+  .sol-hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .sol-btn { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border-strong); border-radius: 10px; padding: 11px 17px; color: var(--text); font-size: 0.9rem; font-weight: 600; }
+  .sol-btn:hover { text-decoration: none; border-color: var(--accent); }
+  .sol-btn-primary { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+  .sol-btn-primary:hover { filter: brightness(1.05); }
+  .sol-btn-quiet { border-color: transparent; color: var(--muted); font-weight: 400; }
+  .sol-btn-quiet:hover { color: var(--accent); border-color: transparent; }
+  .sol-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; margin: 34px 0 0; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--border); }
+  .sol-stats div { background: var(--panel); padding: 14px 16px; }
+  .sol-stats dt { font-family: var(--mono); font-size: 1.65rem; line-height: 1; color: var(--text); letter-spacing: -0.04em; }
+  .sol-stats dd { margin: 7px 0 0; color: var(--muted); font-size: 0.76rem; }
+
+  .sol-section { padding: 58px 0 8px; }
+  .sol-section-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 40px; margin-bottom: 24px; }
+  .sol-section-head h2 { margin: 8px 0 0; font-family: var(--font-display); font-size: clamp(1.55rem, 2.8vw, 2.15rem); line-height: 1.18; letter-spacing: -0.035em; }
+  .sol-section-sub { margin: 0; max-width: 44ch; color: var(--muted); font-size: 0.9rem; line-height: 1.7; }
+
+  .sol-philosophy-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .sol-philosophy-grid article { border: 1px solid var(--border); border-radius: 14px; padding: 20px 20px 22px; background: var(--panel); }
+  .sol-num { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); }
+  .sol-philosophy-grid h3 { margin: 18px 0 9px; font-size: 1.02rem; line-height: 1.35; }
+  .sol-philosophy-grid p { margin: 0; color: var(--muted); font-size: 0.88rem; line-height: 1.75; }
+
+  .sol-stack { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .sol-layer { display: flex; gap: 18px; align-items: flex-start; border: 1px solid var(--border); border-radius: 13px; padding: 15px 18px; background: var(--panel); }
+  .sol-layer-abilities { border-color: var(--border-strong); background: linear-gradient(110deg, rgba(56,225,200,0.07), transparent 65%), var(--panel); }
+  .sol-layer:nth-child(2) { margin-left: 16px; }
+  .sol-layer:nth-child(3) { margin-left: 32px; }
+  .sol-layer:nth-child(4) { margin-left: 48px; }
+  .sol-layer:nth-child(5) { margin-left: 64px; }
+  .sol-layer-index { flex: none; padding-top: 2px; font-family: var(--mono); font-size: 0.74rem; color: var(--accent); }
+  .sol-layer-body { min-width: 0; }
+  .sol-layer-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; }
+  .sol-layer-title h3 { margin: 0; font-size: 0.98rem; }
+  .sol-layer-title span { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+  .sol-layer-body p { margin: 6px 0 0; color: var(--muted); font-size: 0.86rem; line-height: 1.65; }
+  .sol-governance { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px; padding: 11px 14px; border: 1px dashed var(--border-strong); border-radius: 11px; font-size: 0.8rem; color: var(--muted); }
+  .sol-governance em { font-style: normal; border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px; color: var(--text); font-family: var(--mono); font-size: 0.72rem; }
+  .sol-governance-note { margin-left: auto; }
+
+  .sol-pillar-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .sol-pillar { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 14px; padding: 18px; background: var(--panel); color: var(--text); }
+  .sol-pillar:hover { border-color: var(--accent); text-decoration: none; }
+  .sol-pillar-role { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.08em; color: var(--accent); }
+  .sol-pillar h3 { margin: 10px 0 0; font-size: 1.04rem; }
+  .sol-pillar h3 small { font-family: var(--mono); font-size: 0.66rem; font-weight: 400; color: var(--muted); }
+  .sol-pillar p { margin: 8px 0 14px; color: var(--muted); font-size: 0.84rem; line-height: 1.7; }
+  .sol-pillar-link { margin-top: auto; font-family: var(--mono); font-size: 0.74rem; color: var(--accent); }
+
+  .sol-catalog { scroll-margin-top: 78px; }
+  .sol-catalog-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
+  .sol-family-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sol-family-filters button { border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--muted); padding: 6px 11px; font-family: var(--mono); font-size: 0.74rem; cursor: pointer; }
+  .sol-family-filters button:hover { color: var(--text); border-color: var(--border-strong); }
+  .sol-family-filters button.is-active { border-color: var(--accent); color: var(--accent); background: rgba(56,225,200,0.07); }
+  .sol-search input { width: min(280px, 72vw); border: 1px solid var(--border); border-radius: 10px; background: var(--bg-soft); color: var(--text); padding: 9px 12px; font-size: 0.84rem; outline: none; }
+  .sol-search input:focus { border-color: var(--accent); }
+  .sol-catalog-groups { display: flex; flex-direction: column; gap: 34px; }
+  .sol-family-group[style*="display: none"] { display: none !important; }
+  .sol-family-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 9px; }
+  .sol-family-head h3 { margin: 0; font-size: 1.04rem; }
+  .sol-family-head span { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+  .sol-family-head em { margin-left: auto; font-style: normal; font-family: var(--mono); font-size: 0.72rem; color: var(--accent); }
+  .sol-card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .sol-card { display: flex; flex-direction: column; min-height: 220px; border: 1px solid var(--border); border-radius: 14px; padding: 17px; background: var(--panel); color: var(--text); transition: border-color .15s, transform .15s; }
+  .sol-card:hover { border-color: var(--accent); transform: translateY(-1px); text-decoration: none; }
+  .sol-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .sol-card-family { font-family: var(--mono); font-size: 0.66rem; color: var(--muted); }
+  .sol-card-status { border: 1px solid var(--border); border-radius: 999px; padding: 2px 7px; font-family: var(--mono); font-size: 0.62rem; color: var(--muted); }
+  .sol-status-available { border-color: var(--accent); color: var(--accent); }
+  .sol-card h4 { margin: 14px 0 7px; font-size: 1.02rem; line-height: 1.35; }
+  .sol-card-line { margin: 0; color: var(--muted); font-size: 0.84rem; line-height: 1.65; }
+  .sol-card-counts { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: auto; padding-top: 15px; font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+  .sol-card-counts b { color: var(--accent); font-size: 0.86rem; }
+  .sol-card-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+  .sol-card-tags span { border-radius: 5px; background: var(--bg-soft); padding: 2px 6px; color: var(--muted); font-size: 0.7rem; }
+  .sol-card-tags .sol-card-ability-tag { color: var(--accent); }
+  .sol-card-tags .sol-card-gap { color: var(--muted); opacity: 0.85; font-style: italic; }
+  .sol-card-cta { margin-top: 12px; font-family: var(--mono); font-size: 0.76rem; color: var(--accent); }
+  .sol-empty { margin: 20px 0; color: var(--muted); font-size: 0.9rem; }
+  .sol-catalog-foot { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); font-family: var(--mono); font-size: 0.76rem; }
+  .sol-catalog-foot a { color: var(--accent); }
+
+  .sol-closing { margin: 64px 0 20px; border: 1px solid var(--border-strong); border-radius: 18px; padding: 30px 28px; background: linear-gradient(135deg, rgba(56,225,200,0.09), transparent 58%), var(--panel); }
+  .sol-closing h2 { margin: 10px 0 0; max-width: 28ch; font-family: var(--font-display); font-size: clamp(1.5rem, 2.8vw, 2.1rem); line-height: 1.22; letter-spacing: -0.03em; }
+
+  @media (max-width: 900px) {
+    .sol-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .sol-philosophy-grid { grid-template-columns: 1fr; }
+    .sol-pillar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sol-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sol-layer:nth-child(n) { margin-left: 0; }
+    .sol-governance-note { margin-left: 0; width: 100%; }
+  }
+  @media (max-width: 600px) {
+    .sol-hero { padding-top: 28px; }
+    .sol-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sol-pillar-grid, .sol-card-grid { grid-template-columns: 1fr; }
+    .sol-search, .sol-search input { width: 100%; }
+    .sol-section { padding-top: 42px; }
+  }
+</style>

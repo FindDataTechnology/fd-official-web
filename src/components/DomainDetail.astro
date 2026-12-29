@@ -53,6 +53,11 @@ const L = isEn
       ask: 'Send this', run: 'A real run', seeTutorial: 'See the walkthrough', noRun: 'Capability summary',
       distinct: 'What is different', solves: 'What it solves', evidence: 'Evidence', uses: 'Capability domains it uses', noFace: 'No standalone front door — reachable through the entry points below.',
       evidenceTitle: 'Verifiable evidence', evidenceSource: 'Source', evidenceScope: 'Scope', openSource: 'Open source & code', repoOrg: 'FindDataTechnology on GitHub', noRepos: 'No public repository is claimed for this solution yet.', relatedTitle: 'Related solutions', allSolutions: 'All solutions',
+      tocOverview: 'Overview', tocArchitecture: 'Architecture', tocCapabilities: 'Capabilities', tocDemo: 'Try it', tocEvidence: 'Evidence', tocEntries: 'Access',
+      statAbilities: 'Abilities', statCapabilities: 'Capability domains', statPacks: 'Packs', statEvidence: 'Evidence', statRepos: 'Repos',
+      stackKicker: 'SOLUTION STACK', stackTitle: 'How this solution is layered', stackSub: 'From the entry surface to the foundation: the five layers stay consistent across the site, FACET and campaign pages.',
+      capabilityKicker: 'CAPABILITY MAP', capabilityTitle: 'Capability domains & Abilities', capabilitySub: 'What this solution actually uses, with registered abilities and tool surfaces.',
+      capabilityDomains: 'Capability domains', abilityList: 'Registered Abilities', noAbilities: 'No standalone Ability has been registered for this solution yet; current delivery runs through the capability domains and entry points below.', noCapabilities: 'No capability domain is linked to this solution yet.', viewAllAbilities: 'Browse all Abilities in FACET', packLabel: 'Pack', skillsLabel: 'Skills', toolkitsLabel: 'Toolkits', abilitiesUnit: 'Abilities',
     }
   : {
       back: '全部领域方案', problem: '要解决的问题', audience: '适合谁',
@@ -71,6 +76,11 @@ const L = isEn
       ask: '发这句话', run: '一次真实运行', seeTutorial: '看完整走法', noRun: '能力摘要',
       distinct: '不同之处', solves: '它解决什么', evidence: '证据', uses: '用到的能力域', noFace: '没有独立门脸——通过下面的入口可达。',
       evidenceTitle: '可核对证据', evidenceSource: '来源', evidenceScope: '范围', openSource: '开源与代码', repoOrg: 'GitHub · FindDataTechnology', noRepos: '该方案暂未声明公开仓库。', relatedTitle: '相关方案与下一步', allSolutions: '全部领域方案',
+      tocOverview: '概览', tocArchitecture: '分层架构', tocCapabilities: '能力域与 Ability', tocDemo: '现场试', tocEvidence: '证据', tocEntries: '入口',
+      statAbilities: 'Ability', statCapabilities: '能力域', statPacks: 'Packs', statEvidence: '证据', statRepos: '开源仓库',
+      stackKicker: 'SOLUTION STACK', stackTitle: '方案的分层结构', stackSub: '从入口到数据底座，五层结构与官网、千面、宣传落地页保持同一口径。',
+      capabilityKicker: 'CAPABILITY MAP', capabilityTitle: '能力域与 Ability', capabilitySub: '这个方案真正用到的能力域、已登记的 Ability 和工具面。',
+      capabilityDomains: '能力域', abilityList: '已登记 Ability', noAbilities: '该方案尚未在统一 Ability 目录中登记独立 Ability；当前通过能力域与入口交付。', noCapabilities: '该方案尚未关联能力域。', viewAllAbilities: '在千面查看全部 Ability', packLabel: '套装', skillsLabel: 'Skills', toolkitsLabel: 'Toolkits', abilitiesUnit: '个 Ability',
     };
 const cls = cardEvidenceState(d as any);
 const access = d.access as string | undefined;
@@ -114,12 +124,40 @@ const FACE_LABEL: Record<string, { zh: string; en: string }> = {
   cli: { zh: '命令行', en: 'CLI' },
   embed: { zh: '嵌入件', en: 'Embed' },
   facet_pack: { zh: '千面套装', en: 'Facet pack' },
+  web: { zh: '网页', en: 'Web' },
+  in_platform: { zh: '平台内', en: 'In-platform' },
+  product: { zh: '产品入口', en: 'Product' },
 };
 const faceLabel = (kind: string) => pick(FACE_LABEL[kind]?.zh, FACE_LABEL[kind]?.en) || kind;
 const uses: string[] = d.uses ?? [];
 const capById = new Map<string, any>(((domainsData as any).capabilities ?? []).map((c: any) => [c.id, c]));
 const usedCaps = uses.map((id) => capById.get(id)).filter(Boolean);
 const usesReason: { zh?: string; en?: string } | null = dossier?.uses_reason ?? null;
+const catalogSummary: any = (solutionCatalog as any).summary ?? {};
+const abilities: any[] = Array.isArray(sol?.abilities) ? sol.abilities : [];
+const capabilities: any[] = Array.isArray(sol?.capabilities) ? sol.capabilities : usedCaps.map((c: any) => ({
+  id: c.id,
+  label: { zh: c.label, en: c.label_en },
+  tagline: c.tagline ? { zh: c.tagline, en: c.tagline_en } : undefined,
+  description: c.description ? { zh: c.description, en: c.description_en } : undefined,
+  faces: c.faces ?? [],
+}));
+const rawLayers: any[] = Array.isArray(sol?.layers) ? sol.layers : [];
+const layers = rawLayers.map((layer: any) => ({
+  ...layer,
+  items: (layer.items ?? []).map((item: any) => {
+    if (layer.id !== 'entry') return String(item);
+    const f = faces.find((x) => x.kind === item);
+    return f ? faceLabel(f.kind) : faceLabel(String(item));
+  }),
+}));
+const counts = {
+  abilities: sol?.counts?.abilities ?? abilities.length,
+  capabilities: sol?.counts?.capabilities ?? capabilities.length,
+  packs: sol?.counts?.packs ?? 0,
+  evidence: solutionEvidence.length,
+  repos: solutionRepos.length,
+};
 const catalogEntries: any[] = (sol?.entries ?? []).filter((e: any) => e?.url?.startsWith('http') && !e.url.includes(`/domains/${d.id}`));
 const entryList = [
   ...faces.map((f) => ({ kind: f.kind, url: f.url, verified_at: f.verified_at, label: faceLabel(f.kind) })),
@@ -134,7 +172,17 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
 <article class="domain-detail" data-solution-id={d.id} data-catalog-generated-at={sol ? "present" : "missing"}>
   <p class="dd-back"><a href={home}>← {L.back}</a> · {lineLabel}</p>
 
-  <section class="dd-hero" data-solution-section="value">
+  <nav class="dd-toc" aria-label={isEn ? 'On this page' : '本页导航'}>
+    <a href="#overview">{L.tocOverview}</a>
+    <a href="#architecture">{L.tocArchitecture}</a>
+    <a href="#abilities">{L.tocCapabilities}</a>
+    <a href="#demo">{L.tocDemo}</a>
+    <a href="#evidence">{L.tocEvidence}</a>
+    <a href="#entries">{L.tocEntries}</a>
+    <span class="dd-toc-meta">{counts.abilities} {L.statAbilities} · {counts.capabilities} {L.statCapabilities}</span>
+  </nav>
+
+  <section class="dd-hero" id="overview" data-solution-section="value">
     <div class="dd-hero-copy">
       <h1 class="page">{pick(d.label, d.label_en)}</h1>
       <p class="page-sub">{pick(d.tagline, d.tagline_en)}</p>
@@ -142,6 +190,13 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
         <span class="dd-pill">{statusLabel}</span>
         <span>{L.lastVerified}: {status.last_verified || L.never}</span>
         {status.time_to_try_sec ? <span>{L.time}: ~{Math.max(1, Math.round(status.time_to_try_sec / 60))} {L.minutes}</span> : null}
+      </div>
+      <div class="dd-stats" data-testid="domain-stats">
+        <a href="#abilities"><b>{counts.abilities}</b><span>{L.statAbilities}</span></a>
+        <a href="#abilities"><b>{counts.capabilities}</b><span>{L.statCapabilities}</span></a>
+        <a href="#architecture"><b>{counts.packs}</b><span>{L.statPacks}</span></a>
+        <a href="#evidence"><b>{counts.evidence}</b><span>{L.statEvidence}</span></a>
+        <a href="#open-source"><b>{counts.repos}</b><span>{L.statRepos}</span></a>
       </div>
       <div class="dd-hero-cta">
         {canLink ? <a class="dd-cta" href={d.entry.url} target="_blank" rel="noopener noreferrer">{L.open} ↗</a> : null}
@@ -173,6 +228,39 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
   </section>
 
   {dossier?.problem ? <p class="dd-lead" data-solution-section="problem">{pick(dossier.problem, dossier.problem_en)}</p> : null}
+
+  {layers.length ? (
+    <section class="dd-block dd-architecture" id="architecture" data-solution-section="architecture">
+      <div class="dd-section-head">
+        <div>
+          <p class="dd-kicker">{L.stackKicker}</p>
+          <h2>{L.stackTitle}</h2>
+        </div>
+        <p class="dd-section-sub">{L.stackSub}</p>
+      </div>
+      <ol class="dd-stack">
+        {layers.map((layer: any, i: number) => (
+          <li class={`dd-layer dd-layer-${layer.id}`}>
+            <div class="dd-layer-index">{String(i + 1).padStart(2, '0')}</div>
+            <div class="dd-layer-main">
+              <div class="dd-layer-head">
+                <h3>{pickLoc(layer.label)}</h3>
+                <p>{pickLoc(layer.summary)}</p>
+              </div>
+              <div class="dd-layer-items">
+                {(layer.items ?? []).length ? (
+                  <>
+                    {layer.items.slice(0, 10).map((item: string) => <span class="dd-chip">{item}</span>)}
+                    {layer.items.length > 10 ? <span class="dd-chip dd-chip-more">+{layer.items.length - 10}</span> : null}
+                  </>
+                ) : <span class="dd-layer-empty">{isEn ? 'Not registered yet' : '暂无登记'}</span>}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ) : null}
 
   <div class="dd-core">
   {dossier?.audience ? (
@@ -219,6 +307,79 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
   </section>
 
   </div>
+
+  <section class="dd-block dd-capabilities" id="abilities" data-solution-section="abilities">
+    <div class="dd-section-head">
+      <div>
+        <p class="dd-kicker">{L.capabilityKicker}</p>
+        <h2>{L.capabilityTitle}</h2>
+      </div>
+      <p class="dd-section-sub">{L.capabilitySub}</p>
+    </div>
+    <div class="dd-cap-grid">
+      <div class="dd-cap-col">
+        <h3 class="dd-col-title">{L.capabilityDomains} <span>{capabilities.length}</span></h3>
+        {capabilities.length ? (
+          <ul class="dd-cap-list">
+            {capabilities.map((c: any) => (
+              <li class="dd-cap-card">
+                <div class="dd-cap-head">
+                  <span class="dd-cap-id">{c.id}</span>
+                  <h4>{pickLoc(c.label)}</h4>
+                </div>
+                {c.tagline ? <p class="dd-cap-tagline">{pickLoc(c.tagline)}</p> : null}
+                {c.description ? <p class="dd-cap-desc">{pickLoc(c.description)}</p> : null}
+                {(c.faces ?? []).length ? (
+                  <div class="dd-cap-faces">
+                    {c.faces.filter((f: any) => f.url).map((f: any) => (
+                      <a href={f.url} target="_blank" rel="noopener noreferrer">{faceLabel(f.kind)} ↗</a>
+                    ))}
+                  </div>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="dd-empty-note">{pick(usesReason?.zh, usesReason?.en) || L.noCapabilities}</p>
+        )}
+      </div>
+      <div class="dd-cap-col">
+        <h3 class="dd-col-title">{L.abilityList} <span>{abilities.length}</span></h3>
+        {abilities.length ? (
+          <ul class="dd-ability-list">
+            {abilities.map((a: any) => (
+              <li class="dd-ability-card">
+                <div class="dd-ability-head">
+                  <h4>{pickLoc(a.label)}</h4>
+                  {a.audience ? <span class="dd-aud-pill">{a.audience === 'self-service' ? (isEn ? 'Self-service' : '自助') : (isEn ? 'Professional' : '专业')}</span> : null}
+                  {a.packId || a.pack ? (
+                    <a class="dd-ability-pack" href={a.packId ? `https://facet.finddatatech.cloud/#/packs/${encodeURIComponent(a.packId)}` : 'https://facet.finddatatech.cloud/#/packs'} target="_blank" rel="noopener noreferrer">{a.pack || L.packLabel} ↗</a>
+                  ) : null}
+                </div>
+                {a.description ? <p class="dd-ability-desc">{pickLoc(a.description)}</p> : null}
+                {a.skills?.length ? (
+                  <div class="dd-ability-tags">
+                    <span class="dd-tag-label">{L.skillsLabel}</span>
+                    {a.skills.slice(0, 6).map((sk: string) => <span class="dd-tag">{sk}</span>)}
+                    {a.skills.length > 6 ? <span class="dd-tag dd-tag-more">+{a.skills.length - 6}</span> : null}
+                  </div>
+                ) : null}
+                {a.toolkits?.length ? (
+                  <div class="dd-ability-tags">
+                    <span class="dd-tag-label">{L.toolkitsLabel}</span>
+                    {a.toolkits.map((tk: string) => <span class="dd-tag dd-tag-tool">{tk}</span>)}
+                  </div>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="dd-empty-note" data-testid="domain-empty-abilities">{L.noAbilities}</p>
+        )}
+        <p class="dd-ability-browse"><a href="https://facet.finddatatech.cloud/#/abilities" target="_blank" rel="noopener noreferrer">{L.viewAllAbilities} ({catalogSummary.abilities ?? counts.abilities}) ↗</a></p>
+      </div>
+    </div>
+  </section>
 
   <section class="dd-block dd-demo" id="demo">
     {d.demo ? (
@@ -282,7 +443,7 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
     </section>
   )}
 
-  <section class="dd-block dd-entry" data-solution-section="entries">
+  <section class="dd-block dd-entry" id="entries" data-solution-section="entries">
     <h2>{L.entry}</h2>
     {entryList.length ? (
       <ul class="dd-faces">
@@ -307,7 +468,7 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
     )}
   </section>
 
-  <section class="dd-block dd-evidence" data-solution-section="evidence">
+  <section class="dd-block dd-evidence" id="evidence" data-solution-section="evidence">
     <h2>{L.evidenceTitle}</h2>
     {solutionEvidence.length ? (
       <ul class="dd-evidence-list">
@@ -324,7 +485,7 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
     )}
   </section>
 
-  <section class="dd-block dd-open-source" data-solution-section="open-source">
+  <section class="dd-block dd-open-source" id="open-source" data-solution-section="open-source">
     <h2>{L.openSource}</h2>
     {solutionRepos.length ? (
       <ul class="dd-repos">
@@ -356,24 +517,6 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
           </li>
         ))}
       </ol>
-    </section>
-  ) : null}
-
-  {(usedCaps.length || usesReason) ? (
-    <section class="dd-block dd-uses">
-      <h2>{L.uses}</h2>
-      {usedCaps.length ? (
-        <ul class="dd-uses-list">
-          {usedCaps.map((c) => (
-            <li>
-              <span class="dd-use-name">{pick(c.label, c.label_en)}</span>
-              <span class="dd-use-tagline">{pick(c.tagline, c.tagline_en)}</span>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p class="dd-use-tagline">{pick(usesReason?.zh, usesReason?.en)}</p>
-      )}
     </section>
   ) : null}
 
@@ -458,6 +601,7 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
 
   /* Core: asymmetric 5/7 and 7/5 pairs; rules instead of card stacks. */
   .dd-core, .dd-support { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 48px; }
+  .dd-core > *, .dd-support > * { min-width: 0; }
   .dd-core { margin: 34px 0 10px; }
   .dd-core .dd-audience { grid-column: span 5; }
   .dd-core .dd-outcomes-block { grid-column: span 7; }
@@ -469,7 +613,7 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
   .dd-support .dd-exchange { grid-column: span 7; }
   .dd-support .dd-entry { grid-column: span 5; }
   .dd-faces { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-  .dd-faces li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+  .dd-faces li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; min-width: 0; }
   .dd-face-kind { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); min-width: 5.5em; }
   .dd-face-verified { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
   .dd-solves-list { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 14px; }
@@ -526,9 +670,64 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
 
   .dd-related { display: flex; flex-wrap: wrap; gap: 10px 22px; }
   .dd-related a { font-family: var(--mono); font-size: 0.82rem; }
-  .dd-open { display: inline-flex; border: 1px solid var(--accent); border-radius: 10px; padding: 10px 16px; color: var(--accent); font-size: 0.9rem; }
+  .dd-open { display: inline-flex; max-width: 100%; border: 1px solid var(--accent); border-radius: 10px; padding: 10px 16px; color: var(--accent); font-size: 0.9rem; overflow-wrap: anywhere; word-break: break-word; }
   .dd-open:hover { text-decoration: none; background: rgba(56, 225, 200, 0.08); }
   .dd-nodemo { color: var(--muted); font-size: 0.9rem; }
+
+  /* v3: sticky in-page nav, stat rail, stack and capability map */
+  .dd-toc { position: sticky; top: 60px; z-index: 4; display: flex; align-items: center; gap: 8px 18px; flex-wrap: wrap; margin: 0 0 24px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px; background: rgba(17, 23, 48, 0.93); backdrop-filter: blur(8px); font-family: var(--mono); font-size: 0.76rem; }
+  .dd-toc a { color: var(--muted); padding: 4px 8px; border-radius: 7px; }
+  .dd-toc a:hover { color: var(--accent); background: rgba(56, 225, 200, 0.08); text-decoration: none; }
+  .dd-toc-meta { margin-left: auto; color: var(--accent); white-space: nowrap; }
+  .dd-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .dd-stats a { display: inline-flex; align-items: baseline; gap: 6px; border: 1px solid var(--border); border-radius: 9px; padding: 6px 10px; color: var(--muted); background: var(--bg-soft); }
+  .dd-stats a:hover { border-color: var(--accent); color: var(--text); text-decoration: none; }
+  .dd-stats b { font-family: var(--mono); font-size: 1.02rem; color: var(--accent); }
+  .dd-stats span { font-size: 0.72rem; }
+  .dd-section-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 28px; margin-bottom: 16px; }
+  .dd-section-head h2 { margin: 2px 0 0; font-size: 1.32rem; letter-spacing: -0.02em; }
+  .dd-kicker { margin: 0; font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.14em; color: var(--accent); }
+  .dd-section-sub { margin: 0; max-width: 52ch; color: var(--muted); font-size: 0.86rem; line-height: 1.65; }
+  .dd-architecture { scroll-margin-top: 116px; }
+  .dd-stack { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .dd-layer { display: flex; gap: 16px; align-items: flex-start; padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel); }
+  .dd-layer:nth-child(2) { margin-left: 14px; }
+  .dd-layer:nth-child(3) { margin-left: 28px; border-color: var(--border-strong); background: var(--surface-raised); }
+  .dd-layer:nth-child(4) { margin-left: 42px; }
+  .dd-layer:nth-child(5) { margin-left: 56px; background: var(--bg-soft); }
+  .dd-layer-index { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); padding-top: 3px; flex: none; }
+  .dd-layer-main { min-width: 0; flex: 1; }
+  .dd-layer-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+  .dd-layer-head h3 { margin: 0; font-size: 0.95rem; }
+  .dd-layer-head p { margin: 0; color: var(--muted); font-size: 0.8rem; line-height: 1.55; }
+  .dd-layer-items { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .dd-chip { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px; font-size: 0.76rem; color: var(--text); background: var(--bg-soft); }
+  .dd-chip-more { color: var(--accent); border-color: var(--border-strong); }
+  .dd-layer-empty { color: var(--muted); font-size: 0.78rem; }
+  .dd-capabilities { scroll-margin-top: 116px; }
+  .dd-cap-grid { display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); gap: 28px; align-items: start; }
+  .dd-cap-grid > .dd-cap-col:first-child { position: sticky; top: 112px; }
+  .dd-col-title { display: flex; align-items: baseline; gap: 8px; margin: 0 0 10px; font-size: 0.92rem; }
+  .dd-col-title span { font-family: var(--mono); color: var(--accent); font-size: 0.78rem; }
+  .dd-cap-list, .dd-ability-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .dd-cap-card, .dd-ability-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: var(--bg-soft); }
+  .dd-ability-card { border-left: 2px solid var(--border-strong); }
+  .dd-cap-head, .dd-ability-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+  .dd-cap-head h4, .dd-ability-head h4 { margin: 0; font-size: 0.93rem; }
+  .dd-cap-id { font-family: var(--mono); font-size: 0.66rem; color: var(--muted); }
+  .dd-cap-tagline { margin: 5px 0 0; color: var(--text); font-size: 0.84rem; line-height: 1.6; }
+  .dd-cap-desc, .dd-ability-desc { margin: 4px 0 0; color: var(--muted); font-size: 0.8rem; line-height: 1.6; }
+  .dd-cap-faces { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 7px; font-family: var(--mono); font-size: 0.72rem; }
+  .dd-aud-pill { border: 1px solid var(--border); border-radius: 999px; padding: 1px 7px; color: var(--muted); font-family: var(--mono); font-size: 0.64rem; }
+  .dd-ability-pack { margin-left: auto; font-family: var(--mono); font-size: 0.68rem; }
+  .dd-ability-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 7px; }
+  .dd-tag-label { font-family: var(--mono); font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-right: 2px; }
+  .dd-tag { border-radius: 5px; background: var(--panel); padding: 2px 6px; color: var(--muted); font-family: var(--mono); font-size: 0.68rem; }
+  .dd-tag-tool { border: 1px solid var(--border); background: transparent; }
+  .dd-tag-more { color: var(--accent); }
+  .dd-empty-note { margin: 0; border-left: 2px solid var(--border-strong); padding: 6px 10px; color: var(--muted); font-size: 0.86rem; line-height: 1.65; }
+  .dd-ability-browse { margin: 12px 0 0; font-family: var(--mono); font-size: 0.76rem; }
+  .dd-ability-browse a { color: var(--accent); }
 
   .dd-demo { border-top: 1px solid var(--border); padding-top: 24px; margin: 0 0 44px; scroll-margin-top: 84px; }
 
@@ -537,6 +736,11 @@ const solves: { problem_zh: string; problem_en?: string; evidence_zh: string; ev
     .dd-console { order: 2; }
     .dd-core, .dd-support { grid-template-columns: 1fr; gap: 0; }
     .dd-core > *, .dd-support > * { grid-column: 1 / -1; }
+    .dd-cap-grid { grid-template-columns: 1fr; gap: 24px; }
+    .dd-cap-grid > .dd-cap-col:first-child { position: static; }
+    .dd-layer:nth-child(n) { margin-left: 0; }
+    .dd-toc { top: 60px; gap: 4px 8px; padding: 8px 10px; }
+    .dd-toc-meta { width: 100%; margin-left: 0; }
   }
   @media (max-width: 640px) {
     .dd-hero-copy h1 { font-size: 1.85rem; }

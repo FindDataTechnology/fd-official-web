@@ -211,11 +211,13 @@ const channelLabel = (c: string) => (c === 'workspace' ? L.workspace : c === 'sa
   .ddemo-steps li { display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem; line-height: 1.6; }
   .ddemo-num { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); font-family: var(--mono); font-size: 0.68rem; flex: none; }
   .ddemo-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .ddemo-try { padding: 24px 36px 28px 0; border-right: 1px solid var(--border); }
-  .ddemo-visual { padding: 24px 0 28px 36px; display: flex; flex-direction: column; }
+  .ddemo-body > * { min-width: 0; }
+  .ddemo-try { padding: 24px 36px 28px 0; border-right: 1px solid var(--border); min-width: 0; }
+  .ddemo-visual { padding: 24px 0 28px 36px; display: flex; flex-direction: column; min-width: 0; }
   .ddemo-label { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0 0 9px; }
-  .ddemo-request { display: flex; align-items: stretch; border: 1px solid var(--border); border-radius: 10px; background: var(--readout-void); overflow: hidden; }
-  .ddemo-request code { flex: 1; padding: 13px 14px; font-family: var(--mono); font-size: 0.82rem; line-height: 1.65; color: var(--text); }
+  .ddemo-request { display: flex; align-items: stretch; max-width: 100%; border: 1px solid var(--border); border-radius: 10px; background: var(--readout-void); overflow: hidden; }
+  .ddemo-request code { flex: 1; min-width: 0; padding: 13px 14px; font-family: var(--mono); font-size: 0.82rem; line-height: 1.65; color: var(--text); overflow-wrap: anywhere; word-break: break-word; }
+  .ddemo-actions a { max-width: 100%; overflow-wrap: anywhere; }
   .ddemo-copy { border: 0; border-left: 1px solid var(--border); background: var(--panel); color: var(--text); padding: 0 14px; cursor: pointer; font-family: var(--mono); font-size: 0.72rem; }
   .ddemo-copy:hover { color: var(--accent); }
   .ddemo-actions { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -223,15 +225,15 @@ const channelLabel = (c: string) => (c === 'workspace' ? L.workspace : c === 'sa
   .ddemo-primary:hover { text-decoration: none; filter: brightness(1.05); }
   .ddemo-secondary { display: inline-flex; align-items: center; border: 1px solid var(--border-strong); border-radius: 10px; padding: 9px 14px; font-size: 0.86rem; color: var(--text); }
   .ddemo-secondary:hover { text-decoration: none; border-color: var(--accent); }
-  .ddemo-account { margin: 14px 0 0; font-size: 0.8rem; color: var(--muted); }
+  .ddemo-account { margin: 14px 0 0; font-size: 0.8rem; color: var(--muted); overflow-wrap: anywhere; }
   .ddemo-account code { font-family: var(--mono); color: var(--text); }
-  .ddemo-note { margin: 10px 0 0; font-size: 0.8rem; color: var(--muted); line-height: 1.65; }
+  .ddemo-note { margin: 10px 0 0; font-size: 0.8rem; color: var(--muted); line-height: 1.65; overflow-wrap: anywhere; word-break: break-word; }
   .ddemo-sample-title { margin: 0 0 8px; font-size: 0.9rem; font-weight: 600; }
   .ddemo-sample pre { margin: 0; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--readout-void); font-family: var(--mono); font-size: 0.73rem; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: var(--text); max-height: 260px; overflow: auto; }
   .ddemo-media { margin: 0 0 14px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--panel); }
   .ddemo-media video, .ddemo-media img { display: block; width: 100%; max-height: 360px; object-fit: cover; background: #000; }
   .ddemo-media-cap { margin: 0; padding: 8px 12px; font-size: 0.72rem; color: var(--muted); }
-  .ddemo-source { margin: 9px 0 0; font-family: var(--mono); font-size: 0.66rem; color: var(--muted); }
+  .ddemo-source { margin: 9px 0 0; font-family: var(--mono); font-size: 0.66rem; color: var(--muted); overflow-wrap: anywhere; }
   .ddemo-shot { margin: 14px 0 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--panel); }
   .ddemo-shot img { display: block; width: 100%; max-height: 360px; object-fit: cover; object-position: top; }
   .ddemo-shotlink { color: var(--accent); }
