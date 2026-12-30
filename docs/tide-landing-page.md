@@ -20,7 +20,7 @@
   3. **预置内容与预置能力** —— Pack / 角色 / 技能 / 工作流可复用，领域 Pack 化交付。证据：寻数官网领域方案与开源 Pack 生态。
   4. **企业级治理** —— 权限管理与能力管理，门禁与审批落在控制面和确定性 gate 上，而不是靠 agent 自述。证据：Brand Pack 定位卡；README 对 gate 与台账机制的说明。
 - **证据点索引**：
-  - 台账而非临时文件：波次、任务卡、领取、租约与事件写入同一份 SQLite 台账，`task_events` 只增不改。
+  - 台账而非临时文件：波次、任务卡、领取、租约与事件写入同一份 PostgreSQL 台账（官方唯一数据库），`task_events` 只增不改。
   - 确定性 gate 而非绿勾：文件白名单、CI 判定、验收判据、`openspec validate --strict` 四项机器判据全部同意才 `pass`；`unknown` 不算通过。
   - 以收敛判交付：回合 `end_turn` 但工作区无可观察交付物不算完成，同一 attempt 内带续跑提示继续（默认 3 轮）。
   - 真 harness：经 FACET（`facet chat`）或原生 ACP 适配器执行；harness 分层解析。
@@ -51,7 +51,7 @@
 | 2 | 旧方式的问题 (`#why`) | 立品类冲突 | 三张痛点卡：agent 宣称完成≠证据；单 Harness 工具孤岛；规范停在文档、缺跨 Harness 收口 |
 | 3 | 工作原理 (`#how-it-works`) | 把差异讲成可理解机制 | 五步流程：OpenSpec change → dispatch 波次与任务卡 → Harness 回合（FACET / ACP）→ 四项确定性 gate → 台账留证；突出 converged 判定与 `unknown` 不算通过 |
 | 4 | 四根支柱 (`#pillars`) | 单一主张的支撑 | 方法论 / 架构 / 预置能力 / 企业级治理，每根配一句解释 + 证据点 + 来源标签 |
-| 5 | 可验证的证据 (`#evidence`) | 让“可审查”有落点 | SQLite 台账与只增不减 `task_events`；四项 gate 清单；`run-card/1` BDD 判据；真 harness；最多 8 条证据项，避免堆砌 |
+| 5 | 可验证的证据 (`#evidence`) | 让“可审查”有落点 | PostgreSQL 台账与只增不减 `task_events`；四项 gate 清单；`run-card/1` BDD 判据；真 harness；最多 8 条证据项，避免堆砌 |
 | 6 | 快速开始 (`#quickstart`) | 让开发者可立即行动 | 前置条件（Node.js ≥ 22、FACET ≥ 0.5.0、harness、含 OpenSpec change 的 git worktree）；安装 `npm i -g @finddatatechnology/facet-tide`；`tide dispatch --changes my-change ...` 命令块；GitHub 仓库链接 |
 | 7 | 边界与收口 (`#boundary`) | 防止层级混淆并收口 CTA | Tide 是寻数科技 → FACET → Tide 链路中的 Coding 解决方案，不是 FACET 全部；Tide 构建在 FACET 之上；最终 CTA 回 GitHub 仓库 |
 

@@ -106,7 +106,7 @@
 | 样板 | 文件 | 说明 |
 | --- | --- | --- |
 | 钩子帧 | `frame-01-hook.png`（1080×1920） | 去品牌名的 3 秒钩子：三个 Harness 光轨汇聚到空白证据槽 |
-| 机制帧 | `frame-02-mechanism.png`（1080×1920） | 规格 → 任务卡 → Harness 波次 → 四项 Gate → SQLite 台账 |
+| 机制帧 | `frame-02-mechanism.png`（1080×1920） | 规格 → 任务卡 → Harness 波次 → 四项 Gate → PostgreSQL 台账 |
 | 证据帧 | `frame-03-gates.png`（1080×1920） | 四项确定性 gate 全同意才 pass；unknown 不算通过；标「机制示意」 |
 | 主音色试听（带 instructions） | `audio/ep01-cancan-instructions.mp3` | cancan，16.44s，推荐 |
 | 主音色 A/B 基准（无 instructions） | `audio/ep01-cancan-plain.mp3` | cancan，16.82s |

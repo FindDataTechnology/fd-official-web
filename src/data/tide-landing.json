@@ -149,7 +149,7 @@
           {
             "no": "02",
             "title": "Dispatch wave and task cards",
-            "body": "tide dispatch builds a run-card/1 task card for each change — repo, baseSha, branch, file whitelist, acceptance criteria and deliverable declaration — and registers it in the SQLite ledger.",
+            "body": "tide dispatch builds a run-card/1 task card for each change — repo, baseSha, branch, file whitelist, acceptance criteria and deliverable declaration — and registers it in the PostgreSQL ledger.",
             "output": "wave + run-card/1 + ledger lease"
           },
           {
@@ -167,8 +167,8 @@
           {
             "no": "05",
             "title": "Evidence in the ledger",
-            "body": "Waves, task cards, claims, leases and events live in one SQLite ledger (TIDE_DB, default ~/.facet/tide.db) with an append-only task_events table. A turn that ends with end_turn but no observable deliverable in the worktree is not done: Tide continues the same attempt with a continuation prompt (3 rounds by default).",
-            "output": "SQLite ledger · append-only task_events"
+            "body": "Waves, task cards, claims, leases and events live in one PostgreSQL ledger with an append-only task_events table. A turn that ends with end_turn but no observable deliverable in the worktree is not done: Tide continues the same attempt with a continuation prompt (3 rounds by default).",
+            "output": "PostgreSQL ledger · append-only task_events"
           }
         ],
         "note": "Convergence, not a chat reply: a turn that ends with end_turn but leaves no observable deliverable in the worktree is not done."
@@ -214,7 +214,7 @@
           {
             "tag": "LEDGER",
             "title": "A ledger, not a temporary file",
-            "body": "Waves, task cards, claims, leases and events live in one SQLite ledger (TIDE_DB, default ~/.facet/tide.db) with an append-only task_events table that stays queryable after the process exits."
+            "body": "Waves, task cards, claims, leases and events live in one PostgreSQL ledger with an append-only task_events table that stays queryable after the process exits."
           },
           {
             "tag": "GATE",
@@ -427,7 +427,7 @@
           {
             "no": "02",
             "title": "dispatch 波次与任务卡",
-            "body": "tide dispatch 为每个 change 构建 run-card/1 任务卡——仓库、baseSha、分支、文件白名单、验收判据与交付声明——并登记到 SQLite 台账。",
+            "body": "tide dispatch 为每个 change 构建 run-card/1 任务卡——仓库、baseSha、分支、文件白名单、验收判据与交付声明——并登记到 PostgreSQL 台账。",
             "output": "波次 + run-card/1 + 台账租约"
           },
           {
@@ -445,8 +445,8 @@
           {
             "no": "05",
             "title": "台账留证",
-            "body": "波次、任务卡、领取、租约与事件写入同一份 SQLite 台账（TIDE_DB，默认 ~/.facet/tide.db），task_events 只增不改，进程退出后仍可查询。回合以 end_turn 结束但工作区没有可观察交付物时不算完成：在同一 attempt 内带续跑提示继续（默认 3 轮）。",
-            "output": "SQLite 台账 · 只增不改 task_events"
+            "body": "波次、任务卡、领取、租约与事件写入同一份 PostgreSQL 台账，task_events 只增不改，进程退出后仍可查询。回合以 end_turn 结束但工作区没有可观察交付物时不算完成：在同一 attempt 内带续跑提示继续（默认 3 轮）。",
+            "output": "PostgreSQL 台账 · 只增不改 task_events"
           }
         ],
         "note": "以收敛判交付，而不是以聊天回复判交付：回合 end_turn 但工作区无可观察交付物，不算完成。"
@@ -492,7 +492,7 @@
           {
             "tag": "台账",
             "title": "台账，而不是临时文件",
-            "body": "波次、任务卡、领取、租约与事件写入同一份 SQLite 台账（TIDE_DB，默认 ~/.facet/tide.db），task_events 只增不改，进程退出后仍可查询。"
+            "body": "波次、任务卡、领取、租约与事件写入同一份 PostgreSQL 台账，task_events 只增不改，进程退出后仍可查询。"
           },
           {
             "tag": "门禁",
