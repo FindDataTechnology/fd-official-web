@@ -1,6 +1,6 @@
 # 下一支视频 · 深度教程 EP01 方案 v0.1（已确认）
 
-> 状态：用户已于 2026-12-30 确认「内容 / 品牌资产与风格 / 物料样板」三项（回复「我接受你的推荐，我觉得你推荐的这个模式挺好的。」）；3 张样板帧、4 段音色试听与 19s cancan animatic 已产出，下一步进入 EP01 完整版制作。
+> 状态：用户已于 2026-12-30 确认「内容 / 品牌资产与风格 / 物料样板」三项（回复「我接受你的推荐，我觉得你推荐的这个模式挺好的。」）；3 张样板帧、4 段音色试听与 v2 47s 六场景定位版 cancan animatic 已产出，下一步进入 EP01 完整版制作。
 > 本方案从宣传主线总纲取词，不另起产品口径。
 
 ## 0. 物料登记
@@ -15,7 +15,7 @@
 | landing_url | `https://www.finddatatech.cloud/zh/products/tide/?utm_source=douyin&utm_medium=video&utm_campaign=solution-facet-tide-tutorial-20261230&utm_content=video-tide-tutorial-ep01-20261230` |
 | brandPack | `finddata-tide@0.1.0` |
 | evidence_ledger_ref | `output/evidence-ledger.json` + 本文件「断言与来源」表 |
-| 方案状态 | 已确认（2026-12-30）；确认记录 `tide-video-preproduction/output/ep01-sample/confirmation-record.json`；19s cancan animatic 已产出 |
+| 方案状态 | 已确认（2026-12-30）；确认记录 `tide-video-preproduction/output/ep01-sample/confirmation-record.json`；v2 47s 六场景定位版 cancan animatic 已产出 |
 
 ## 1. 定位卡
 
@@ -97,7 +97,7 @@
 - 用户确认：「内容 / 品牌资产与风格 / 物料样板」三项通过，接受推荐模式。
 - 绑定 Brand Pack：`finddata-tide@0.1.0`；主音色：`multi_female_cancan_v3_uranus_bigtts`（doubao-seed-tts-3.0，1.05×）。
 - 档案件：`tide-video-preproduction/output/ep01-sample/confirmation-record.json`（含样板 hash 与 animatic hash）。
-- 已产出 ≥15 秒 animatic：`output/ep01-animatic/ep01-animatic-v1-cancan.mp4`（19.0s / 1080×1920 / 30fps，HyperFrames 逐帧动效 + cancan 逐镜配音）。
+- 已产出 ≥15 秒 animatic：`output/ep01-animatic/ep01-animatic-v2-cancan.mp4`（47.0s / 1080×1920 / 30fps，HyperFrames 逐帧动效 + cancan 五段配音；v2 定位版，含六场景）。
 
 ## 8. 已产出样板（2026-12-30，已确认）
 
@@ -115,6 +115,15 @@
 
 元数据见 `output/ep01-sample/audio/ep01-audition.json`；试听文案：三个 Harness 都说自己完成了，证据呢？潮汐 Tide 把规格变成可检查的验收判据，让多 Harness 按波次执行、按门禁收口。四道门禁全部同意才算通过，判不出，永远不算过。
 
-Animatic（19.0s，已产出）：`output/ep01-animatic/ep01-animatic-v1-cancan.mp4`。三段场景：0–4.18s 钩子 / 4.18–13.17s 机制 / 13.17–19.0s 门禁收口；使用 HyperFrames 逐帧 HTML/CSS/JS 真动效（光轨描边、逐行卡片入场、Gate 逐项点亮与 unknown 压轴），非静态关键帧缩放拼片。源码位于 `output/ep01-animatic/motion/`，渲染入口 `output/ep01-animatic/build.py`。
+Animatic v2 定位版（47.0s，已产出）：`output/ep01-animatic/ep01-animatic-v2-cancan.mp4`（sha256 `e48958bd2539125d6199acf7b254688062b4118d072aac88140f01638275edee`）。按用户反馈「没讲清潮汐到底是干嘛的、解决什么问题、优势在哪、甚至不知道是 FACET 的 coding 解决方案」重做为六场景：
+
+1. 00:00–00:04.20 钩子：三个 Harness 说完成，证据呢？
+2. 00:04.20–00:13.25 潮汐是什么：大字「潮汐 Tide / 千面 FACET 上的 Coding 解决方案」，层级「寻数科技 → 千面 FACET → 潮汐 Tide」，对比「不是再做一个 Coding Agent，而是多 Harness 的交付收口层」，三条价值条「按同一套规格交付 / 多个 Coding Agent·Harness 按波次执行 / 用证据收口」。
+3. 00:13.25–00:22.45 要解决什么问题：多 Harness 各写各的、完成靠自述、验收靠人，最后人工核对 → 人工合并 → 人工兜底。
+4. 00:22.45–00:34.15 三条优势：优势 01 规格先行（OpenSpec change → run-card/1 任务卡，Given/When/Then 判据）；优势 02 多 Harness 波次协同（控制面统一派发、Harness 在沙箱执行）；优势 03 证据收口（四道确定性门禁 + PostgreSQL 台账）。
+5. 00:34.15–00:44.00 为什么可信：四道门禁全同意才通过，判不出永远不算过；波次·任务·租约·事件写入同一份 PostgreSQL 台账，`task_events` 只增不改，随时可查。
+6. 00:44.00–00:47.00 CTA：潮汐 Tide + 千面 FACET 上的 Coding 解决方案；GitHub 搜 `facet-tide`；官网看完整工作流。
+
+v2 使用 HyperFrames 逐帧 HTML/CSS/JS 真动效（光轨描边、卡片逐张入场、门禁逐项点亮、unknown 压轴、PostgreSQL 台账条），非静态关键帧拼片。五段 cancan 配音实测 3.696s / 8.472s / 8.664s / 11.112s / 9.192s，总 41.136s，起始 0.35 / 4.45 / 13.45 / 22.65 / 34.35s；CTA 场景无配音。源码位于 `output/ep01-animatic/motion/`，渲染入口 `output/ep01-animatic/build.py`；旧 19s 版 `ep01-animatic-v1-cancan.mp4` 仅作历史版本。
 
 下一步：按 150s 完整版分段补齐配音与分镜，同步产出 45s 导览切条；完整版制作前继续沿用已确认样板与 Brand Pack，不另造品牌样式。
