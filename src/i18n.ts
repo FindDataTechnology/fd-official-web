@@ -340,9 +340,9 @@ export const ui = {
     // columns — Academy / Briefings / Research. The five product lines are the
     // stars; Xingyan is the observatory above them. The Latin name stays the
     // pinyin placeholder until an English brand name is settled.
-    'research.title': 'Xingyan',
+    'research.title': 'Xingyan · FindData Research',
     'research.sub':
-      'Xingyan is the research and education line — the observatory above the five product lines. It observes how the ecosystem is actually used, publishes field notes from the work, and teaches the methods that hold up in production. Below the myriad stars, Xingyan charts the course.',
+      'Xingyan is FindData’s open research and sharing outlet. We publish field practice, methods and public sessions on building Multi-Harness systems — courses, briefings and research notes.',
     'research.academy.title': 'Academy',
     'research.academy.sub':
       'Free web courses, no signup — each one also ships as a pack in the Facet market.',
@@ -417,7 +417,7 @@ export const ui = {
     'switch.lang': 'EN',
     'hero.title': '让个人和组织，从现在开始构建自己的多智能体协同体系',
     'hero.sub':
-      '寻数提供多智能体协同所需的基础设施、方法论与 AI-native 领域解决方案：壹座让你构建自己的 Harness，千面 FACET 提供 Multi-Harness 基础设施与领域解决方案底座，Tide 是千面之上的核心 Coding 旗舰，万星 Constellation 让 Agent 部署到云端、持续运行并与人和其它 Agent 交互。下一代软件，不是让人去操作的工具，而是人拥有的一套智能体体系。',
+      '寻数提供多智能体协同所需的基础设施、方法论与 AI-native 领域解决方案：壹座让你构建自己的 Harness，千面 FACET 提供 Multi-Harness 基础设施与领域解决方案底座，潮汐 Tide 是千面之上的核心 Coding 旗舰，万星 Constellation 让 Agent 部署到云端、持续运行并与人和其它 Agent 交互。下一代软件，不是让人去操作的工具，而是人拥有的一套智能体体系。',
     'cta.demo': '在线体验',
     'cta.domains': '看领域方案',
     'cta.products': '看平台体系',
@@ -426,7 +426,7 @@ export const ui = {
     'line.base.why': '构建自己的 Harness——开源、本地优先、可自托管',
     'line.lex.why': '领域解决方案家族：法律与政务文本',
     'line.wire.why': '领域解决方案家族：数据、投研与营销',
-    'line.facet.why': 'Multi-Harness 基础设施与 AI-native 领域解决方案底座；Tide 是核心旗舰',
+    'line.facet.why': 'Multi-Harness 基础设施与 AI-native 领域解决方案底座；潮汐是核心旗舰',
     'line.constellation.why': 'Agent 云端部署、持续运行，与人和其它 Agent 交互',
     'mission.label': '使命',
     'mission.body': '让个人和组织从现在开始构建自己的多智能体协同体系。',
@@ -443,7 +443,7 @@ export const ui = {
     'repos.asOf': '项目列表抓取于 {date}（GitHub API）',
     'repos.empty': '项目列表在构建时从 GitHub API 生成——暂时还没有抓到内容，敬请期待。',
     'apps.title': '平台与解决方案',
-    'apps.sub': '三支柱（壹座 Base、千面 FACET、万星 Constellation）+ Tide 核心 Coding 旗舰 + 按业务问题组织的领域解决方案。',
+    'apps.sub': '三支柱（壹座 Base、千面 FACET、万星 Constellation）+ 潮汐核心 Coding 旗舰 + 按业务问题组织的领域解决方案。',
     'apps.archiveNote': '本页是历史产品线档案，保留用于兼容旧链接；当前平台体系请见首页与领域解决方案。',
     'domains.title': '领域解决方案',
     'domains.sub': '基于千面 FACET 构建的 AI-native 领域解决方案，按业务问题而非内部产品线组织。「可试」由每日就绪探针派生、不人工设定；内部领域不给死链接。',
@@ -465,7 +465,7 @@ export const ui = {
     'line.facet': '千面',
     'line.constellation': '万星',
     'line.base.desc': '开源的执行底座：让用户构建自己的 Harness，本地优先、可自托管。',
-    'line.facet.desc': 'Multi-Harness 与多智能体协同基础设施，也是 AI-native 领域解决方案的底座；Tide 是跑在千面之上的核心 Coding 旗舰。',
+    'line.facet.desc': 'Multi-Harness 与多智能体协同基础设施，也是 AI-native 领域解决方案的底座；潮汐是跑在千面之上的核心 Coding 旗舰。',
     'line.constellation.desc': '让用户把 Agent 部署到云端、持续运行，并与其他 Agent 和人进行交互的服务平台；万星词元只是内部的模型/Token 接入小模块。',
     'line.constellation.tag': '生长中',
     'cx.entry.catalog': '进 agent 目录',
@@ -475,8 +475,8 @@ export const ui = {
     'cx.figures.agents': '个 agent 在役',
     'cx.figures.turns': '近 7 天回合',
     'cx.figures.asOf': '数据取自',
-    'apps.ladder.body': '对外主层级是三层平台支柱 + 一个核心旗舰 + 领域解决方案：壹座让你构建自己的 Harness；千面提供 Multi-Harness 基础设施与领域解决方案底座；万星承载 Agent 云端运行与交互；Tide 是千面之上的核心 Coding 旗舰。下面的产品线页面保留为历史产品目录。',
-    'apps.ladder.brand': '壹座 · 千面 · 万星 · Tide',
+    'apps.ladder.body': '对外主层级是三层平台支柱 + 一个核心旗舰 + 领域解决方案：壹座让你构建自己的 Harness；千面提供 Multi-Harness 基础设施与领域解决方案底座；万星承载 Agent 云端运行与交互；潮汐是千面之上的核心 Coding 旗舰。下面的产品线页面保留为历史产品目录。',
+    'apps.ladder.brand': '壹座 · 千面 · 万星 · 潮汐',
     // Base line landing (add-platform-product-page): seven-section product page.
     'line.base.landing.kicker': '壹座线 · 全功能工作台',
     'line.base.landing.hero.title': '组建、管理、迭代、分享——你的 agent 工作台，长期在线',
@@ -543,14 +543,14 @@ export const ui = {
     'download.unsigned.note':
       '首批安装包未做签名。macOS：若被 Gatekeeper 拦截，右键点击应用选择「打开」（或在 系统设置 → 隐私与安全性 中放行）。Windows：若出现 SmartScreen，选择「更多信息」→「仍要运行」。',
     'home.lines.title': '平台与领域方案',
-    'home.lines.sub': '三层平台支柱、Tide 核心 Coding 旗舰，以及按业务问题组织的 AI-native 领域解决方案。',
+    'home.lines.sub': '三层平台支柱、潮汐核心 Coding 旗舰，以及按业务问题组织的 AI-native 领域解决方案。',
     'pillar.yizuo.name': '壹座 Base',
     'pillar.yizuo.tag': '开源 Harness 底座',
     'pillar.yizuo.why': '开源的执行底座：构建、运行并拥有自己的 Harness。',
     'pillar.facet.name': '千面 / FACET',
     'pillar.facet.tag': 'Multi-Harness 基础设施',
     'pillar.facet.why': 'Multi-Harness 与多智能体协同基础设施，也是 AI-native 领域解决方案的底座。',
-    'pillar.tide.name': 'Tide',
+    'pillar.tide.name': '潮汐 Tide',
     'pillar.tide.tag': '核心 Coding 旗舰',
     'pillar.tide.why': '跑在千面之上的 Multi-Harness × BDD Coding，重新定义怎么编程。',
     'tide.entry.title': '潮汐 Tide · 核心 Coding 旗舰',
@@ -706,11 +706,10 @@ export const ui = {
     'data.calibers.servable': '可服务指标',
     'data.calibers.active': '活跃概念',
     'data.calibers.asOf': '口径数据截至 {date}',
-    // 寻数·星研（xingyan-research-line）：单页三栏——学院 / 内参 / 研究。
-    // 五线是星，星研是天文台；品牌句延续「万星之下，星研指路」。
-    'research.title': '寻数·星研',
+    // 寻数·星研：单页三栏——星研院 / 内参 / 研究。对外统一出口：星研 / 星研院 / 寻数星研。
+    'research.title': '寻数星研 · 星研院',
     'research.sub':
-      '寻数·星研是研究与教育线——五条产品线之上的天文台：观测生态在真实业务中如何运转，发布来自作业一线的内参，把经得起生产检验的方法教给人。万星之下，星研指路。',
+      '星研是寻数的研究与分享出口：我们把构建 Multi-Harness 体系的一线实践、方法判断和公开分享，统一沉淀在这里——星研院课程、星研内参与研究文章。',
     'research.academy.title': '学院',
     'research.academy.sub': '免费网页课程，无需注册——每门课程同步在千面市场提供 pack。',
     'research.academy.empty': '首批课程正在编写中——敬请期待。',

@@ -1,0 +1,214 @@
+{
+  "schema": "goal-loop/1",
+  "goalId": "external-presentation-long-term-v1",
+  "space": "external-presentation",
+  "title": "对外展示长期迭代：官网 / 领域 LP / 星研 / 千面一致性",
+  "objective": "把寻数/FACET 的对外展示（官网首页、/solution/、17 个领域 Landing Page、星研、千面领域面、对外宣传材料）作为可持续迭代的长程目标，由 FACET Goal Loop 统一管理候选、轮次、证据和本地验证；先在本地迭代确认，再由人决定是否上线。",
+  "definitionOfDone": [
+    "本批次候选全部经本地验证（npm run build，包含 content:check、discoverable:check、presentation:check）通过，并有可引用的命令输出或截图证据",
+    "对外展示一致性门禁通过：17 个领域 LP、封面缩略图、能力计数与文案、首页星研最新、/solution/ 去重、禁用旧名检查全部通过",
+    "版本化迭代记录与下一步候选队列已更新；需要人工确认的视觉/宣传物料已提供本地预览",
+    "未经用户明确确认，不执行远程推送、部署或发布"
+  ],
+  "nonGoals": [
+    "不在未确认方案前自动部署、发版或推送远端",
+    "不把静态领域能力清单和千面实时已发布版本化 Ability 混为一个统计口径",
+    "不绕过人工确认门发布宣传物料或视频内容"
+  ],
+  "budget": {
+    "maxRounds": 24,
+    "maxLocalAttemptsPerRound": 2,
+    "maxCiRetriesPerRound": 1,
+    "maxNoProgressRounds": 3
+  },
+  "autonomy": {
+    "reversibleOnly": true,
+    "allowPush": false,
+    "allowDeploy": false,
+    "allowIrreversible": false
+  },
+  "stopConditions": {
+    "onBudgetExhausted": "pause",
+    "onRepeatedCiRed": "pause",
+    "onNoProgress": "pause",
+    "onAmbiguousGoal": "pause"
+  },
+  "verification": {
+    "localCommand": "npm run build",
+    "ciCommand": "npm run presentation:check",
+    "timeoutMs": 900000
+  },
+  "execution": {
+    "space": "external-presentation",
+    "project": null,
+    "node": null,
+    "repo": "/Users/chengsishi/finddata/fd-official-web-extpres",
+    "role": null,
+    "workerCapabilities": [],
+    "allowedHarnesses": [],
+    "maxTokens": null,
+    "deadlineSeconds": 3600
+  },
+  "metadata": {
+    "mode": "external-presentation",
+    "version": "1",
+    "createdAt": "2026-12-29",
+    "localFirst": true,
+    "humanDeployGate": true,
+    "activeWorktree": "fd-official-web-extpres:feat/external-presentation-20261229",
+    "playbook": "docs/external-presentation-goal.md",
+    "memoryFiles": [
+      "docs/external-presentation-memory.md"
+    ],
+    "memoryAbilities": {
+      "recall": [
+        "fd-memory",
+        "fd-knowledge"
+      ],
+      "write": "fd-memory",
+      "knowledgeWrite": "draft-human-review",
+      "repoSnapshot": "docs/external-presentation-memory.md",
+      "note": "Long-term memory must go through platform abilities (永忆 fd-memory / 知库 fd-knowledge) for multi-machine/multi-site use; repo file is only a review snapshot."
+    }
+  },
+  "candidates": [
+    {
+      "id": "ep-batch-v1-local-20261229",
+      "title": "对外展示第一批本地迭代：LP 能力文案、首页星研实时、/solution/ 去重、展示门禁",
+      "evidence": [
+        "src/pages/zh/lp/[id].astro、DomainDetail.astro、DomainGrid.astro：17 个 LP 能力文案统一为领域能力项/能力域口径，0 项空态改为整理中",
+        "src/components/HomePage.astro：星研模块接入 loadXingyanSurface()，读取最新课程/内参/研究",
+        "src/pages/solution.astro：移除与首页重复的“我们怎么看待下一代软件”，改为“三分钟看懂一个领域方案”",
+        "scripts/check-external-presentation.mjs + package.json presentation:check：17 LP/封面/星研最新/去重/旧名机检已接入 build",
+        "本地 npm run build 通过：presentation:check ✓（17 个方案 LP · 33 项领域能力 · 16 个能力域）"
+      ],
+      "value": 6,
+      "riskReduction": 2,
+      "cost": 1,
+      "scope": [
+        "src/pages/zh/lp/[id].astro",
+        "src/components/HomePage.astro",
+        "src/pages/solution.astro",
+        "scripts/check-external-presentation.mjs",
+        "package.json"
+      ],
+      "metadata": {
+        "mode": "external-presentation",
+        "repo": "fd-official-web-extpres",
+        "batch": "v1",
+        "verifiedLocally": true
+      }
+    },
+    {
+      "id": "ep-facet-api-proxy-local",
+      "title": "官网 /facet-api 反代与本地/生产 Ability 实时链路落地",
+      "evidence": [
+        "官网 Layout 已调用 /facet-api/abilities 并带构建快照 abilities-snapshot.json 回退（当前 count=1）",
+        "生产 Caddy 尚未配置 /facet-api/* 反代到 127.0.0.1:3001",
+        "本地静态 preview(8767) 无法验证反代全链路"
+      ],
+      "value": 5,
+      "riskReduction": 3,
+      "cost": 2,
+      "scope": [
+        "src/components/Layout.astro",
+        "deploy/",
+        "src/data/abilities-snapshot.json"
+      ],
+      "metadata": {
+        "mode": "external-presentation",
+        "repo": "fd-official-web-extpres",
+        "surface": "facet-live-ability"
+      }
+    },
+    {
+      "id": "ep-xingyan-terminology-cleanup",
+      "title": "清理星研与仓库内容旧名/繁体（万星、千面口径统一）",
+      "evidence": [
+        "src/content 中 萬星 出现于 10 个文件（academy/zh、repos、releases）",
+        "src/content 中 谦面/謙面 出现 24 处（academy/zh、repos、releases）",
+        "用户明确不使用繁体字，产品命名已统一为千面 FACET/万星 Constellation"
+      ],
+      "value": 4,
+      "riskReduction": 1,
+      "cost": 2,
+      "scope": [
+        "src/content/academy/zh",
+        "src/content/repos",
+        "src/content/releases/zh"
+      ],
+      "metadata": {
+        "mode": "external-presentation",
+        "repo": "fd-official-web-extpres",
+        "surface": "xingyan-content"
+      }
+    },
+    {
+      "id": "ep-cross-surface-visual-audit",
+      "title": "17 个领域 LP / 首页 / 目录 / 千面的本地截图与移动端对齐巡检",
+      "evidence": [
+        "presentation:check 已覆盖文案、计数、封面、星研最新与去重，但未覆盖像素对齐与移动端交互",
+        "用户反馈官网页面未对齐、整体交互体验有较大提升空间；历史截图只覆盖部分页面",
+        "17 个 LP 共用模板，尚未逐页生成 1440/390 截图证据"
+      ],
+      "value": 5,
+      "riskReduction": 2,
+      "cost": 3,
+      "scope": [
+        "src/pages/zh/lp/[id].astro",
+        "src/components/HomePage.astro",
+        "src/pages/solution.astro",
+        "src/pages/zh/domains"
+      ],
+      "metadata": {
+        "mode": "external-presentation",
+        "repo": "fd-official-web-extpres",
+        "surface": "visual-audit"
+      }
+    },
+    {
+      "id": "ep-presentation-gate-cross-surface",
+      "title": "把对外展示门禁扩展到千面本地构建与跨面检查",
+      "evidence": [
+        "scripts/check-external-presentation.mjs 当前只检查官网 dist/client",
+        "千面本地 DomainsView 实时统计与 locale 潮汐命名已有改动，但缺少跨面一致性检查",
+        "发布前需要确认官网、千面、领域目录三处口径同步"
+      ],
+      "value": 3,
+      "riskReduction": 2,
+      "cost": 2,
+      "scope": [
+        "scripts/check-external-presentation.mjs",
+        "facet/web/",
+        "web/src/locales/"
+      ],
+      "metadata": {
+        "mode": "external-presentation",
+        "repo": "fd-official-web-extpres + paas-ciyuan-infra-wt",
+        "surface": "cross-surface-gate"
+      }
+    },
+    {
+      "id": "ep-solution-marketing-assets",
+      "title": "17 个领域方案宣传材料与星研导读补齐",
+      "evidence": [
+        "public/domain-covers 的 17 个 SVG 封面已齐，但宣传材料与星研导读尚未逐方案核对",
+        "用户要求对外内容整体规划，领域方案需要宣传材料和落地页配合",
+        "星研目前 14 门课程 · 4 期内参 · 5 篇研究，尚未建立与 17 个方案的一一导读映射"
+      ],
+      "value": 4,
+      "riskReduction": 1,
+      "cost": 3,
+      "scope": [
+        "public/domain-covers",
+        "src/content/research",
+        "marketing/"
+      ],
+      "metadata": {
+        "mode": "external-presentation",
+        "repo": "fd-official-web-extpres",
+        "surface": "marketing-materials"
+      }
+    }
+  ]
+}

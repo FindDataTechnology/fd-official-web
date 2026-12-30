@@ -1,0 +1,569 @@
+---
+// Unified homepage for FindData: one page, one architecture story.
+// Replaces the old "product-line ladder" homepage. Numbers come from the
+// catalog / repo data / live Ability registry (client refresh via
+// /facet-api/abilities); nothing here is hand-written.
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { bust } from '../lib/cacheBust';
+import solutionCatalog from '../data/solution-catalog.json';
+import abilitiesSnapshot from '../data/abilities-snapshot.json';
+import reposJson from '../data/repos.json';
+import { loadXingyanSurface, slugOf } from '../lib/xingyan';
+
+interface Props {
+  locale: 'zh' | 'en';
+}
+const { locale } = Astro.props;
+const isZh = locale === 'zh';
+const catalog: any = solutionCatalog;
+const families: any[] = catalog.families ?? [];
+const solutions: any[] = catalog.solutions ?? [];
+const familyName = (id: string) => families.find((f) => f.id === id)?.name?.[locale] ?? id;
+const repoCount = ((reposJson as { repos: unknown[] }).repos ?? []).length;
+const abilityTotal = (abilitiesSnapshot as { count?: number }).count ?? 0;
+const abilityNames =
+  ((abilitiesSnapshot as { abilities?: { id: string; name?: string }[] }).abilities ?? [])
+    .map((a) => a.name || a.id)
+    .join(' · ') || '—';
+
+const featuredIds = ['investment-research', 'erp', 'serious-text'];
+const featured = featuredIds
+  .map((id) => solutions.find((s) => s.id === id))
+  .filter(Boolean) as any[];
+const detailBase = isZh ? '/zh/lp/' : '/domains/';
+const detailHref = (id: string) => bust(`${detailBase}${id}/`);
+
+const copy = isZh
+  ? {
+      eyebrow: 'FINDATA · MULTI-HARNESS INFRASTRUCTURE',
+      titleLines: ['让每个组织，', '拥有自己的', '智能体体系'],
+      sub: '从 Harness 底座、Multi-Harness 协同到云端运行，再到交易、数据、ERP、法律、教育等领域的 AI-native 方案——寻数让你用一套可控的基础设施，构建并持续演进自己的智能体体系。',
+      ctaPrimary: '探索领域方案',
+      ctaSecondary: '看方案总览',
+      ctaXingyan: '走进星研院 ↗',
+      statSolutions: '个领域方案',
+      statFamilies: '大业务族',
+      statAbilities: '已发布 Ability',
+      statRepos: '个开源仓',
+      live: '实时',
+      stackTitle: '一套完整的智能体基础设施',
+      stackNote: '从底层执行到领域交付，可组合、可验证、可带走。',
+      stackRows: [
+        { no: '01', name: '领域解决方案', role: '按业务问题组织', note: '交易投研 · 数据资产 · ERP · 法律政务 · 教育内容', metric: `${solutions.length}`, href: bust(getRelativeLocaleUrl(locale, 'domains')), external: false },
+        { no: '02', name: '万星 Constellation', role: 'Agent 云端平台', note: '部署到云端，持续运行，并与人和其它 Agent 协作', metric: '运行', href: detailHref('wanxing'), external: false },
+        { no: '03', name: '潮汐 Tide', role: '核心 Coding 旗舰', note: 'Multi-Harness × BDD，重新定义智能体时代的编程', metric: '旗舰', href: 'https://github.com/FindDataTechnology/facet-tide', external: true },
+        { no: '04', name: '千面 FACET', role: 'Multi-Harness 基础设施', note: '连接 Harness、能力域、领域方案与统一交付底座', metric: '底座', href: detailHref('facet'), external: false },
+        { no: '05', name: '壹座 Base', role: '开源 Harness 执行底座', note: '构建、运行并真正拥有自己的 Harness', metric: '开源', href: detailHref('yizuo-platform'), external: false },
+      ],
+      stackFoot: '个人与组织的长期竞争力，在于能否稳定地把意图变成可验证的智能体协作。',
+      worldKicker: 'HOW WE SEE THE WORLD',
+      worldTitle: '我们怎么看待下一代软件',
+      worldSub: '不是再做一个更聪明的聊天框，而是让每个组织拥有一支可组合、可验证、可长期演进的智能体队伍。',
+      worldCards: [
+        { no: '01', title: '软件从“操作”转向“委托”', body: '下一代软件的核心不是页面和按钮，而是你拥有哪些智能体、它们能调用什么能力、按什么约束协作，以及结果如何被验证。' },
+        { no: '02', title: '智能体体系决定长期竞争力', body: '能否以高质量、高稳定性和低成本构建自己的 Multi-Harness 体系，并以这种方式持续为客户和其他 AI 提供服务，正在拉开个人与企业的差距。' },
+        { no: '03', title: '潮汐重新定义“怎么编程”', body: '在潮汐里，编程不是一个人逐行写代码，而是用 Multi-Harness × BDD 把意图变成可执行、可审查、可交付的智能体协作过程。' },
+      ],
+      solKicker: 'DOMAIN SOLUTIONS',
+      solTitle: '按业务问题组织的 AI-native 方案',
+      solSub: `${solutions.length} 个领域方案，覆盖 ${families.length} 大业务族。每个方案都给出问题、做法、分层结构、能力域与可核对的证据。`,
+      solAll: `查看全部 ${solutions.length} 个方案 →`,
+      solOpen: '阅读方案介绍 →',
+      solAbilityItems: '项领域能力',
+      solEvidence: '条证据',
+      solGap: '能力清单规划中',
+      platformKicker: 'PLATFORM PILLARS',
+      platformTitle: '三层基础设施 + 一个 Coding 旗舰',
+      platformSub: '不是拼在一起的一套工具，而是从执行底座、方案底座到云端运行与编程交付的连续体系。',
+      platforms: [
+        { tag: '开源 Harness 底座', name: '壹座 Base', en: 'DSH / Base', body: '单 Agent 到 Multi-Agent 的执行底座：工作区、工具、记忆与约束都归你所有，可改、可带走。', link: '了解壹座 →', href: detailHref('yizuo-platform'), external: false },
+        { tag: 'Multi-Harness 基础设施', name: '千面 FACET', en: 'FACET', body: 'Multi-Harness 与多智能体协同底座；承载统一能力域、版本化 Ability、领域方案与治理。', link: '了解千面 →', href: detailHref('facet'), external: false },
+        { tag: '核心 Coding 旗舰', name: '潮汐 Tide', en: 'Multi-Harness × BDD', body: '跑在千面之上的 Coding 系统：以 BDD 规格驱动多智能体协作，稳定交付可审查的软件。', link: '查看潮汐开源仓库 ↗', href: 'https://github.com/FindDataTechnology/facet-tide', external: true },
+        { tag: 'Agent 云端平台', name: '万星 Constellation', en: 'Agent cloud', body: '让 Agent 部署到云端长期运行，与人和其它 Agent 持续交互；面向大规模智能体运行与基础设施部署。', link: '了解万星 →', href: detailHref('wanxing'), external: false },
+      ],
+      xyKicker: 'XINGYAN · 寻数星研',
+      xyTitle: '星研 / 星研院',
+      xyLead: '我们把一线实践、方法沉淀与对外分享，统一放在星研。',
+      xyBody: '这里是我们对外的研究与分享出口：课程与学习路径、阶段判断与复盘、潮汐与 Multi-Harness 的一线记录。后续的线上分享、公开课与方法文章，都会在星研持续发布。',
+      xyLatestTitle: '最新更新',
+      xyLatestCourse: '最新课程',
+      xyLatestBriefing: '最新内参',
+      xyLatestArticle: '最新研究',
+      xyLatestFallback: '星研内容整理中，稍后在这里更新。',
+      xyCountCourses: '门课程',
+      xyCountBriefings: '期内参',
+      xyCountArticles: '篇研究',
+      xyCta: '进入星研 →',
+      xyUpdates: '看最新动态 →',
+      ossKicker: 'OPEN SOURCE',
+      ossTitle: '开源是我们的工作方式',
+      ossBody: `我们在 GitHub 公开了 ${repoCount} 个仓库：从执行底座、协议与工具，到领域方案的可复用组件。`,
+      ossCatalog: '开源仓库一览',
+      ossGithub: 'GitHub ↗',
+      closing: '下一代软件，不是人去操作的工具，而是每个组织自己拥有的一套智能体体系。',
+      closingCta: '从领域方案开始',
+      closingSecondary: '了解平台体系',
+    }
+  : {
+      eyebrow: 'FINDATA · MULTI-HARNESS INFRASTRUCTURE',
+      titleLines: ['Build your own', 'agent system'],
+      sub: 'From the Harness substrate and Multi-Harness collaboration to cloud runtime, plus AI-native solutions for trading, data, ERP, legal and education — FindData gives you a controllable foundation to build and keep evolving your own agent system.',
+      ctaPrimary: 'Explore solutions',
+      ctaSecondary: 'Solution overview',
+      ctaXingyan: 'Enter Xingyan ↗',
+      statSolutions: 'solutions',
+      statFamilies: 'business families',
+      statAbilities: 'published Abilities',
+      statRepos: 'open-source repos',
+      live: 'live',
+      stackTitle: 'One complete agent stack',
+      stackNote: 'From execution to domain delivery — composable, verifiable, and yours to own.',
+      stackRows: [
+        { no: '01', name: 'Domain solutions', role: 'Organized by business problem', note: 'Trading & research · Data assets · ERP · Legal & government · Education · Marketing', metric: `${solutions.length}`, href: bust(getRelativeLocaleUrl(locale, 'domains')), external: false },
+        { no: '02', name: 'Constellation', role: 'Agent cloud platform', note: 'Deploy agents to the cloud to run continuously and work with people and other agents', metric: 'Run', href: detailHref('wanxing'), external: false },
+        { no: '03', name: 'Tide', role: 'Flagship Coding system', note: 'Multi-Harness × BDD — redefining how we program with agents', metric: 'Flagship', href: 'https://github.com/FindDataTechnology/facet-tide', external: true },
+        { no: '04', name: 'FACET', role: 'Multi-Harness infrastructure', note: 'Connects Harnesses, capability domains, solutions and the shared delivery substrate', metric: 'Core', href: detailHref('facet'), external: false },
+        { no: '05', name: 'Base', role: 'Open-source Harness substrate', note: 'Build, run and truly own your own Harness', metric: 'Open', href: detailHref('yizuo-platform'), external: false },
+      ],
+      stackFoot: 'Long-term advantage belongs to organizations that reliably turn intent into verifiable agent collaboration.',
+      worldKicker: 'HOW WE SEE THE WORLD',
+      worldTitle: 'How we see the next generation of software',
+      worldSub: 'Not another smarter chat box — an owned team of composable, verifiable agents that keeps evolving with the organization.',
+      worldCards: [
+        { no: '01', title: 'Software shifts from operation to delegation', body: 'The core is not pages and buttons, but which agents you own, what capabilities they can call, how they collaborate under constraints, and how their results are verified.' },
+        { no: '02', title: 'Agent systems decide long-term advantage', body: 'The ability to build a high-quality, reliable, low-cost Multi-Harness system — and serve customers and other AIs through it — is becoming the dividing line for people and companies.' },
+        { no: '03', title: 'Tide redefines how we program', body: 'In Tide, programming is not typing line by line. Multi-Harness × BDD turns intent into an executable, reviewable, deliverable agent-collaboration process.' },
+      ],
+      solKicker: 'DOMAIN SOLUTIONS',
+      solTitle: 'AI-native solutions organized by business problem',
+      solSub: `${solutions.length} solutions across ${families.length} business families — each with the problem, approach, layered architecture, capability domains and verifiable evidence.`,
+      solAll: `View all ${solutions.length} solutions →`,
+      solOpen: 'Read the solution →',
+      solAbilityItems: 'domain capability items',
+      solEvidence: 'evidence items',
+      solGap: 'Capability list planned',
+      platformKicker: 'PLATFORM PILLARS',
+      platformTitle: 'Three infrastructure layers and a Coding flagship',
+      platformSub: 'Not a bundle of tools, but one continuous stack from execution substrate to cloud runtime and coding delivery.',
+      platforms: [
+        { tag: 'Open-source Harness substrate', name: 'Base', en: 'DSH / Base', body: 'Single-agent to multi-agent execution substrate: workspace, tools, memory and constraints are yours to change and take with you.', link: 'Meet Base →', href: detailHref('yizuo-platform'), external: false },
+        { tag: 'Multi-Harness infrastructure', name: 'FACET', en: 'FACET', body: 'Multi-Harness and multi-agent collaboration substrate carrying capability domains, versioned Abilities, solutions and governance.', link: 'Meet FACET →', href: detailHref('facet'), external: false },
+        { tag: 'Flagship Coding system', name: 'Tide', en: 'Multi-Harness × BDD', body: 'The Coding system on FACET: BDD specifications drive multi-agent collaboration to deliver reviewable software reliably.', link: 'Tide on GitHub ↗', href: 'https://github.com/FindDataTechnology/facet-tide', external: true },
+        { tag: 'Agent cloud platform', name: 'Constellation', en: 'Agent cloud', body: 'Run agents continuously in the cloud and let them interact with people and other agents, with infrastructure for large-scale operation.', link: 'Meet Constellation →', href: detailHref('wanxing'), external: false },
+      ],
+      xyKicker: 'XINGYAN · FINDDATA RESEARCH',
+      xyTitle: 'Xingyan / Xingyan Academy',
+      xyLead: 'Our field practice, methods and public sharing live in one place: Xingyan.',
+      xyBody: 'Our open research and sharing outlet — courses and learning paths, stage briefings and post-mortems, and field notes on Tide and Multi-Harness. Future public sessions and method notes will continue to land here.',
+      xyLatestTitle: 'Latest from Xingyan',
+      xyLatestCourse: 'Latest course',
+      xyLatestBriefing: 'Latest briefing',
+      xyLatestArticle: 'Latest research',
+      xyLatestFallback: 'Xingyan content is being updated.',
+      xyCountCourses: 'courses',
+      xyCountBriefings: 'briefings',
+      xyCountArticles: 'research pieces',
+      xyCta: 'Enter Xingyan →',
+      xyUpdates: 'Latest updates →',
+      ossKicker: 'OPEN SOURCE',
+      ossTitle: 'Open source is how we work',
+      ossBody: `We publish ${repoCount} repositories on GitHub — from execution substrate and protocols to reusable pieces of domain solutions.`,
+      ossCatalog: 'Repository catalog',
+      ossGithub: 'GitHub ↗',
+      closing: 'The next generation of software is not a tool people operate — it is an agent system every organization owns.',
+      closingCta: 'Start with solutions',
+      closingSecondary: 'See the platform',
+    };
+
+const featuredImage = (id: string) => bust(`/domain-covers/${id}.svg`);
+const platformHref = (href: string) => href;
+
+// The Xingyan block is wired to the same collections as /research: newest
+// updated course, newest briefing and newest research piece, no hand-kept copy.
+const xySurface = await loadXingyanSurface();
+const xyBase = isZh ? '/zh' : '';
+const xyCourses = xySurface.courses[locale];
+const xyBriefings = xySurface.briefings[locale];
+const xyArticles = xySurface.articles[locale];
+const latestCourse = [...xyCourses].sort(
+  (a, b) => String(b.data.updated ?? '').localeCompare(String(a.data.updated ?? '')) || slugOf(a).localeCompare(slugOf(b)),
+)[0];
+const latestBriefing = xyBriefings[0];
+const latestArticle = xyArticles[0];
+const xyLatest = [
+  latestCourse && {
+    tag: copy.xyLatestCourse,
+    title: latestCourse.data.title,
+    date: latestCourse.data.updated ?? '',
+    href: `${xyBase}/research/academy/${slugOf(latestCourse)}`,
+  },
+  latestBriefing && {
+    tag: copy.xyLatestBriefing,
+    title: latestBriefing.data.title,
+    date: latestBriefing.data.date ?? '',
+    href: `${xyBase}/research/briefings/${slugOf(latestBriefing)}`,
+  },
+  latestArticle && {
+    tag: copy.xyLatestArticle,
+    title: latestArticle.data.title,
+    date: latestArticle.data.date ?? '',
+    href: `${xyBase}/research/articles/${slugOf(latestArticle)}`,
+  },
+].filter(Boolean) as { tag: string; title: string; date: string; href: string }[];
+const xyCounts = `${xyCourses.length} ${copy.xyCountCourses} · ${xyBriefings.length} ${copy.xyCountBriefings} · ${xyArticles.length} ${copy.xyCountArticles}`;
+---
+
+<div class="fd-home">
+  <!-- 1. Hero + architecture stack -->
+  <section class="hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">{copy.eyebrow}</p>
+      <h1>
+        {
+          copy.titleLines.map((line, i) => (
+            <>
+              {i > 0 ? <br /> : null}
+              <span class={i > 0 ? 'accent' : 'title-first'}>{line}</span>
+            </>
+          ))
+        }
+      </h1>
+      <p class="lead">{copy.sub}</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href={bust(getRelativeLocaleUrl(locale, 'domains'))}>{copy.ctaPrimary}</a>
+        <a class="btn btn-secondary" href={bust('/solution/')}>{copy.ctaSecondary}</a>
+        <a class="link-arrow" href={bust(getRelativeLocaleUrl(locale, 'research'))}>{copy.ctaXingyan}</a>
+      </div>
+      <ul class="hero-stats">
+        <li><b>{solutions.length}</b><span>{copy.statSolutions}</span></li>
+        <li><b>{families.length}</b><span>{copy.statFamilies}</span></li>
+        <li>
+          <b data-live-ability-total>{abilityTotal}</b>
+          <span>{copy.statAbilities} <em class="live-dot" title={copy.live}></em></span>
+        </li>
+        <li><b>{repoCount}</b><span>{copy.statRepos}</span></li>
+      </ul>
+      <a class="registry-link" href="https://facet.finddatatech.cloud/#/abilities" target="_blank" rel="noopener noreferrer">
+        <span class="live-dot" aria-hidden="true"></span>
+        {isZh ? '实时 Ability 注册表' : 'Live Ability registry'}：<span data-live-ability-names>{abilityNames}</span> ↗
+      </a>
+    </div>
+
+    <aside class="stack" aria-label={copy.stackTitle}>
+      <div class="stack-head">
+        <span class="stack-title">{copy.stackTitle}</span>
+        <span class="stack-note">{copy.stackNote}</span>
+      </div>
+      <div class="stack-rows">
+        {
+          copy.stackRows.map((row) => (
+            <a
+              class="stack-row"
+              href={platformHref(row.href)}
+              {...(row.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+            >
+              <span class="stack-no">{row.no}</span>
+              <span class="stack-main">
+                <span class="stack-name">{row.name}<i>{row.role}</i></span>
+                <span class="stack-desc">{row.note}</span>
+              </span>
+              <span class="stack-metric">{row.metric}</span>
+            </a>
+          ))
+        }
+      </div>
+      <p class="stack-foot">{copy.stackFoot}</p>
+    </aside>
+  </section>
+
+  <!-- 2. Worldview -->
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <p class="kicker">{copy.worldKicker}</p>
+        <h2>{copy.worldTitle}</h2>
+      </div>
+      <p class="section-sub">{copy.worldSub}</p>
+    </div>
+    <div class="world-grid">
+      {
+        copy.worldCards.map((c) => (
+          <article class="world-card">
+            <span class="card-no">{c.no}</span>
+            <h3>{c.title}</h3>
+            <p>{c.body}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- 3. Featured domain solutions -->
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <p class="kicker">{copy.solKicker}</p>
+        <h2>{copy.solTitle}</h2>
+      </div>
+      <div class="section-head-side">
+        <p class="section-sub">{copy.solSub}</p>
+        <a class="link-arrow" href={bust(getRelativeLocaleUrl(locale, 'domains'))}>{copy.solAll}</a>
+      </div>
+    </div>
+    <div class="sol-grid">
+      {
+        featured.map((s) => {
+          const counts = s.counts ?? {};
+          const caps = (s.capabilities ?? []).slice(0, 2);
+          return (
+            <a class="sol-card" href={detailHref(s.id)}>
+              <span class="sol-cover">
+                <img
+                  src={featuredImage(s.id)}
+                  alt={`${s.names?.[locale] ?? s.id} cover`}
+                  width="1200"
+                  height="675"
+                  loading="lazy"
+                  onerror="window.__fdImgRetry&&window.__fdImgRetry(this)"
+                />
+              </span>
+              <span class="sol-body">
+                <span class="sol-family">{familyName(s.family)}</span>
+                <span class="sol-name">{s.names?.[locale] ?? s.id}</span>
+                <span class="sol-line">{s.oneLiner?.[locale] ?? ''}</span>
+                <span class="sol-tags">
+                  {caps.map((c: any) => <span>{c.label?.[locale] ?? ''}</span>)}
+                </span>
+                <span class="sol-foot">
+                  <span class="sol-counts">
+                    {counts.abilities > 0
+                      ? `${counts.abilities} ${copy.solAbilityItems}`
+                      : copy.solGap}
+                    {counts.evidence > 0 ? ` · ${counts.evidence} ${copy.solEvidence}` : ''}
+                  </span>
+                  <span class="sol-link">{copy.solOpen}</span>
+                </span>
+              </span>
+            </a>
+          );
+        })
+      }
+    </div>
+  </section>
+
+  <!-- 4. Platform pillars -->
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <p class="kicker">{copy.platformKicker}</p>
+        <h2>{copy.platformTitle}</h2>
+      </div>
+      <p class="section-sub">{copy.platformSub}</p>
+    </div>
+    <div class="platform-grid">
+      {
+        copy.platforms.map((p) => (
+          <article class="platform-card">
+            <span class="platform-tag">{p.tag}</span>
+            <h3>{p.name}</h3>
+            <p class="platform-en">{p.en}</p>
+            <p class="platform-body">{p.body}</p>
+            <a
+              class="platform-link"
+              href={platformHref(p.href)}
+              {...(p.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+            >
+              {p.link}
+            </a>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- 5. Xingyan / 星研 -->
+  <section class="xingyan">
+    <div class="xingyan-main">
+      <p class="kicker">{copy.xyKicker}</p>
+      <h2>{copy.xyTitle}</h2>
+      <p class="xingyan-lead">{copy.xyLead}</p>
+      <p class="xingyan-body">{copy.xyBody}</p>
+      <div class="xingyan-actions">
+        <a class="btn btn-primary" href={bust(getRelativeLocaleUrl(locale, 'research'))}>{copy.xyCta}</a>
+        <a class="link-arrow" href={bust(getRelativeLocaleUrl(locale, 'updates'))}>{copy.xyUpdates}</a>
+      </div>
+    </div>
+    <div class="xingyan-latest">
+      <p class="xingyan-latest-head">
+        <span>{copy.xyLatestTitle}</span>
+        <em>{xyCounts}</em>
+      </p>
+      {xyLatest.length ? (
+        <ul class="xingyan-list">
+          {xyLatest.map((item) => (
+            <li>
+              <a class="xingyan-item" href={bust(item.href)}>
+                <span class="xingyan-item-meta">
+                  <span class="xingyan-item-tag">{item.tag}</span>
+                  <span class="xingyan-item-date">{item.date}</span>
+                </span>
+                <b>{item.title}</b>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="xingyan-empty">{copy.xyLatestFallback}</p>
+      )}
+    </div>
+  </section>
+
+  <!-- 6. Open source + closing -->
+  <section class="closing">
+    <div class="oss">
+      <p class="kicker">{copy.ossKicker}</p>
+      <h2>{copy.ossTitle}</h2>
+      <p class="oss-body">{copy.ossBody}</p>
+      <div class="oss-actions">
+        <a class="btn btn-secondary" href={bust(getRelativeLocaleUrl(locale, 'repos'))}>{copy.ossCatalog}</a>
+        <a class="link-arrow" href="https://github.com/FindDataTechnology" target="_blank" rel="noopener noreferrer">{copy.ossGithub}</a>
+      </div>
+    </div>
+    <div class="closing-cta">
+      <p class="closing-line">{copy.closing}</p>
+      <div class="closing-actions">
+        <a class="btn btn-primary" href={bust(getRelativeLocaleUrl(locale, 'domains'))}>{copy.closingCta}</a>
+        <a class="btn btn-secondary" href={bust('/solution/')}>{copy.closingSecondary}</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<style>
+  .fd-home { max-width: 1120px; margin: 0 auto; padding: 0 20px 24px; }
+  .eyebrow, .kicker { font-family: var(--mono); color: var(--accent); letter-spacing: .08em; text-transform: uppercase; font-size: .78rem; margin: 0 0 16px; }
+  .accent { color: var(--accent); }
+  a { color: inherit; }
+
+  /* Hero */
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr); gap: 54px; align-items: center; padding: 68px 0 58px; }
+  .hero-copy h1 { font-family: var(--font-display); font-size: clamp(2.3rem, 4.4vw, 3.65rem); line-height: 1.14; letter-spacing: -.035em; margin: 0 0 22px; text-wrap: balance; }
+  .lead { color: var(--muted); font-size: 1.06rem; line-height: 1.75; max-width: 580px; margin: 0; }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 28px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 19px; border-radius: 10px; font-weight: 650; font-size: .95rem; border: 1px solid transparent; }
+  .btn:hover { text-decoration: none; }
+  .btn-primary { background: var(--accent); color: var(--accent-ink, #06201b); }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-secondary { border-color: var(--border-strong); color: var(--text); background: rgba(22, 29, 58, .45); }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .link-arrow { color: var(--accent); font-size: .92rem; font-weight: 600; }
+  .link-arrow:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .hero-stats { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; margin: 38px 0 0; padding: 22px 0 0; border-top: 1px solid var(--border); }
+  .hero-stats li { display: flex; align-items: baseline; gap: 6px; color: var(--muted); font-size: .8rem; }
+  .hero-stats b { color: var(--text); font-family: var(--font-display); font-size: 1.35rem; font-weight: 650; }
+  .registry-link { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 3px; margin-top: 14px; color: var(--muted); font-size: .74rem; line-height: 1.6; }
+  .registry-link:hover { text-decoration: none; color: var(--accent); }
+  .registry-link .live-dot { margin: 0 5px 0 0; }
+  .live-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-left: 4px; vertical-align: middle; box-shadow: 0 0 0 3px rgba(56, 225, 200, .12); }
+
+  /* Stack */
+  .stack { border: 1px solid var(--border); border-radius: 18px; background: linear-gradient(160deg, #141c3a 0%, #0f1530 65%, #101b33 100%); padding: 18px 18px 16px; box-shadow: 0 24px 60px rgba(0, 0, 0, .22); }
+  .stack-head { display: flex; flex-direction: column; gap: 5px; padding: 2px 4px 14px; }
+  .stack-title { font-family: var(--font-display); font-weight: 650; font-size: 1rem; color: var(--text); }
+  .stack-note { color: var(--muted); font-size: .8rem; }
+  .stack-rows { display: flex; flex-direction: column; gap: 8px; }
+  .stack-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: start; gap: 8px 10px; padding: 12px 12px 12px 10px; border: 1px solid rgba(74, 92, 168, .32); border-radius: 11px; background: rgba(11, 16, 32, .36); transition: border-color .18s ease, background .18s ease; }
+  .stack-row:hover { text-decoration: none; border-color: var(--accent); background: rgba(56, 225, 200, .06); }
+  .stack-no { font-family: var(--mono); color: var(--accent); font-size: .72rem; line-height: 1.5; padding-top: 2px; }
+  .stack-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .stack-name { font-weight: 650; font-size: .93rem; color: var(--text); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+  .stack-name i { font-style: normal; font-weight: 450; font-size: .73rem; color: var(--muted); }
+  .stack-desc { color: var(--muted); font-size: .76rem; line-height: 1.55; word-break: normal; overflow-wrap: break-word; }
+  .stack-metric { align-self: center; font-family: var(--mono); font-size: .72rem; color: var(--accent); padding: 2px 7px; border: 1px solid rgba(56, 225, 200, .25); border-radius: 999px; white-space: nowrap; }
+  .stack-foot { color: var(--muted); font-size: .76rem; line-height: 1.65; margin: 14px 4px 0; padding-top: 13px; border-top: 1px solid var(--border); }
+
+  /* Shared sections */
+  .section { padding: 54px 0 10px; border-top: 1px solid var(--border); }
+  .section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 28px 48px; margin-bottom: 26px; flex-wrap: wrap; }
+  .section-head > div:first-child { flex: 0 1 520px; }
+  .section-head h2, .xingyan h2, .oss h2 { font-family: var(--font-display); font-size: clamp(1.55rem, 2.4vw, 2.1rem); line-height: 1.28; letter-spacing: -.02em; margin: 0; }
+  .section-head-side { flex: 1 1 380px; max-width: 520px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+  .section-sub { color: var(--muted); font-size: .94rem; line-height: 1.7; margin: 0; max-width: 500px; }
+
+  /* Worldview */
+  .world-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .world-card { border: 1px solid var(--border); border-radius: 13px; padding: 20px 20px 22px; background: rgba(22, 29, 58, .45); }
+  .card-no { display: block; font-family: var(--mono); color: var(--accent); font-size: .74rem; margin-bottom: 14px; }
+  .world-card h3 { font-size: 1.04rem; margin: 0 0 10px; line-height: 1.45; }
+  .world-card p { color: var(--muted); font-size: .88rem; line-height: 1.72; margin: 0; }
+
+  /* Featured solutions */
+  .sol-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .sol-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: 14px; background: var(--panel); transition: border-color .18s ease, transform .18s ease; }
+  .sol-card:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-2px); }
+  .sol-cover { display: block; aspect-ratio: 16 / 9; background: #0d1329; overflow: hidden; border-bottom: 1px solid var(--border); }
+  .sol-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .sol-body { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px 16px; flex: 1; }
+  .sol-family { font-family: var(--mono); color: var(--accent); font-size: .7rem; letter-spacing: .04em; }
+  .sol-name { font-size: 1.03rem; font-weight: 650; line-height: 1.42; }
+  .sol-line { color: var(--muted); font-size: .82rem; line-height: 1.62; min-height: 2.6em; }
+  .sol-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; min-height: 24px; }
+  .sol-tags span { color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px; font-size: .68rem; }
+  .sol-foot { display: flex; flex-direction: column; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); }
+  .sol-counts { color: var(--muted); font-size: .72rem; }
+  .sol-link { color: var(--accent); font-size: .82rem; font-weight: 600; }
+
+  /* Platform pillars */
+  .platform-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .platform-card { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 13px; padding: 18px 18px 18px; background: rgba(22, 29, 58, .36); }
+  .platform-tag { color: var(--accent); font-family: var(--mono); font-size: .68rem; letter-spacing: .03em; margin-bottom: 14px; }
+  .platform-card h3 { margin: 0; font-size: 1.12rem; line-height: 1.35; }
+  .platform-en { color: var(--muted); font-family: var(--mono); font-size: .68rem; margin: 5px 0 12px; }
+  .platform-body { color: var(--muted); font-size: .83rem; line-height: 1.68; margin: 0 0 16px; flex: 1; }
+  .platform-link { color: var(--accent); font-size: .8rem; font-weight: 600; }
+
+  /* Xingyan */
+  .xingyan { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, .82fr); gap: 40px; align-items: center; margin-top: 48px; padding: 32px 30px; border: 1px solid rgba(56, 225, 200, .28); border-left: 3px solid var(--accent); border-radius: 16px; background: linear-gradient(115deg, rgba(20, 38, 58, .82), rgba(17, 23, 48, .6)); }
+  .xingyan-lead { color: var(--text); font-size: 1.04rem; line-height: 1.65; margin: 14px 0 8px; }
+  .xingyan-body { color: var(--muted); font-size: .88rem; line-height: 1.75; margin: 0; max-width: 590px; }
+  .xingyan-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 20px; }
+  .xingyan-latest-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 10px; padding: 0 2px; font-family: var(--mono); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  .xingyan-latest-head em { font-style: normal; color: var(--muted); letter-spacing: 0; text-transform: none; font-size: .68rem; }
+  .xingyan-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .xingyan-list li { display: block; padding: 0; border: 0; background: none; }
+  .xingyan-item { display: flex; flex-direction: column; gap: 5px; padding: 12px 14px; border: 1px solid rgba(74, 92, 168, .36); border-radius: 10px; background: rgba(11, 16, 32, .34); color: var(--text); }
+  .xingyan-item:hover { border-color: var(--accent); text-decoration: none; }
+  .xingyan-item-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-family: var(--mono); font-size: .68rem; color: var(--muted); }
+  .xingyan-item-tag { color: var(--accent); }
+  .xingyan-item b { font-size: .86rem; color: var(--text); font-weight: 650; line-height: 1.45; }
+  .xingyan-empty { color: var(--muted); font-size: .82rem; margin: 0; }
+
+  /* Closing */
+  .closing { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 44px; align-items: end; margin-top: 50px; padding: 34px 0 18px; border-top: 1px solid var(--border); }
+  .oss-body { color: var(--muted); font-size: .88rem; line-height: 1.72; max-width: 460px; margin: 12px 0 16px; }
+  .oss-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+  .closing-cta { padding: 22px 24px; border: 1px solid var(--border); border-radius: 14px; background: rgba(22, 29, 58, .42); }
+  .closing-line { font-family: var(--font-display); font-size: 1.12rem; line-height: 1.6; margin: 0 0 16px; color: var(--text); }
+  .closing-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  @media (max-width: 960px) {
+    .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 34px; padding-top: 44px; }
+    .hero-copy h1 { font-size: clamp(2.4rem, 5.8vw, 3.3rem); }
+    .stack { max-width: 620px; }
+    .platform-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .xingyan { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+    .closing { grid-template-columns: minmax(0, 1fr); gap: 26px; align-items: start; }
+  }
+  @media (max-width: 720px) {
+    .fd-home { padding-left: 16px; padding-right: 16px; }
+    .hero-copy h1 { font-size: clamp(2.1rem, 9.4vw, 3rem); }
+    .world-grid, .sol-grid { grid-template-columns: minmax(0, 1fr); }
+    .section { padding-top: 40px; }
+    .xingyan { padding: 24px 20px; margin-top: 34px; }
+    .stack { padding: 14px; }
+    .stack-row { padding: 10px; }
+  }
+  @media (max-width: 480px) {
+    .platform-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

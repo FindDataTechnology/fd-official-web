@@ -133,6 +133,35 @@ const ghPath =
         <a class="mps" href="https://beian.mps.gov.cn/#/query/webSearch?code=44030002016558" target="_blank" rel="noopener noreferrer">粤公网安备44030002016558号</a>
       </div>
     </footer>
+    {/* Live Ability count: the versioned registry on FACET is the source of truth,
+        proxied same-origin as /facet-api/* so the static site never shows a stale
+        hand-written or build-time count. Falls back to the build-time snapshot if
+        the registry is unreachable. */}
+    <script is:inline>
+      (function () {
+        async function refreshAbilities() {
+          try {
+            var res = await fetch('/facet-api/abilities', { cache: 'no-store' });
+            if (!res.ok) return;
+            var data = await res.json();
+            var list = Array.isArray(data.abilities) ? data.abilities : [];
+            var count = typeof data.count === 'number' ? data.count : list.length;
+            document.querySelectorAll('[data-live-ability-total]').forEach(function (el) {
+              el.textContent = String(count);
+            });
+            document.querySelectorAll('[data-live-ability-names]').forEach(function (el) {
+              el.textContent = list.map(function (a) { return a.name || a.id; }).join(' · ');
+            });
+            window.__fdAbilities = data;
+          } catch (_) {}
+        }
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', refreshAbilities);
+        } else {
+          refreshAbilities();
+        }
+      })();
+    </script>
     {/* 跨线副驾（spread-line-copilot 3.x）：一行 loader，宿主不写任何 postMessage 协议。
         loader 自己解析 official 线的绑定并在未绑定/已暂停时**不注入**（页面不留死卡）。
         来源白名单在万星侧配置；本页域名必须在其内，匿名凭据才会被铸发。

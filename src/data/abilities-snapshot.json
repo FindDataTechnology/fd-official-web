@@ -1,0 +1,98 @@
+{
+  "schema": "ability-catalog/2",
+  "syncedAt": "2026-12-29T16:46:44.899Z",
+  "count": 13,
+  "abilities": [
+    {
+      "id": "civil-litigation",
+      "name": "民事诉讼九步",
+      "domain": "serious-text",
+      "stableVersion": "1.0.0",
+      "updatedAt": "2026-12-29T13:54:54.654Z"
+    },
+    {
+      "id": "commercial-analysis-company",
+      "name": "商业分析 · 公司基本面与估值",
+      "domain": "commercial-analysis",
+      "stableVersion": "1.0.0",
+      "updatedAt": "2026-12-29T01:46:58.756Z"
+    },
+    {
+      "id": "commercial-analysis-pilot",
+      "name": "商业分析 · 试点整包",
+      "domain": "commercial-analysis",
+      "stableVersion": "0.1.0",
+      "updatedAt": "2026-12-29T01:46:58.737Z"
+    },
+    {
+      "id": "commercial-analysis-research",
+      "name": "商业分析 · 行业与宏观研究",
+      "domain": "commercial-analysis",
+      "stableVersion": "1.0.0",
+      "updatedAt": "2026-12-29T01:46:58.752Z"
+    },
+    {
+      "id": "commercial-analysis-store",
+      "name": "商业分析 · 单店经营与商业计划",
+      "domain": "commercial-analysis",
+      "stableVersion": "1.0.0",
+      "updatedAt": "2026-12-29T01:46:58.760Z"
+    },
+    {
+      "id": "contract-review",
+      "name": "合同审查",
+      "domain": "serious-text",
+      "stableVersion": "1.0.0",
+      "updatedAt": "2026-12-29T13:54:54.639Z"
+    },
+    {
+      "id": "criminal-defense",
+      "name": "刑事辩护",
+      "domain": "serious-text",
+      "stableVersion": "1.0.0",
+      "updatedAt": "2026-12-29T13:54:54.664Z"
+    },
+    {
+      "id": "labor-compensation",
+      "name": "劳动争议与赔偿计算",
+      "domain": "serious-text",
+      "stableVersion": "1.0.0",
+      "updatedAt": "2026-12-29T13:54:54.677Z"
+    },
+    {
+      "id": "legal-research",
+      "name": "法律检索与效力核查",
+      "domain": "serious-text",
+      "stableVersion": "1.0.0",
+      "updatedAt": "2026-12-29T13:54:54.617Z"
+    },
+    {
+      "id": "legal-selfhelp",
+      "name": "法律自助",
+      "domain": "serious-text",
+      "stableVersion": "1.0.0",
+      "updatedAt": "2026-12-29T13:54:54.712Z"
+    },
+    {
+      "id": "litigation-docs",
+      "name": "诉讼文书与证据整理",
+      "domain": "serious-text",
+      "stableVersion": "1.0.0",
+      "updatedAt": "2026-12-29T13:54:54.695Z"
+    },
+    {
+      "id": "local-ops-smoke",
+      "name": "本地运维冒烟",
+      "domain": "local-ops",
+      "stableVersion": "1.0.1",
+      "updatedAt": "2026-12-29T06:06:33.291Z"
+    },
+    {
+      "id": "policy-interpretation",
+      "name": "政策与政治主体解读",
+      "domain": "serious-text",
+      "stableVersion": "1.0.0",
+      "updatedAt": "2026-12-29T13:54:54.705Z"
+    }
+  ]
+}

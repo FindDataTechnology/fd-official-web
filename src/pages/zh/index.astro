@@ -1,102 +1,12 @@
 ---
 import Layout from '../../components/Layout.astro';
-import { t } from '../../i18n';
-import { getRelativeLocaleUrl } from 'astro:i18n';
-import { getCollection } from 'astro:content';
-// 首页数字与 /indicators、/repos 同源（content-integrity：不手写）。
-import indicatorData from '../../data/indicators.json';
-import reposJson from '../../data/repos.json';
+import HomePage from '../../components/HomePage.astro';
 
 const locale = 'zh';
-const title = '寻数科技 FindData Technology — ' + t(locale, 'hero.title');
-const phases = (await getCollection('roadmap')).sort((a, b) => a.data.order - b.data.order);
-const raw = indicatorData as { active_concepts?: number | null; tools_count?: number | null };
-const statConcepts = raw.active_concepts ?? null;
-const statTools = raw.tools_count ?? null;
-const statRepos = (reposJson as { repos: unknown[] }).repos.length;
-const fmt = (n: number) => n.toLocaleString(locale);
-const pillars = [
-  { key: 'yizuo', href: getRelativeLocaleUrl(locale, 'products/base'), external: false },
-  { key: 'facet', href: getRelativeLocaleUrl(locale, 'products/facet'), external: false },
-  { key: 'tide', href: 'https://github.com/FindDataTechnology/facet-tide', external: true },
-  { key: 'wanxing', href: getRelativeLocaleUrl(locale, 'products/constellation'), external: false },
-  { key: 'solutions', href: getRelativeLocaleUrl(locale, 'domains'), external: false },
-];
+const title = '寻数科技 FindData Technology — 让每个组织拥有自己的智能体体系';
+const description = '寻数提供从 Harness 底座、Multi-Harness 协同到 Agent 云端运行的基础设施，以及交易、数据、ERP、法律、教育等领域的 AI-native 解决方案。';
 ---
 
-<Layout locale={locale} title={title} description={t(locale, 'hero.sub')}>
-  <section class="hero">
-    <h1>{t(locale, 'hero.title')}</h1>
-    <p class="sub">{t(locale, 'hero.sub')}</p>
-    <div class="cta">
-      <a class="primary" href={getRelativeLocaleUrl(locale, 'products')}>{t(locale, 'cta.products')}</a>
-      <a class="secondary" href={getRelativeLocaleUrl(locale, 'domains')}>{t(locale, 'cta.domains')}</a>
-    </div>
-    <p class="statline">
-      {
-        [
-          statConcepts != null && `${fmt(statConcepts)} ${t(locale, 'stat.concepts')}`,
-          statTools != null && `${fmt(statTools)} ${t(locale, 'stat.tools')}`,
-          `${fmt(statRepos)} ${t(locale, 'stat.repos')}`,
-        ]
-          .filter(Boolean)
-          .join(' · ')
-      }
-    </p>
-  </section>
-  <section class="lines-strip">
-    <h2>{t(locale, 'home.lines.title')}</h2>
-    <p class="sub">{t(locale, 'home.lines.sub')}</p>
-    <p class="ladder-rail-label">{t(locale, 'apps.ladder.brand')}</p>
-    <ul class="grid ladder-rail pillars-grid">
-      {
-        pillars.map((p) => (
-          <li class="card">
-            <a class="card-main" href={p.href} {...(p.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
-              <span class="rung-top">
-                <span class="rung-numeral pillar-tag">{t(locale, `pillar.${p.key}.tag`)}</span>
-              </span>
-              <span class="name lines-name">{t(locale, `pillar.${p.key}.name`)}</span>
-              <span class="why">{t(locale, `pillar.${p.key}.why`)}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
-  <section class="mission">
-    <p class="mission-label">{t(locale, 'mission.label')}</p>
-    <p class="mission-body">{t(locale, 'mission.body')}</p>
-  </section>
-  <section class="research">
-    <h2>{t(locale, 'home.research.title')}</h2>
-    <p>{t(locale, 'home.research.finetune')}</p>
-  </section>
-  <section class="roadmap-strip">
-    <h2><a href={getRelativeLocaleUrl(locale, 'roadmap')}>{t(locale, 'roadmap.strip.title')}</a></h2>
-    <ol>
-      {
-        phases.map((p) => (
-          <li class={p.data.status}>
-            <b>
-              {p.data.name} <em>{p.data.pinyin}</em>
-            </b>
-            <span class="period">{p.data.period_zh}</span>
-            <span class={`phase-status ${p.data.status}`}>{t(locale, `roadmap.status.${p.data.status}`)}</span>
-          </li>
-        ))
-      }
-    </ol>
-  </section>
-  <section class="opensource">
-    <h2>{t(locale, 'oss.title')}</h2>
-    <p class="oss-addr">
-      <a href="https://github.com/FindDataTechnology" target="_blank" rel="noopener noreferrer">{t(locale, 'oss.addr')}</a>
-      <span class="oss-count">{fmt(statRepos)} {t(locale, 'stat.repos')}</span>
-    </p>
-    <div class="oss-links">
-      <a class="button button-secondary" href={getRelativeLocaleUrl(locale, 'repos')}>{t(locale, 'oss.catalog')}</a>
-      <a class="button button-secondary" href="https://github.com/FindDataTechnology" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-    </div>
-  </section>
+<Layout locale={locale} title={title} description={description}>
+  <HomePage locale={locale} />
 </Layout>

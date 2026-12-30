@@ -1,14 +1,17 @@
 ---
 // Solution overview — the public entry to FindData's solution portfolio.
 // Renders from the single source src/data/solution-catalog.json (solution-catalog/1):
-// 17 solutions × 8 business families × 33 Abilities × 16 capability domains.
+// 17 solutions × 8 business families × 16 capability domains; the live published
+// Ability count is read at runtime from FACET's versioned registry.
 import Layout from '../components/Layout.astro';
 import solutionCatalog from '../data/solution-catalog.json';
+import abilitiesSnapshot from '../data/abilities-snapshot.json';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { bust } from '../lib/cacheBust';
 
 const catalog: any = solutionCatalog;
 const summary = catalog.summary ?? {};
+const publishedAbilities = (abilitiesSnapshot as { count?: number }).count ?? 0;
 const families: any[] = catalog.families ?? [];
 const solutions: any[] = catalog.solutions ?? [];
 const architecture: any[] = catalog.architecture ?? [];
@@ -18,7 +21,7 @@ const familySolutions = families.map((f) => ({
   items: solutions.filter((s) => s.family === f.id),
 })).filter((f) => f.items.length);
 const title = '解决方案总览 — FindData Technology';
-const description = '寻数（FindData）让个人和组织从现在开始构建自己的多智能体协同体系。17 个领域解决方案、8 大业务族、33 个 Ability、16 个能力域，统一在千面 FACET 与壹座 Base 之上交付。';
+const description = '寻数（FindData）让每个组织拥有自己的智能体体系。17 个领域解决方案、8 大业务族、16 个能力域，统一在千面 FACET 与壹座 Base 之上交付；已发布 Ability 以千面实时注册表为准。';
 const canonical = 'https://www.finddatatech.cloud/solution/';
 
 const pillars = [
@@ -34,8 +37,8 @@ const pillars = [
     id: 'facet',
     name: '千面 FACET',
     en: 'Solution layer',
-    role: '领域解决方案与 Ability',
-    text: '17 个领域方案、16 个能力域、33 个 Ability 的统一目录；每个方案都能在千面里按能力域拆开看、直接试。',
+    role: '领域解决方案与能力目录',
+    text: '17 个领域方案、16 个能力域的统一目录；每个方案都能在千面里按能力域拆开看、直接试。',
     href: 'https://facet.finddatatech.cloud/#/domains',
   },
   {
@@ -48,7 +51,7 @@ const pillars = [
   },
   {
     id: 'tide',
-    name: 'Tide',
+    name: '潮汐 Tide',
     en: 'Coding flagship',
     role: '重新定义编程',
     text: '跑在千面之上的 Coding 旗舰：以 Multi-Harness × BDD 的新方法论，用智能体体系稳定交付高质量软件。',
@@ -63,47 +66,46 @@ const governance = ['证据', '权限', '安全', '观测', '边界'];
   <div class="sol-page" data-solution-catalog-schema={catalog.schema}>
     <section class="sol-hero">
       <p class="sol-eyebrow">FINDATA · SOLUTION OVERVIEW</p>
-      <h1>让个人和组织从现在开始<br />构建自己的多智能体协同体系。</h1>
+      <h1>让每个组织<br />拥有自己的智能体体系。</h1>
       <p class="sol-hero-sub">
-        我们相信下一代软件不是让人去操作的工具，而是人拥有的一套智能体体系。寻数为此打造了壹座 Base、千面 FACET、万星 Constellation 与 Tide，提供从单 Agent 到 Multi-Harness 协同的完整基础设施。
+        这里是寻数全部领域方案的总目录：{summary.solutions ?? solutions.length} 个 AI-native 方案，按 {summary.families ?? families.length} 大业务族组织。每个方案都给出问题、做法、五层结构、能力域与领域能力清单、Packs、可核对证据与入口；领域能力项与千面实时注册表中的已发布 Ability 分开统计，不把规划写成已交付。
       </p>
       <div class="sol-hero-cta">
         <a class="sol-btn sol-btn-primary" href="#catalog">浏览 {summary.solutions ?? solutions.length} 个领域方案 ↓</a>
-        <a class="sol-btn" href="https://facet.finddatatech.cloud/#/abilities" target="_blank" rel="noopener noreferrer">在千面查看 {summary.abilities ?? 0} 个 Ability ↗</a>
+        <a class="sol-btn" href="https://facet.finddatatech.cloud/#/abilities" target="_blank" rel="noopener noreferrer">千面实时注册表：<span data-live-ability-total>{publishedAbilities}</span> 个已发布 Ability ↗</a>
         <a class="sol-btn sol-btn-quiet" href="/solution/report/">旧版方案长文 →</a>
       </div>
       <dl class="sol-stats">
         <div><dt>{summary.solutions ?? solutions.length}</dt><dd>领域解决方案</dd></div>
         <div><dt>{summary.families ?? families.length}</dt><dd>大业务族</dd></div>
-        <div><dt>{summary.abilities ?? 0}</dt><dd>已登记 Ability</dd></div>
         <div><dt>{summary.capabilityDomains ?? 0}</dt><dd>能力域</dd></div>
-        <div><dt>{summary.solutionsWithAbilities ?? 0}</dt><dd>已有 Ability 的方案</dd></div>
+        <div><dt data-live-ability-total>{publishedAbilities}</dt><dd>已发布 Ability（实时）</dd></div>
       </dl>
     </section>
 
-    <section class="sol-section sol-philosophy">
+    <section class="sol-section sol-reading">
       <div class="sol-section-head">
         <div>
-          <p class="sol-kicker">HOW WE SEE THE WORLD</p>
-          <h2>我们怎么看待下一代软件</h2>
+          <p class="sol-kicker">HOW TO READ</p>
+          <h2>三分钟看懂一个领域方案</h2>
         </div>
-        <p class="sol-section-sub">不是再做一个更聪明的聊天框，而是让每个人都拥有一支可组合、可验证、可长期演进的智能体队伍。</p>
+        <p class="sol-section-sub">每个方案都从同一个入口进入：先判断问题是否与你有关，再看它怎么分层、怎么交付，最后核对证据和边界。</p>
       </div>
-      <div class="sol-philosophy-grid">
+      <div class="sol-reading-grid">
         <article>
           <span class="sol-num">01</span>
-          <h3>软件的重心从“操作”转向“委托”</h3>
-          <p>下一代软件的核心不是页面和按钮，而是你拥有哪些智能体、它们能调用哪些能力、以什么约束协作，以及结果如何被验证。</p>
+          <h3>先看问题与适用对象</h3>
+          <p>先用一句话说明它解决什么业务问题、适合谁、不承诺什么。问题不匹配时，不必继续往下读。</p>
         </article>
         <article>
           <span class="sol-num">02</span>
-          <h3>未来主要做工作的是智能体体系</h3>
-          <p>能不能以高质量、高稳定性、低成本构建一套有效的智能体体系，并持续给客户或其他 AI 提供服务，会成为个人与企业长期竞争力的分水岭。</p>
+          <h3>再看分层与能力口径</h3>
+          <p>用统一的五层结构拆开入口、交互面、能力域、执行底座与基础设施；领域能力清单与已发布的版本化 Ability 分开看。</p>
         </article>
         <article>
           <span class="sol-num">03</span>
-          <h3>Tide 重新定义“怎么编程”</h3>
-          <p>在 Tide 里，编程不是一个人逐行写代码，而是用 Multi-Harness × BDD 把意图变成可执行、可审查、可交付的智能体协作过程。</p>
+          <h3>最后核对证据与入口</h3>
+          <p>每个方案都附可核对证据、可用入口、开源仓库与明确边界；先现场试，再决定要不要进入搭建。</p>
         </article>
       </div>
     </section>
@@ -163,7 +165,7 @@ const governance = ['证据', '权限', '安全', '观测', '边界'];
           <p class="sol-kicker">SOLUTION CATALOG</p>
           <h2>按业务问题浏览领域方案</h2>
         </div>
-        <p class="sol-section-sub">每个方案都列出已登记的 Ability、能力域、Packs 与可核对证据；点进去看完整分层结构与现场试。</p>
+        <p class="sol-section-sub">每个方案都列出领域能力清单、能力域、Packs 与可核对证据；已发布的版本化 Ability 以千面实时注册表为准。点进去看完整分层结构与现场试。</p>
       </div>
 
       <div class="sol-catalog-bar">
@@ -175,7 +177,7 @@ const governance = ['证据', '权限', '安全', '观测', '边界'];
         </div>
         <label class="sol-search">
           <span class="sr-only">搜索方案</span>
-          <input type="search" id="sol-search-input" placeholder="搜索方案、能力域或 Ability…" autocomplete="off" />
+          <input type="search" id="sol-search-input" placeholder="搜索方案、能力域或能力项…" autocomplete="off" />
         </label>
       </div>
 
@@ -203,7 +205,7 @@ const governance = ['证据', '权限', '安全', '观测', '边界'];
                     <h4>{s.names?.zh}</h4>
                     <p class="sol-card-line">{s.oneLiner?.zh}</p>
                     <div class="sol-card-counts">
-                      {(counts.abilities ?? 0) > 0 ? <span><b>{counts.abilities}</b> Ability</span> : null}
+                      {(counts.abilities ?? 0) > 0 ? <span><b>{counts.abilities}</b> 领域能力项</span> : null}
                       {(counts.capabilities ?? 0) > 0 ? <span><b>{counts.capabilities}</b> 能力域</span> : null}
                       {(counts.packs ?? 0) > 0 ? <span><b>{counts.packs}</b> Packs</span> : null}
                       {(counts.evidence ?? 0) > 0 ? <span><b>{counts.evidence}</b> 证据</span> : null}
@@ -211,7 +213,7 @@ const governance = ['证据', '权限', '安全', '观测', '边界'];
                     </div>
                     <div class="sol-card-tags">
                       {(s.capabilities ?? []).slice(0, 3).map((c: any) => <span>{c.label?.zh}</span>)}
-                      {(s.abilities ?? []).length > 0 ? <span class="sol-card-ability-tag">{(s.abilities ?? []).length} 个 Ability</span> : <span class="sol-card-gap">Ability 待登记</span>}
+                      {(s.abilities ?? []).length > 0 ? <span class="sol-card-ability-tag">{(s.abilities ?? []).length} 项领域能力项</span> : <span class="sol-card-gap">能力清单规划中</span>}
                     </div>
                     <span class="sol-card-cta">阅读方案介绍 Landing Page →</span>
                   </a>
@@ -224,7 +226,7 @@ const governance = ['证据', '权限', '安全', '观测', '边界'];
       <p class="sol-empty" id="sol-empty" hidden>没有匹配的方案，换个关键词试试。</p>
       <div class="sol-catalog-foot">
         <a href="https://facet.finddatatech.cloud/#/domains" target="_blank" rel="noopener noreferrer">在千面看全部方案与能力域 ↗</a>
-        <a href="https://facet.finddatatech.cloud/#/abilities" target="_blank" rel="noopener noreferrer">在千面按 Ability 浏览 ↗</a>
+        <a href="https://facet.finddatatech.cloud/#/abilities" target="_blank" rel="noopener noreferrer">在千面按已发布 Ability 浏览 ↗</a>
         <a href="/solution-catalog.json" target="_blank" rel="noopener">读取 solution-catalog.json（单一真源）↗</a>
       </div>
     </section>
@@ -305,7 +307,7 @@ const governance = ['证据', '权限', '安全', '观测', '边界'];
   .sol-btn-primary:hover { filter: brightness(1.05); }
   .sol-btn-quiet { border-color: transparent; color: var(--muted); font-weight: 400; }
   .sol-btn-quiet:hover { color: var(--accent); border-color: transparent; }
-  .sol-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; margin: 34px 0 0; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--border); }
+  .sol-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin: 34px 0 0; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--border); }
   .sol-stats div { background: var(--panel); padding: 14px 16px; }
   .sol-stats dt { font-family: var(--mono); font-size: 1.65rem; line-height: 1; color: var(--text); letter-spacing: -0.04em; }
   .sol-stats dd { margin: 7px 0 0; color: var(--muted); font-size: 0.76rem; }
@@ -315,11 +317,11 @@ const governance = ['证据', '权限', '安全', '观测', '边界'];
   .sol-section-head h2 { margin: 8px 0 0; font-family: var(--font-display); font-size: clamp(1.55rem, 2.8vw, 2.15rem); line-height: 1.18; letter-spacing: -0.035em; }
   .sol-section-sub { margin: 0; max-width: 44ch; color: var(--muted); font-size: 0.9rem; line-height: 1.7; }
 
-  .sol-philosophy-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-  .sol-philosophy-grid article { border: 1px solid var(--border); border-radius: 14px; padding: 20px 20px 22px; background: var(--panel); }
+  .sol-reading-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .sol-reading-grid article { border: 1px solid var(--border); border-radius: 14px; padding: 20px 20px 22px; background: var(--panel); }
   .sol-num { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); }
-  .sol-philosophy-grid h3 { margin: 18px 0 9px; font-size: 1.02rem; line-height: 1.35; }
-  .sol-philosophy-grid p { margin: 0; color: var(--muted); font-size: 0.88rem; line-height: 1.75; }
+  .sol-reading-grid h3 { margin: 18px 0 9px; font-size: 1.02rem; line-height: 1.35; }
+  .sol-reading-grid p { margin: 0; color: var(--muted); font-size: 0.88rem; line-height: 1.75; }
 
   .sol-stack { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   .sol-layer { display: flex; gap: 18px; align-items: flex-start; border: 1px solid var(--border); border-radius: 13px; padding: 15px 18px; background: var(--panel); }
@@ -389,7 +391,7 @@ const governance = ['证据', '权限', '安全', '观测', '边界'];
 
   @media (max-width: 900px) {
     .sol-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .sol-philosophy-grid { grid-template-columns: 1fr; }
+    .sol-reading-grid { grid-template-columns: 1fr; }
     .sol-pillar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .sol-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .sol-layer:nth-child(n) { margin-left: 0; }

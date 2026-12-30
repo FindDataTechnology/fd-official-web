@@ -34,6 +34,16 @@ const abilities = solution.abilities ?? [];
 const evidence = solution.evidence ?? [];
 const entries = solution.entries ?? [];
 const counts = solution.counts ?? {};
+const abilityCount = counts.abilities ?? abilities.length;
+const capabilityCount = counts.capabilities ?? capabilities.length;
+const abilitySummary = abilityCount > 0
+  ? `${abilityCount} 项领域能力 · ${capabilityCount} 个能力域`
+  : capabilityCount > 0
+    ? `领域能力清单整理中 · ${capabilityCount} 个能力域`
+    : '领域能力清单整理中';
+const emptyAbilityCopy = capabilityCount > 0
+  ? '该方案的领域能力清单正在整理；当前可先按能力域与入口了解和使用。已发布的版本化 Ability 以千面实时注册表为准。'
+  : '该方案的领域能力清单正在整理；当前可先通过可用入口了解和使用。已发布的版本化 Ability 以千面实时注册表为准。';
 const familyName = zh(family.name);
 const statusLabel = solution.status === 'available' ? '公开可用' : solution.status === 'internal' ? '内部 / 接入中' : solution.status ?? '接入中';
 const primaryHref = `https://facet.finddatatech.cloud/#/domains/${encodeURIComponent(solution.id)}`;
@@ -72,9 +82,9 @@ const statusClass = solution.status === 'available' ? 'lp-status-ok' : 'lp-statu
           <figcaption><span>FINDATA</span><span>千面 FACET · SOLUTION COVER</span></figcaption>
         </figure>
       </div>
-      <dl class="lp-stats" data-testid="lp-stats">
-        <div><dt>{counts.abilities ?? abilities.length}</dt><dd>已登记 Ability</dd></div>
-        <div><dt>{counts.capabilities ?? capabilities.length}</dt><dd>能力域</dd></div>
+      <dl class="lp-stats" data-testid="lp-stats" data-ability-count={abilityCount} data-capability-count={capabilityCount}>
+        <div><dt>{abilityCount > 0 ? abilityCount : '—'}</dt><dd>{abilityCount > 0 ? '领域能力项' : '能力清单整理中'}</dd></div>
+        <div><dt>{capabilityCount > 0 ? capabilityCount : '—'}</dt><dd>{capabilityCount > 0 ? '能力域' : '能力域整理中'}</dd></div>
         <div><dt>{counts.packs ?? 0}</dt><dd>Packs</dd></div>
         <div><dt>{counts.evidence ?? evidence.length}</dt><dd>可核对证据</dd></div>
         <div><dt>{counts.repos ?? solution.related?.repos?.length ?? 0}</dt><dd>开源仓库</dd></div>
@@ -141,8 +151,8 @@ const statusClass = solution.status === 'available' ? 'lp-status-ok' : 'lp-statu
 
     <section class="lp-section" data-lp-section="abilities">
       <div class="lp-head">
-        <div><p class="lp-kicker">CAPABILITY &amp; ABILITY</p><h2>能力域与 Ability</h2></div>
-        <p class="lp-head-sub">{abilities.length} 个 Ability · {capabilities.length} 个能力域。可在千面按领域与能力筛选。</p>
+        <div><p class="lp-kicker">CAPABILITY MAP</p><h2>能力域与领域能力清单</h2></div>
+        <p class="lp-head-sub">{abilitySummary}。已发布的版本化 Ability 以千面实时注册表为准。</p>
       </div>
       {capabilities.length ? (
         <div class="lp-cap-grid">
@@ -174,10 +184,10 @@ const statusClass = solution.status === 'available' ? 'lp-status-ok' : 'lp-statu
           ))}
         </ul>
       ) : (
-        <p class="lp-empty" data-testid="lp-empty-abilities">该方案尚未在统一 Ability 目录中登记独立 Ability；当前通过能力域与入口交付。可前往千面查看已登记的全部 Ability。</p>
+        <p class="lp-empty" data-testid="lp-empty-abilities">{emptyAbilityCopy}</p>
       )}
       <p class="lp-inline-links">
-        <a href="https://facet.finddatatech.cloud/#/abilities" target="_blank" rel="noopener noreferrer" data-lp-link>在千面打开 Ability 目录 ↗</a>
+        <a href="https://facet.finddatatech.cloud/#/abilities" target="_blank" rel="noopener noreferrer" data-lp-link>在千面查看实时已发布 Ability ↗</a>
         <a href={detailHref}>查看完整能力清单 →</a>
       </p>
     </section>
@@ -218,7 +228,7 @@ const statusClass = solution.status === 'available' ? 'lp-status-ok' : 'lp-statu
     <section class="lp-closing" data-lp-section="cta">
       <p class="lp-kicker">START HERE</p>
       <h2>先试这条方案，<br />再开始搭建你自己的智能体体系。</h2>
-      <p class="lp-closing-sub">寻数提供壹座 Base、千面 FACET、万星 Constellation 与 Tide：从单 Agent Harness 到多智能体协同，把方法论、基础设施与领域方案一次交到你手里。</p>
+      <p class="lp-closing-sub">寻数提供壹座 Base、千面 FACET、万星 Constellation 与潮汐 Tide：从单 Agent Harness 到多智能体协同，把方法论、基础设施与领域方案一次交到你手里。</p>
       <div class="lp-cta">
         <a class="lp-btn lp-btn-primary" href={primaryHref} target="_blank" rel="noopener noreferrer" data-lp-link>在千面打开现场试 ↗</a>
         <a class="lp-btn" href={bust('/solution/#catalog')}>查看其他领域方案</a>
