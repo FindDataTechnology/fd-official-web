@@ -8,6 +8,7 @@
 // Falls back gracefully (last-good snapshot, no README rewrite) if the API is
 // unreachable: a failed build never blanks the committed fallback data.
 import { mkdir, writeFile, rm, access } from 'node:fs/promises';
+import { normalizePublicNames } from './public-names.mjs';
 
 const ORG = 'FindDataTechnology';
 const FEATURED = ['fd-open-data-mcp', 'fd-open-data-protocol'];
@@ -69,7 +70,7 @@ try {
   for (const r of list) {
     const repo = {
       name: r.name,
-      description: r.description,
+      description: normalizePublicNames(r.description ?? ''),
       language: r.language,
       stars: r.stargazers_count,
       updated: String(r.updated_at ?? '').slice(0, 10),
@@ -80,13 +81,14 @@ try {
       const rc = await fetchJson(`https://api.github.com/repos/${ORG}/${r.name}/readme`);
       const md = Buffer.from(rc.content, 'base64').toString('utf8');
       const branch = r.default_branch || 'main';
-      const body = absolutize(md, r.name, branch);
+      const body = normalizePublicNames(absolutize(md, r.name, branch));
+      const description = normalizePublicNames(r.description ?? '');
       const fm = [
         '---',
         `title: ${JSON.stringify(r.name)}`,
         `repo: ${JSON.stringify(r.name)}`,
         `url: ${JSON.stringify(r.html_url)}`,
-        `description: ${JSON.stringify(r.description ?? '')}`,
+        `description: ${JSON.stringify(description)}`,
         `language: ${JSON.stringify(r.language ?? '')}`,
         `stars: ${r.stargazers_count ?? 0}`,
         `updated: ${JSON.stringify(repo.updated)}`,

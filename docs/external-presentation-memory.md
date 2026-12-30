@@ -9,7 +9,7 @@
 
 - 管理方式：对外展示长期迭代由 **FACET Goal Loop** 管理，goal id `external-presentation-long-term-v1`，space `external-presentation`；契约源文件 `docs/external-presentation-goal.json`。
 - **本地优先 + 人工上线门**：先在 `fd-official-web-extpres` 本地迭代、验证、截图；未经用户明确确认，不 push、不部署、不发布，不自动改远端。
-- 当前工作分支：`feat/external-presentation-20261229`；工作目录 `/Users/chengsishi/finddata/fd-official-web-extpres`；本地预览 `http://127.0.0.1:8767/`（服务 `dist/client`）。
+- 当前工作分支（宣传主线）：`feat/promotion-mainline-20261230`；旧分支 `feat/external-presentation-20261229` 保留作历史；工作目录 `/Users/chengsishi/finddata/fd-official-web-extpres`；本地预览 `http://127.0.0.1:8767/`（服务 `dist/client`）。
 - 命名口径：寻数 → FACET → 潮汐 Tide（英文 Tide；企业级 Multi-Harness × BDD Coding 解决方案，不是 FACET 全部）；千面 FACET、壹座 Base、万星 Constellation；对外分享统一“星研 / 星研院 / 寻数星研”。
 - 中文对外内容不使用繁体字，不使用退役旧名（机器校验列表见 `scripts/check-external-presentation.mjs` 的 retired names，不在正文重复列举旧名）。
 - 静态 `solution-catalog.json` 的领域能力清单与千面实时已发布版本化 Ability 是两套口径，不混为同一个统计。
@@ -34,6 +34,14 @@
   - 生产源文件：`fd-infra-deploy/edge/Caddyfile` 的 www 站点块新增 `handle /facet-api/*`（`uri replace /facet-api/ /api/`，只放 GET/HEAD `/api/abilities`，上游 `127.0.0.1:3001`）；`deploy/nginx/www.finddatatech.cloud` 同步精确 location。两处均未 apply 到生产。
 - 本地验证（第 2 轮）：`npx astro build` + `npm run presentation:check` 通过；8767 预览 + Playwright 验证 `window.__fdAbilities.count=13`；用 www 站点 Caddy 块本地起 8770 实测 GET/HEAD 200、POST 405、`/facet-api/other` 403、页面实时计数 13；上游失败时保留快照 13。
 - 已声明目标可在本地验证：`node facet/cli/facet.js goal show --goal external-presentation-long-term-v1 --json`；HTTP `curl -s http://127.0.0.1:3155/api/goal/loops`；Work Narrative id `goal:external-presentation-long-term-v1`。
+
+### 2026-12-30 宣传主线本地集成（未 push / 未部署）
+
+- 从最新 `origin/main`（`c8c31fd`，含 Tide 落地页与双语 README 刷新）新建 `feat/promotion-mainline-20261230`，合入旧 `feat/external-presentation-20261229` 与 Tide 工作流 `ext-presentation-v1` 已在本地 bare 仓集成完毕的 4 个包：星研术语清理、跨面门禁、运行时视觉巡检（38/38 通过）、17 个方案宣传口径与 22 条星研导读。
+- 新增 `scripts/public-names.mjs` 并在 `scripts/fetch-repos.mjs` 构建期归一化 GitHub README 中残留的退役旧名（谦面→千面、萬星→万星），修复展示门禁 39 处命中；新增 `scripts/test-public-names.mjs`。
+- 新增总纲 `docs/promotion-mainline.md`（对外宣传主线 v0.1，统一官网 / GitHub / 视频 / 宣传物料 / 星研口径）。
+- 本地验证：`bash scripts/tide-verify.sh` exit 0；展示门禁输出 17 个方案 LP · 33 项领域能力 · 16 个能力域 · 方案宣传口径 17 个 · 星研导读 22 条 · 旧名/繁体检查 0 处命中；`presentation:gate-test` 11/11 通过。
+- GitHub 组织主页更新另在本地仓 `/Users/chengsishi/finddata/fd-github-org-profile` 的 `feat/promotion-mainline-20261230` 分支（补星研模块、统一“潮汐 · Tide”命名），未 push；仓库 metadata 更新待确认。
 
 ## 3. 证据索引与真实验证输出
 
