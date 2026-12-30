@@ -1,6 +1,6 @@
-# 下一支视频 · 深度教程 EP01 方案 v0.1（待确认）
+# 下一支视频 · 深度教程 EP01 方案 v0.1（已确认）
 
-> 状态：方案阶段，尚未进入配音/渲染/发布；按内容生产确认门，下一步先制作样板帧与 2 组口播音色试听，再由用户确认「内容 / 品牌资产与风格 / 物料样板」。
+> 状态：用户已于 2026-12-30 确认「内容 / 品牌资产与风格 / 物料样板」三项（回复「我接受你的推荐，我觉得你推荐的这个模式挺好的。」）；3 张样板帧、4 段音色试听与 19s cancan animatic 已产出，下一步进入 EP01 完整版制作。
 > 本方案从宣传主线总纲取词，不另起产品口径。
 
 ## 0. 物料登记
@@ -15,7 +15,7 @@
 | landing_url | `https://www.finddatatech.cloud/zh/products/tide/?utm_source=douyin&utm_medium=video&utm_campaign=solution-facet-tide-tutorial-20261230&utm_content=video-tide-tutorial-ep01-20261230` |
 | brandPack | `finddata-tide@0.1.0` |
 | evidence_ledger_ref | `output/evidence-ledger.json` + 本文件「断言与来源」表 |
-| 方案状态 | 待用户确认内容方向；样板帧/试听制作后再过物料样板确认 |
+| 方案状态 | 已确认（2026-12-30）；确认记录 `tide-video-preproduction/output/ep01-sample/confirmation-record.json`；19s cancan animatic 已产出 |
 
 ## 1. 定位卡
 
@@ -92,14 +92,14 @@
 | `task_events` 只增不改；回合无交付物不算完成 | `facet-tide` README；Tide LP |
 | 当前产品能力与方案事实 | `src/data/solution-catalog.json`（generatedAt `2026-12-29T00:43:16+00:00`） |
 
-## 7. 下一步交付（不跳过确认门）
+## 7. 确认门结果（2026-12-30）
 
-1. 依据本方案制作 2–3 张风格样板帧（钩子 / 核心机制 / 证据收口），全部绑定 Brand Pack 资产。
-2. 生成至少 2 个口播音色试听（含 cancan 与 1 个备选，保留无 instructions vs instructions A/B）。
-3. 因属于复杂产品机制类，另交 ≥15 秒 animatic 或 6 帧连续关键帧时间轴。
-4. 汇总样板后停在确认门，等待用户明确确认「内容 / 品牌资产与风格 / 物料样板」三项，再进全量配音与渲染。
+- 用户确认：「内容 / 品牌资产与风格 / 物料样板」三项通过，接受推荐模式。
+- 绑定 Brand Pack：`finddata-tide@0.1.0`；主音色：`multi_female_cancan_v3_uranus_bigtts`（doubao-seed-tts-3.0，1.05×）。
+- 档案件：`tide-video-preproduction/output/ep01-sample/confirmation-record.json`（含样板 hash 与 animatic hash）。
+- 已产出 ≥15 秒 animatic：`output/ep01-animatic/ep01-animatic-v1-cancan.mp4`（19.0s / 1080×1920 / 30fps，HyperFrames 逐帧动效 + cancan 逐镜配音）。
 
-## 8. 已产出样板（2026-12-30，待确认）
+## 8. 已产出样板（2026-12-30，已确认）
 
 样板位于 `tide-video-preproduction/output/ep01-sample/`，均绑定 `finddata-tide@0.1.0` 色板/字体/安全区：
 
@@ -115,4 +115,6 @@
 
 元数据见 `output/ep01-sample/audio/ep01-audition.json`；试听文案：三个 Harness 都说自己完成了，证据呢？潮汐 Tide 把规格变成可检查的验收判据，让多 Harness 按波次执行、按门禁收口。四道门禁全部同意才算通过，判不出，永远不算过。
 
-尚未产出：≥15 秒 animatic / 6 帧连续关键帧时间轴；待内容方向确认后制作，再进入全量配音与渲染。
+Animatic（19.0s，已产出）：`output/ep01-animatic/ep01-animatic-v1-cancan.mp4`。三段场景：0–4.18s 钩子 / 4.18–13.17s 机制 / 13.17–19.0s 门禁收口；使用 HyperFrames 逐帧 HTML/CSS/JS 真动效（光轨描边、逐行卡片入场、Gate 逐项点亮与 unknown 压轴），非静态关键帧缩放拼片。源码位于 `output/ep01-animatic/motion/`，渲染入口 `output/ep01-animatic/build.py`。
+
+下一步：按 150s 完整版分段补齐配音与分镜，同步产出 45s 导览切条；完整版制作前继续沿用已确认样板与 Brand Pack，不另造品牌样式。
