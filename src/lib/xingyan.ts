@@ -128,9 +128,11 @@ const ZONE_PATH: Record<XingyanCollection, string> = {
   research: 'articles',
 };
 
-function feedRecord(en: CollectionEntry<XingyanCollection>, zh: CollectionEntry<XingyanCollection>) {
+function feedRecord(collection: XingyanCollection, en: CollectionEntry<XingyanCollection>, zh: CollectionEntry<XingyanCollection>) {
   const slug = slugOf(en);
-  const zone = ZONE_PATH[en.collection as XingyanCollection];
+  // The zone comes from the caller, not from the entry: live CMS entries are
+  // plain `{ id, data, body }` records without Astro's `collection` property.
+  const zone = ZONE_PATH[collection];
   // Both twins carry the same extra fields by collection; read them off `en`
   // and let absent ones stay out of the record instead of emitting null keys.
   const d = en.data as Record<string, unknown>;
@@ -166,7 +168,7 @@ async function buildZoneFeed<C extends XingyanCollection>(
     // Guaranteed present: the twins gate above already failed the build
     // otherwise.
     const z = zh.find((x) => slugOf(x) === slug)!;
-    return feedRecord(e as CollectionEntry<XingyanCollection>, z as CollectionEntry<XingyanCollection>);
+    return feedRecord(collection, e as CollectionEntry<XingyanCollection>, z as CollectionEntry<XingyanCollection>);
   });
   return { schema_version: XINGYAN_FEED_SCHEMA_VERSION, generated_at: new Date().toISOString(), [collection]: entries };
 }

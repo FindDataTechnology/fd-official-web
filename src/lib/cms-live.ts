@@ -12,8 +12,21 @@
 // null on transport/HTTP failure and the page falls back to its build-time
 // snapshot (getCollection) — the same fallback the /updates client refresh uses.
 import { marked } from 'marked';
+import { normalizePublicNames } from '../../scripts/public-names.mjs';
 
 const BASE = (import.meta.env.STRAPI_URL ?? process.env.STRAPI_URL ?? '').replace(/\/+$/, '');
+
+// Public pages must use the current names even when a CMS entry still carries
+// a retired spelling; normalize every string in a row before it reaches the
+// renderer or the machine-readable feeds.
+const normalizeValue = (v: unknown): unknown => {
+  if (typeof v === 'string') return normalizePublicNames(v);
+  if (Array.isArray(v)) return v.map(normalizeValue);
+  if (v && typeof v === 'object') {
+    return Object.fromEntries(Object.entries(v as Record<string, unknown>).map(([k, val]) => [k, normalizeValue(val)]));
+  }
+  return v;
+};
 
 // Strapi v5 can return `{ id, documentId, attributes: {...} }` or a flat row
 // depending on the endpoint/serializer. Normalize once here so every reader
@@ -33,7 +46,9 @@ async function api(path: string): Promise<Array<Record<string, unknown>> | null>
     });
     if (!res.ok) return null;
     const j = (await res.json()) as { data?: Array<Record<string, unknown>> };
-    return Array.isArray(j?.data) ? j.data.map(fieldsOf) : null;
+    return Array.isArray(j?.data)
+      ? (j.data.map(fieldsOf).map(normalizeValue) as Array<Record<string, unknown>>)
+      : null;
   } catch {
     return null;
   }

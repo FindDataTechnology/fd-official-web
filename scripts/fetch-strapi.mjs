@@ -34,6 +34,7 @@
 import { rm, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { normalizePublicNames } from './public-names.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PAGE_SIZE = 100;
@@ -754,7 +755,7 @@ async function main() {
   for (const c of COLLECTIONS) {
     const serialize = c.serialize ?? serializeDefault;
     for (const e of pulled[c.kind]) {
-      files.set(relPath(c, e), serialize(e));
+      files.set(relPath(c, e), normalizePublicNames(serialize(e)));
     }
   }
   const summary = await writeAll(files);
