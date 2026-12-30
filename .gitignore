@@ -53,3 +53,8 @@ public/content-manifest.json
 
 # codebase knowledge graph (graphify; local tooling output, never shipped)
 graphify-out/
+
+# FACET/Tide runtime session files (machine-local, never commit)
+.facet-*
+.facet/
+node_modules

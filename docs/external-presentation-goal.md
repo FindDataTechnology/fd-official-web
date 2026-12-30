@@ -71,6 +71,21 @@
 - `/solution/` 不再重复首页“我们怎么看待下一代软件”，改为“三分钟看懂一个领域方案”，卡片数与 catalog 一致
 - 首页 / `/solution/` / `/zh/domains/` 中文页面不含 `谦面`、`萬星` 等退役旧名或繁体
 - 每个 LP 都带 `data-testid="lp-cover"` 封面图
+- 17 个方案宣传口径与星研导读映射（`src/data/solution-marketing.json` → `/zh/lp/<id>/` 的「一句话定位 / 适用对象」与「方案导读 · 星研延伸阅读」区块）：每个方案有非空定位 / 适用对象 / 至少 1 条星研导读；导读目标同时存在于星研内容源（zh + en twin）与构建产物 `/academy.json`、`/briefings.json`、`/research.json`，标题一致、无重复标题、无失效内部链接；`docs/external-presentation-marketing.md` 清单与数据逐项一致
+- 设置 `FACET_REPO` 指向 FACET 本地仓库时，同一条门禁追加**千面跨面检查**（`scripts/cross-surface-gate.mjs`）：千面对外展示源码的退役旧名、千面 DomainsView 能力统计口径、5 个 locale 产品命名、领域/方案目录与官网 catalog 的 17 个方案一一对齐；失败时打印具体 `文件:行号`。未设置 `FACET_REPO` 或目录不存在时明确输出「跨面检查 skipped」及原因，不伪造千面检查通过，官网检查照常执行（`presentation:check` 默认仍可离线独立运行）
+- 发布前一键跨面门禁：`FACET_REPO=/Users/chengsishi/finddata/paas-ciyuan-infra-wt node scripts/check-external-presentation.mjs` 或 `npm run presentation:cross-surface`（规则与证据见 `docs/external-presentation-cross-surface.md`）
+
+## 运行时视觉巡检：`npm run presentation:runtime-check`
+
+脚本：`scripts/check-external-presentation-runtime.mjs`（独立命令，不挂在 `npm run build` 里；在 `bash scripts/tide-verify.sh` 产出 `dist/` 之后执行）。
+
+它保证：
+
+- 自动启动仓库内本地预览 `node dist/server/entry.mjs`，用 Playwright 检查 `/zh/`、`/solution/` 与 17 个 `/zh/lp/<id>/` 在 1440×900 / 390×844 两个视口的布局（19 页面 × 2 视口 = 38 条记录）；Playwright 默认从仓库 `node_modules` 解析，缺失时从本机已安装目录解析（如 `/opt/homebrew/lib/node_modules/@playwright/cli/node_modules/playwright`），都找不到时输出 `BLOCKED` 并以退出码 2 结束，不伪造通过
+- 任一页面 HTTP 非 200、横向溢出（`document.documentElement.scrollWidth > clientWidth`）、缺少可见文本的 `h1`、`pageerror`、`console.error` 或截图失败时退出码 1，并在报告里把失败记录逐条标为「阻塞」附证据
+- 每条记录保存整页截图到 `docs/evidence/external-presentation-runtime/<viewport>/<page>.jpg`，并重写 `docs/external-presentation-visual-audit.md`（19 页面 × 2 视口共 38 条真实结果、截图路径与问题处置）
+- 离线巡检隔离环境噪声：`/facet-api/abilities` 按仓库构建快照 `src/data/abilities-snapshot.json` 返回 200（与页面构建期回退口径一致），非本机 origin 请求以空响应拦截
+- 脚本自测与负向探针：`npm run presentation:runtime-check:test`（溢出 / 空 h1 / pageerror / console.error 四类缺陷必须退出非 0）
 
 ## 当前状态（2026-12-29，本地）
 

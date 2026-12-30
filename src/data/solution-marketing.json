@@ -1,0 +1,420 @@
+{
+  "schema": "solution-marketing/1",
+  "updatedAt": "2026-12-30",
+  "solutions": [
+    {
+      "id": "serious-text",
+      "positioning": {
+        "zh": "按文书口径检索法律与政务文本，每条结果都带可引用的出处。",
+        "en": "Search legal and government texts by document genre, with a citable source on every result."
+      },
+      "audience": {
+        "zh": "律师、研究人员，以及需要按文书口径取数而非通用聊天的人",
+        "en": "Lawyers and researchers who need document-grade results rather than generic chat."
+      },
+      "cover": "/domain-covers/serious-text.svg",
+      "guides": [
+        {
+          "zone": "research",
+          "slug": "retrieval-eval-notes",
+          "note": {
+            "zh": "看我们如何为法律与政务检索自建评测基线，并用它抓出融合排序与精确命中的两个真实缺陷。",
+            "en": "How we built an in-house retrieval evaluation baseline for legal and government search, and the two real defects it caught."
+          }
+        }
+      ]
+    },
+    {
+      "id": "law-workbench",
+      "positioning": {
+        "zh": "把法律事项的材料、审查表、引证核验与 Word 修订稿收进一个工作台。",
+        "en": "One workbench for legal-matter materials, review tables, citation checks and Word redlines."
+      },
+      "audience": {
+        "zh": "律师与企业法务团队，需要批量合同审查与合规自查；也可通过 JSON API 接入事项、材料、运行与导出的 AI agent",
+        "en": "Lawyers and in-house legal teams running bulk contract review and compliance checks, plus AI agents calling the matter, material, run and export JSON API."
+      },
+      "cover": "/domain-covers/law-workbench.svg",
+      "guides": [
+        {
+          "zone": "briefings",
+          "slug": "2026-10-15-finetuning-explained",
+          "note": {
+            "zh": "先厘清微调改变的是格式、口径与输出稳定性——这正是合同起草与审查最需要稳定的部分。",
+            "en": "What fine-tuning really changes — format, terminology and output stability — exactly what contract drafting and review need."
+          }
+        },
+        {
+          "zone": "research",
+          "slug": "legal-lora-finetuning",
+          "note": {
+            "zh": "27B 级开源底座加 LoRA 的法律领域微调实践：起草 chrF 从 19.5 到 51.0，4 比特量化把显存压到 18.5GB。",
+            "en": "Legal-domain LoRA fine-tuning on a 27B open base: drafting chrF 19.5 to 51.0, and 4-bit quantization cutting VRAM to 18.5GB."
+          }
+        }
+      ]
+    },
+    {
+      "id": "data-ontology",
+      "positioning": {
+        "zh": "把领域实体、关系与法律 KG 声明成可机读本体，让数据可直接建图、可查引证。",
+        "en": "Declare domain entities, relations and legal KG as machine-readable ontologies — ready for graph building and citation queries."
+      },
+      "audience": {
+        "zh": "知识图谱团队，以及要把领域实体、关系与法律 KG 接入 MCP 工具面的工程团队",
+        "en": "Knowledge-graph teams and engineering teams exposing domain entities, relations and legal KG through MCP tools."
+      },
+      "cover": "/domain-covers/data-ontology.svg",
+      "guides": [
+        {
+          "zone": "research",
+          "slug": "ontology-kernel-and-publication-chain",
+          "note": {
+            "zh": "本体发布链如何把领域知识变成按版本发布、可审计的资产：共享内核的四条不变量与一致性闸。",
+            "en": "How the ontology publication chain turns domain knowledge into versioned, auditable assets: four kernel invariants and one consistency gate."
+          }
+        },
+        {
+          "zone": "academy",
+          "slug": "ontology-fleet-data-to-ontology",
+          "note": {
+            "zh": "跟着五岗舰队把数据表读成业务本体，走完一次「提案—确认—落库」闭环。",
+            "en": "Follow a five-role fleet as it reads data tables into a business ontology, through one propose–confirm–land loop."
+          }
+        }
+      ]
+    },
+    {
+      "id": "serious-social",
+      "positioning": {
+        "zh": "让智能体分身与你同场开会、在 IM 群接话、在网站接待访客——同一场对话，单一授权读面。",
+        "en": "Your agent avatar joins meetings, speaks in IM groups and greets website visitors — one shared conversation with a single authorization view."
+      },
+      "audience": {
+        "zh": "需要人与智能体同场开会的团队，以及在 IM 群或网站接待里让分身代为在场的人",
+        "en": "Teams that want humans and agent avatars in the same room, and people who let their avatar be present in IM groups or website reception."
+      },
+      "cover": "/domain-covers/serious-social.svg",
+      "guides": [
+        {
+          "zone": "academy",
+          "slug": "ai-twin-your-knowledge-to-chat",
+          "note": {
+            "zh": "装一个能力包、聊几句，做出替你接待访客、答不了自动转给你的 AI 分身。",
+            "en": "Install one capability pack, chat for a few minutes, and get an AI twin that greets visitors and hands unanswered questions back to you."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bench",
+      "positioning": {
+        "zh": "把法律、政务、数据本体三域的评测批次聚到一张表，按领域单元下钻。",
+        "en": "Legal, government and data-ontology evaluation batches in one table, drillable by domain unit."
+      },
+      "audience": {
+        "zh": "评测与研究者，以及需要把三域评测批次与覆盖放在一张表里看的团队",
+        "en": "Evaluators and researchers who need evaluation batches and coverage across the three domains in a single view."
+      },
+      "cover": "/domain-covers/bench.svg",
+      "guides": [
+        {
+          "zone": "research",
+          "slug": "law-bench-evaluation-loop",
+          "note": {
+            "zh": "以「全部评审项通过」的二值聚合度量合同起草质量，看条款级自愈如何驱动可回归的评测闭环。",
+            "en": "Measuring contract-drafting quality with all-criteria-pass binary aggregation, and how clause-level self-healing drives a regression-ready evaluation loop."
+          }
+        }
+      ]
+    },
+    {
+      "id": "investment-research",
+      "positioning": {
+        "zh": "数据系列、告警、看板收进一条 MCP 面，一句话问到带来源的数据行。",
+        "en": "Data series, alerts and dashboards behind one MCP surface — ask a question, get a data row with a source."
+      },
+      "audience": {
+        "zh": "需要可引用数据行与告警的研究/投研团队，以及要把数据系列接进 agent 的分析师",
+        "en": "Research and investment teams needing citable data rows and alerts, and analysts wiring data series into agents."
+      },
+      "cover": "/domain-covers/investment-research.svg",
+      "guides": [
+        {
+          "zone": "academy",
+          "slug": "facet-keyless-connect",
+          "note": {
+            "zh": "在 WorkBuddy 里装功能集、用一条命令接通数据连接，不手抄密钥也能把数据源接进工作流。",
+            "en": "Install a feature pack in WorkBuddy and connect data with one command — no copy-pasting keys."
+          }
+        }
+      ]
+    },
+    {
+      "id": "securities-trading",
+      "positioning": {
+        "zh": "可注册的模拟盘加 52 个带计算证据的确定性量化工具，放心验证下单→成交→持仓与计算口径。",
+        "en": "A registerable paper-trading account plus 52 deterministic quant tools with computation evidence, so you can verify order→fill→position and every calculation."
+      },
+      "audience": {
+        "zh": "想验证下单→成交→持仓链路的团队，以及要可复核量化计算口径的开发者",
+        "en": "Teams validating the order→fill→position chain, and developers who need reproducible quant calculations."
+      },
+      "cover": "/domain-covers/securities-trading.svg",
+      "guides": [
+        {
+          "zone": "briefings",
+          "slug": "2026-10-15-why-we-built-our-own-eval",
+          "note": {
+            "zh": "回测本身就是一套评测：看我们为什么自建评测而不是套用公开基准，以及上线当天得到的两条教训。",
+            "en": "Backtesting is evaluation: why we built our own eval instead of borrowing public benchmarks, and two launch-day lessons."
+          }
+        }
+      ]
+    },
+    {
+      "id": "gov-politics",
+      "positioning": {
+        "zh": "来源级水位、实时源健康、政体指标与实体档案放在同一个政务工具面。",
+        "en": "Source-level stream volume, live source health, regime indicators and entity dossiers on one government-domain tool surface."
+      },
+      "audience": {
+        "zh": "政务信息流分析师，以及需要实时来源健康与政体指标的政务域团队",
+        "en": "Government information-stream analysts and teams needing live source health and regime indicators."
+      },
+      "cover": "/domain-covers/gov-politics.svg",
+      "guides": [
+        {
+          "zone": "academy",
+          "slug": "yizuo-factory-fleet-ops",
+          "note": {
+            "zh": "把「来源停更、水位异常」当作定时巡检项：看三岗集群如何扫出逐条可计数的异常清单并转成配置提案。",
+            "en": "Treat stale sources and abnormal stream volume as scheduled inspection items: a three-role fleet produces a countable exception list and turns it into proposals."
+          }
+        }
+      ]
+    },
+    {
+      "id": "marketing",
+      "positioning": {
+        "zh": "信号→线索→战役一条链路跑通，境外采购招标信号经自建出口层真实取回。",
+        "en": "Signals → leads → campaigns on one pipeline, with overseas procurement and tender signals fetched through a self-built egress layer."
+      },
+      "audience": {
+        "zh": "营销运营团队，以及要把信号、线索与战役放到一条链路上的增长负责人",
+        "en": "Marketing operations teams and growth owners who want signals, leads and campaigns on one pipeline."
+      },
+      "cover": "/domain-covers/marketing.svg",
+      "guides": [
+        {
+          "zone": "briefings",
+          "slug": "2026-10-15-human-ai-collaboration-discipline",
+          "note": {
+            "zh": "组织用不好 AI，瓶颈通常不是模型；四条协作纪律，配一个已经跑起来的例子。",
+            "en": "When organizations struggle with AI, the bottleneck is rarely the model: four collaboration disciplines and one running example."
+          }
+        }
+      ]
+    },
+    {
+      "id": "education",
+      "positioning": {
+        "zh": "许可素材目录接上智能体学习闭环：208 个知识点图谱、先修门控与 FSRS 复习。",
+        "en": "A licensed-material catalog joined to an agent learning loop: a 208-concept knowledge graph, prerequisite gating and FSRS review."
+      },
+      "audience": {
+        "zh": "学生与自学者、教师与教研团队，以及需要许可素材目录与学习闭环的教育机构",
+        "en": "Students, self-learners, teachers and research teams, and institutions needing a licensed catalog plus a learning loop."
+      },
+      "cover": "/domain-covers/education.svg",
+      "guides": [
+        {
+          "zone": "research",
+          "slug": "knowledge-compounding-engine",
+          "note": {
+            "zh": "四类知识资产共用一套内核：从知识点图谱到许可素材，看知识如何沉淀为一条可审计的生产线。",
+            "en": "Four kinds of knowledge assets sharing one kernel: how knowledge — from concept graphs to licensed materials — becomes an auditable production line."
+          }
+        }
+      ]
+    },
+    {
+      "id": "facet",
+      "positioning": {
+        "zh": "匿名可浏览的智能体市场：37 个公开 pack 按物种与分类筛选，可订阅安装进壹座或 CLI。",
+        "en": "An anonymous-browsable agent marketplace: 37 public packs filterable by species and category, installable into Base or the CLI."
+      },
+      "audience": {
+        "zh": "找套装的功能集使用者与 pack 发布者，以及希望匿名浏览智能体市场的团队",
+        "en": "Pack users and publishers, and teams who want to browse an agent marketplace without signing in."
+      },
+      "cover": "/domain-covers/facet.svg",
+      "guides": [
+        {
+          "zone": "academy",
+          "slug": "yizuo-install-pack",
+          "note": {
+            "zh": "从连接市场、订阅能力包到装进运行时：亲手装上第一个能力包，理解千面市场的交付路径。",
+            "en": "Connect the marketplace, subscribe to a capability pack and install it into the runtime — the delivery path of the FACET market in practice."
+          }
+        }
+      ]
+    },
+    {
+      "id": "commitment-market",
+      "positioning": {
+        "zh": "把岗位打包变成可裁承诺：边界、判据、期限与在险额写进一份可复跑的凭证。",
+        "en": "Turn a job into an adjudicable commitment: boundaries, criteria, deadline and amount-at-risk written into one replayable credential."
+      },
+      "audience": {
+        "zh": "需要可核履约凭证的招聘方与候选人，以及要按冻结判据复跑裁定的第三方或仲裁者",
+        "en": "Hiring teams and candidates who need verifiable performance credentials, and third parties or arbiters replaying verdicts against frozen criteria."
+      },
+      "cover": "/domain-covers/commitment-market.svg",
+      "guides": [
+        {
+          "zone": "academy",
+          "slug": "yizuo-mandate-disclosure",
+          "note": {
+            "zh": "把边界与额度写进委托：给代理配置自主程度、额度与信息范围，再对着证据决定要不要放行。",
+            "en": "Write boundaries and limits into the mandate: set autonomy, quota and information scope for an agent, then decide on evidence."
+          }
+        }
+      ]
+    },
+    {
+      "id": "video-creation",
+      "positioning": {
+        "zh": "剧本→分镜→提示词→真实出图→图生视频一条链路打通，每步产物带 asset_id 与 file_path 可核。",
+        "en": "Script → storyboard → prompts → real image generation → image-to-video on one pipeline, every artifact traceable by asset_id and file_path."
+      },
+      "audience": {
+        "zh": "内容创作者与视频制作团队，以及需要从剧本走到成片的营销与宣传物料负责人",
+        "en": "Content creators and video teams, and marketing owners who need script-to-final-cut production."
+      },
+      "cover": "/domain-covers/video-creation.svg",
+      "guides": [
+        {
+          "zone": "academy",
+          "slug": "yizuo-blueprint-studio-tour",
+          "note": {
+            "zh": "把一句话变成一支可上架的智能体团队：从蓝图、试跑到双钥匙验收——模型判据只是证据，你的签字才是终审。",
+            "en": "Turn one sentence into a listable agent team: from blueprint and trial runs to two-key acceptance — model criteria are evidence, your signature is final."
+          }
+        }
+      ]
+    },
+    {
+      "id": "wanxing",
+      "positioning": {
+        "zh": "把 AI 的线上运行做成一个平面：一次声明即上线，租约、配额、计量与观测统一口径。",
+        "en": "One plane for running AI in production: declare once and go live, with unified leases, quotas, metering and observability."
+      },
+      "audience": {
+        "zh": "把 AI 能力上线运行的团队，以及需要统一租约、配额、计量与观测的 Agent 平台负责人",
+        "en": "Teams taking AI capabilities live, and agent-platform owners who need unified leases, quotas, metering and observability."
+      },
+      "cover": "/domain-covers/wanxing.svg",
+      "guides": [
+        {
+          "zone": "academy",
+          "slug": "wanxing-facet-workflow",
+          "note": {
+            "zh": "把技能与 MCP 组装成个人工作流，发布并部署到万星成为可被程序调用的服务。",
+            "en": "Assemble skills and MCP into a personal workflow, then publish and deploy it to Constellation as a programmatically callable service."
+          }
+        },
+        {
+          "zone": "academy",
+          "slug": "yizuo-machines-deploy-manage",
+          "note": {
+            "zh": "部署与管理的另一面：把真实电脑接入统一控制台，理解「本地永远优先」的收敛规则。",
+            "en": "The other side of deployment: connect real machines to one console and understand the local-first convergence rule."
+          }
+        }
+      ]
+    },
+    {
+      "id": "yizuo-platform",
+      "positioning": {
+        "zh": "开源的执行底座：按角色装配 workspace、实例化智能体团队值守，构建你自己的 Harness。",
+        "en": "An open-source execution substrate: assemble workspaces by role, instantiate agent teams on duty, and build your own Harness."
+      },
+      "audience": {
+        "zh": "内部智能体团队，以及想基于开源执行底座构建自己 Harness 的团队（内部试用）",
+        "en": "Internal agent teams and teams building their own Harness on an open-source substrate (internal trial)."
+      },
+      "cover": "/domain-covers/yizuo-platform.svg",
+      "guides": [
+        {
+          "zone": "academy",
+          "slug": "yizuo-first-run-setup",
+          "note": {
+            "zh": "从刚拿到账号到让它替你干完第一件活：首配、派活、资料库与成果、自动化与改主意的入口。",
+            "en": "From first login to getting real work done: initial setup, delegation, library and deliverables, automation and how to change your mind."
+          }
+        },
+        {
+          "zone": "academy",
+          "slug": "yizuo-fleet-orchestration",
+          "note": {
+            "zh": "从单助手到会协作的集群：用自然语言声明派活、流水线、并行裁决与外部事件唤醒。",
+            "en": "From a single assistant to a collaborating fleet: declare delegation, pipelines, parallel adjudication and event wake-ups in natural language."
+          }
+        },
+        {
+          "zone": "academy",
+          "slug": "yizuo-fleet-cockpit-tour",
+          "note": {
+            "zh": "逐区块读懂集群驾驶舱：健康块五种状态、岗位卡、执行时间线与审批队列。",
+            "en": "Read the fleet cockpit block by block: five health states, role cards, execution timeline and approval queue."
+          }
+        }
+      ]
+    },
+    {
+      "id": "erp",
+      "positioning": {
+        "zh": "行业无关的复式账本内核加跨境/餐饮/仓配模板，订单、收款、库存三方同口径对账。",
+        "en": "An industry-agnostic double-entry ledger kernel with cross-border, catering and warehousing templates — orders, receipts and inventory reconciled on one basis."
+      },
+      "audience": {
+        "zh": "有订单、收款、库存对账需求的财务与运营团队，以及按行业模板落地复式账本的实施方",
+        "en": "Finance and operations teams reconciling orders, receipts and inventory, and implementers rolling out a double-entry ledger from industry templates."
+      },
+      "cover": "/domain-covers/erp.svg",
+      "guides": [
+        {
+          "zone": "briefings",
+          "slug": "2026-10-15-declarative-data-quality",
+          "note": {
+            "zh": "复式账本的借贷平衡由数据库约束强制、过账规则可配置——与「规则声明化、上线即真求值、可审计」同一套工程思路。",
+            "en": "In the double-entry ledger, balance is enforced by database constraints and posting rules are configurable — the same engineering discipline as declarative, evaluated-at-runtime rules."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ecommerce",
+      "positioning": {
+        "zh": "匿名可读、按租户隔离、商品价格库存同源并可下单的自有店面。",
+        "en": "An owned storefront that is anonymously readable, tenant-isolated, and orderable with products, prices and stock from one source."
+      },
+      "audience": {
+        "zh": "店面目录开发者，以及需要匿名可读自有店面、商品价格库存同源并可直接下单的运营团队",
+        "en": "Storefront-directory developers and operations teams needing an anonymously readable shop with one source for products, prices and stock."
+      },
+      "cover": "/domain-covers/ecommerce.svg",
+      "guides": [
+        {
+          "zone": "academy",
+          "slug": "yizuo-getting-started",
+          "note": {
+            "zh": "从零完成第一个可交付任务，最后交出一条匿名可读的分享链接——匿名可读的交付面从这里起步。",
+            "en": "Complete your first deliverable from zero and finish with an anonymously readable share link — the starting point for an anonymously readable surface."
+          }
+        }
+      ]
+    }
+  ]
+}
