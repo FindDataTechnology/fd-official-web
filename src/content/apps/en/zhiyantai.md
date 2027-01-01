@@ -2,7 +2,7 @@
 name: "Zhiyantai"
 tagline: "One evaluation and ontology workbench shared by every business line: one ledger page per domain, with declaration, curation, release and consumption reconciled in place."
 kind: "Evaluation & ontology workbench"
-demoUrl: "https://lawbench.finddatatech.cloud/d"
+demoUrl: "https://zhiyantai.finddatatech.cloud/d"
 ctaLabel: "Open the console"
 line: lex
 order: 12

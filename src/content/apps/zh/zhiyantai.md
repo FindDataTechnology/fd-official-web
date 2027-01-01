@@ -2,7 +2,7 @@
 name: "知验台"
 tagline: "多条业务线共用的一座评测与本体工作台：一个域一页账，声明、策展、发布、消费四层对齐，谁在用什么版本可查。"
 kind: "评测与本体工作台"
-demoUrl: "https://lawbench.finddatatech.cloud/d"
+demoUrl: "https://zhiyantai.finddatatech.cloud/d"
 ctaLabel: "进入控制台"
 line: lex
 order: 12
