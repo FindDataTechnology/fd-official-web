@@ -5,7 +5,7 @@
     "name": "潮汐 Tide",
     "company": "寻数科技 / FindData",
     "platform": "FACET",
-    "positioning": "寻数科技 → FACET → 潮汐 Tide：面向 Coding 的企业级 Multi-Harness × BDD 解决方案",
+    "positioning": "寻数科技 → FACET → 潮汐 Tide：面向 Coding 的企业级 Multi-Harness 规范驱动开发（NDD）解决方案",
     "palette": {
       "background": "#F4F9FF",
       "surface": "#FFFFFF",
@@ -24,8 +24,8 @@
   "locales": {
     "en": {
       "meta": {
-        "title": "Tide — Enterprise Multi-Harness × BDD Coding on FACET",
-        "description": "Tide is FindData's Coding solution in the FindData → FACET → Tide chain: enterprise Multi-Harness × BDD turns OpenSpec changes into gated multi-harness agent waves, settled on deterministic evidence rather than an agent's claim that it is done.",
+        "title": "Tide — Enterprise Multi-Harness Norm-Driven Development (NDD) on FACET",
+        "description": "Tide is FindData's Coding solution in the FindData → FACET → Tide chain: enterprise Multi-Harness NDD turns OpenSpec changes into gated multi-harness agent waves, settled on deterministic evidence rather than an agent's claim that it is done.",
         "navAriaLabel": "Tide landing sections"
       },
       "nav": [
@@ -60,7 +60,7 @@
           "placeholderNote": "Text wordmark with a three-wave line placeholder — the official logo source file is not yet available."
         },
         "eyebrow": "FindData → FACET → Tide",
-        "title": "Enterprise Multi-Harness × BDD Coding",
+        "title": "Enterprise Multi-Harness Norm-Driven Development (NDD)",
         "claim": "Upgrade Coding from individual single-harness tooling to governed agent-swarm collaboration.",
         "sub": "Tide is the Coding solution in the FindData → FACET → Tide chain, built on FACET. It turns OpenSpec changes into gated multi-harness agent waves and settles every task on evidence, not on an agent's claim that it is done.",
         "primaryCta": {
@@ -131,7 +131,7 @@
           },
           {
             "title": "Specs stuck in documents",
-            "body": "A specification that never becomes an enforceable check leaves no cross-harness closure. Tide turns every OpenSpec change into a run-card/1 task card with explicit BDD acceptance criteria."
+            "body": "A specification that never becomes an enforceable check leaves no cross-harness closure. Tide turns every OpenSpec change into a run-card/1 task card with explicit acceptance criteria."
           }
         ]
       },
@@ -182,7 +182,7 @@
       },
       "pillars": [
         {
-          "title": "Methodology: Multi-Harness × BDD",
+          "title": "Methodology: Multi-Harness Norm-Driven Development (NDD)",
           "body": "OpenSpec changes become task cards with Given / When / Then acceptance criteria, and multiple harnesses converge in waves. Specification and acceptance scenarios come first.",
           "evidence": "Every change becomes a run-card/1 task card; openspec validate --strict is one of the four deterministic gate checks.",
           "source": "facet-tide README · How it works; docs/tide-landing-page.md · Positioning card"
@@ -232,8 +232,8 @@
             "body": "Turns run through FACET (facet chat) or a raw ACP adapter (--runner acp); harness selection is layered: explicit → per-agent → per-pack → global default → built-in dsh."
           },
           {
-            "tag": "BDD",
-            "title": "BDD Coding, not vibes",
+            "tag": "NDD",
+            "title": "NDD Coding, not vibes",
             "body": "Each OpenSpec change becomes a run-card/1 task card; acceptance criteria are evaluated against real files, exit codes, artifacts or browser steps before the gate can pass."
           }
         ]
@@ -302,8 +302,8 @@
     },
     "zh": {
       "meta": {
-        "title": "潮汐 Tide — 跑在 FACET 之上的企业级 Multi-Harness × BDD Coding 方案",
-        "description": "潮汐 Tide 是寻数科技 → FACET → 潮汐 Tide 链路中的 Coding 解决方案：以企业级 Multi-Harness × BDD 把 OpenSpec change 变成受确定性 gate 判定的多 harness 智能体波次，用真实证据而不是 agent 的自述来结算完成。",
+        "title": "潮汐 Tide — 跑在 FACET 之上的企业级 Multi-Harness 规范驱动开发（NDD）方案",
+        "description": "潮汐 Tide 是寻数科技 → FACET → 潮汐 Tide 链路中的 Coding 解决方案：以企业级 Multi-Harness 规范驱动开发（NDD）把 OpenSpec change 变成受确定性 gate 判定的多 harness 智能体波次，用真实证据而不是 agent 的自述来结算完成。",
         "navAriaLabel": "潮汐 Tide 页面区块导航"
       },
       "nav": [
@@ -338,7 +338,7 @@
           "placeholderNote": "文字字标 + 三波纹线占位——官方 Logo 源文件尚未取得。"
         },
         "eyebrow": "寻数科技 → FACET → 潮汐 Tide",
-        "title": "企业级 Multi-Harness × BDD Coding 方案",
+        "title": "企业级 Multi-Harness 规范驱动开发（NDD）方案",
         "claim": "把 Coding 从个人单 Harness 工具协作，升级为可治理的智能体集群协作。",
         "sub": "潮汐 Tide 是寻数科技 → FACET → 潮汐 Tide 链路中的 Coding 解决方案，构建在 FACET 之上。它把 OpenSpec change 落成受门禁判定的多 harness 智能体波次，用证据而不是 agent 的自述来结算每个任务。",
         "primaryCta": {
@@ -409,7 +409,7 @@
           },
           {
             "title": "规范停留在文档",
-            "body": "规范如果无法变成可执行、可判定的检查，就缺少跨 Harness 收口。潮汐把每个 OpenSpec change 落成带 BDD 验收判据的 run-card/1 任务卡。"
+            "body": "规范如果无法变成可执行、可判定的检查，就缺少跨 Harness 收口。潮汐把每个 OpenSpec change 落成带验收判据的 run-card/1 任务卡。"
           }
         ]
       },
@@ -460,7 +460,7 @@
       },
       "pillars": [
         {
-          "title": "方法论：Multi-Harness × BDD",
+          "title": "方法论：Multi-Harness 规范驱动开发（NDD）",
           "body": "OpenSpec change 落成带 Given / When / Then 验收判据的任务卡，多 harness 按波次收敛；规格与验收场景先行。",
           "evidence": "每个 change 落成 run-card/1 任务卡；openspec validate --strict 是四项确定性 gate 之一。",
           "source": "facet-tide README · How it works；docs/tide-landing-page.md · 定位卡"
@@ -510,8 +510,8 @@
             "body": "回合经 FACET（facet chat）或原生 ACP 适配器（--runner acp）执行；harness 按 显式 → 按 agent → 按 pack → 全局默认 → 内置 dsh 分层解析。"
           },
           {
-            "tag": "BDD",
-            "title": "BDD Coding，而不是凭感觉",
+            "tag": "NDD",
+            "title": "NDD Coding，而不是凭感觉",
             "body": "每个 OpenSpec change 落成 run-card/1 任务卡；验收判据针对真实文件、退出码、产物或浏览器步骤求值，全部通过 gate 才能 pass。"
           }
         ]

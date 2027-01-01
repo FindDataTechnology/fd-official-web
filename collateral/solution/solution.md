@@ -30,7 +30,7 @@
 | **壹座 Base** | 开源 Harness 底座 | 构建、运行并拥有自己的 Harness，本地优先、可自托管 |
 | **千面 FACET** | Multi-Harness 与领域解决方案底座 | Multi-Harness 与多智能体协同基础设施，按业务问题承载 AI-native 领域解决方案 |
 | **万星 Constellation** | Agent 云端平台 | 把 Agent 部署到云端、持续运行，并与人和其它 Agent 交互 |
-| **Tide** | 核心 Coding 旗舰 | 跑在千面之上的 Multi-Harness × BDD Coding，重新定义怎么编程 |
+| **Tide** | 核心 Coding 旗舰 | 跑在千面之上的 Multi-Harness 规范驱动开发（NDD），重新定义怎么编程 |
 
 架构一句话：**壹座 Base 提供 Harness 底座，千面 FACET 承载 Multi-Harness、Tide 与领域解决方案，万星 Constellation 把 Agent 部署到云端运行与交互**。领域解决方案按业务问题组织（交易投研、数据资产、ERP 运营、法律治理、营销增长、教育内容、协同社交等业务族），不再按旧产品线划分。
 

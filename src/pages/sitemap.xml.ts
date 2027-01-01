@@ -22,7 +22,6 @@ const STATIC = [
   'showcase',
   'repos',
   'docs',
-  'roadmap',
   'releases',
   'crm',
 ];
