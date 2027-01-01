@@ -24,7 +24,7 @@
 | 1 | 桌面 1440×900 | 中文首页 | `/zh/` | 200 | 1440 / 1440 | 0 | ✓ 让每个组织，拥有自己的智能体体系 | 0 | 0 | `docs/evidence/external-presentation-runtime/desktop-1440/home-zh.jpg` | 通过 |
 | 2 | 桌面 1440×900 | 解决方案总览 | `/solution/` | 200 | 1440 / 1440 | 0 | ✓ 让每个组织拥有自己的智能体体系。 | 0 | 0 | `docs/evidence/external-presentation-runtime/desktop-1440/solution.jpg` | 通过 |
 | 3 | 桌面 1440×900 | 领域方案 · 严肃文本（识律/时论） | `/zh/lp/serious-text/` | 200 | 1440 / 1440 | 0 | ✓ 严肃文本（识律/时论） | 0 | 0 | `docs/evidence/external-presentation-runtime/desktop-1440/lp-serious-text.jpg` | 通过 |
-| 4 | 桌面 1440×900 | 领域方案 · 知验台（法律事项工作台） | `/zh/lp/law-workbench/` | 200 | 1440 / 1440 | 0 | ✓ 知验台（法律事项工作台） | 0 | 0 | `docs/evidence/external-presentation-runtime/desktop-1440/lp-law-workbench.jpg` | 通过 |
+| 4 | 桌面 1440×900 | 领域方案 · 法律事项工作台 | `/zh/lp/law-workbench/` | 200 | 1440 / 1440 | 0 | ✓ 法律事项工作台 | 0 | 0 | `docs/evidence/external-presentation-runtime/desktop-1440/lp-law-workbench.jpg` | 通过 |
 | 5 | 桌面 1440×900 | 领域方案 · 数据本体（ontology / legal KG） | `/zh/lp/data-ontology/` | 200 | 1440 / 1440 | 0 | ✓ 数据本体（ontology / legal KG） | 0 | 0 | `docs/evidence/external-presentation-runtime/desktop-1440/lp-data-ontology.jpg` | 通过 |
 | 6 | 桌面 1440×900 | 领域方案 · 严肃社交（智语） | `/zh/lp/serious-social/` | 200 | 1440 / 1440 | 0 | ✓ 严肃社交（智语） | 0 | 0 | `docs/evidence/external-presentation-runtime/desktop-1440/lp-serious-social.jpg` | 通过 |
 | 7 | 桌面 1440×900 | 领域方案 · 基准（知验台 / bench） | `/zh/lp/bench/` | 200 | 1440 / 1440 | 0 | ✓ 基准（知验台 / bench） | 0 | 0 | `docs/evidence/external-presentation-runtime/desktop-1440/lp-bench.jpg` | 通过 |
@@ -43,7 +43,7 @@
 | 20 | 移动 390×844 | 中文首页 | `/zh/` | 200 | 390 / 390 | 0 | ✓ 让每个组织，拥有自己的智能体体系 | 0 | 0 | `docs/evidence/external-presentation-runtime/mobile-390/home-zh.jpg` | 通过 |
 | 21 | 移动 390×844 | 解决方案总览 | `/solution/` | 200 | 390 / 390 | 0 | ✓ 让每个组织拥有自己的智能体体系。 | 0 | 0 | `docs/evidence/external-presentation-runtime/mobile-390/solution.jpg` | 通过 |
 | 22 | 移动 390×844 | 领域方案 · 严肃文本（识律/时论） | `/zh/lp/serious-text/` | 200 | 390 / 390 | 0 | ✓ 严肃文本（识律/时论） | 0 | 0 | `docs/evidence/external-presentation-runtime/mobile-390/lp-serious-text.jpg` | 通过 |
-| 23 | 移动 390×844 | 领域方案 · 知验台（法律事项工作台） | `/zh/lp/law-workbench/` | 200 | 390 / 390 | 0 | ✓ 知验台（法律事项工作台） | 0 | 0 | `docs/evidence/external-presentation-runtime/mobile-390/lp-law-workbench.jpg` | 通过 |
+| 23 | 移动 390×844 | 领域方案 · 法律事项工作台 | `/zh/lp/law-workbench/` | 200 | 390 / 390 | 0 | ✓ 法律事项工作台 | 0 | 0 | `docs/evidence/external-presentation-runtime/mobile-390/lp-law-workbench.jpg` | 通过 |
 | 24 | 移动 390×844 | 领域方案 · 数据本体（ontology / legal KG） | `/zh/lp/data-ontology/` | 200 | 390 / 390 | 0 | ✓ 数据本体（ontology / legal KG） | 0 | 0 | `docs/evidence/external-presentation-runtime/mobile-390/lp-data-ontology.jpg` | 通过 |
 | 25 | 移动 390×844 | 领域方案 · 严肃社交（智语） | `/zh/lp/serious-social/` | 200 | 390 / 390 | 0 | ✓ 严肃社交（智语） | 0 | 0 | `docs/evidence/external-presentation-runtime/mobile-390/lp-serious-social.jpg` | 通过 |
 | 26 | 移动 390×844 | 领域方案 · 基准（知验台 / bench） | `/zh/lp/bench/` | 200 | 390 / 390 | 0 | ✓ 基准（知验台 / bench） | 0 | 0 | `docs/evidence/external-presentation-runtime/mobile-390/lp-bench.jpg` | 通过 |

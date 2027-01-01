@@ -12,7 +12,7 @@
 | # | 方案 | 业务族 | 一句话定位 | 适用对象 | 封面路径 |
 | --- | --- | --- | --- | --- | --- |
 | 1 | `serious-text` · 严肃文本（识律/时论） | 法律与政务 | 按文书口径检索法律与政务文本，每条结果都带可引用的出处。 | 律师、研究人员，以及需要按文书口径取数而非通用聊天的人 | `/domain-covers/serious-text.svg` |
-| 2 | `law-workbench` · 知验台（法律事项工作台） | 法律与政务 | 把法律事项的材料、审查表、引证核验与 Word 修订稿收进一个工作台。 | 律师与企业法务团队，需要批量合同审查与合规自查；也可通过 JSON API 接入事项、材料、运行与导出的 AI agent | `/domain-covers/law-workbench.svg` |
+| 2 | `law-workbench` · 法律事项工作台 | 法律与政务 | 把法律事项的材料、审查表、引证核验与 Word 修订稿收进一个工作台。 | 律师与企业法务团队，需要批量合同审查与合规自查；也可通过 JSON API 接入事项、材料、运行与导出的 AI agent | `/domain-covers/law-workbench.svg` |
 | 3 | `data-ontology` · 数据本体（ontology / legal KG） | 数据流与数据资产 | 把领域实体、关系与法律 KG 声明成可机读本体，让数据可直接建图、可查引证。 | 知识图谱团队，以及要把领域实体、关系与法律 KG 接入 MCP 工具面的工程团队 | `/domain-covers/data-ontology.svg` |
 | 4 | `serious-social` · 严肃社交（智语） | 协同与社交 | 让智能体分身与你同场开会、在 IM 群接话、在网站接待访客——同一场对话，单一授权读面。 | 需要人与智能体同场开会的团队，以及在 IM 群或网站接待里让分身代为在场的人 | `/domain-covers/serious-social.svg` |
 | 5 | `bench` · 基准（知验台 / bench） | 法律与政务 | 把法律、政务、数据本体三域的评测批次聚到一张表，按领域单元下钻。 | 评测与研究者，以及需要把三域评测批次与覆盖放在一张表里看的团队 | `/domain-covers/bench.svg` |
@@ -34,8 +34,8 @@
 | # | 方案 | 类型 | 星研内容标题 | 链接 | 导读语 |
 | --- | --- | --- | --- | --- | --- |
 | 1 | `serious-text` · 严肃文本（识律/时论） | 研究 | 自建检索评测：一条能比较的基线，和它抓出的两个真实缺陷 | `/zh/research/articles/retrieval-eval-notes/` | 看我们如何为法律与政务检索自建评测基线，并用它抓出融合排序与精确命中的两个真实缺陷。 |
-| 2 | `law-workbench` · 知验台（法律事项工作台） | 内参 | 微调到底解决什么问题：从法律合同的起草与审查说起 | `/zh/research/briefings/2026-10-15-finetuning-explained/` | 先厘清微调改变的是格式、口径与输出稳定性——这正是合同起草与审查最需要稳定的部分。 |
-| 2 | `law-workbench` · 知验台（法律事项工作台） | 研究 | 法律领域的 LoRA 微调：从「答得像」到「对得齐」——方法与部署工程 | `/zh/research/articles/legal-lora-finetuning/` | 27B 级开源底座加 LoRA 的法律领域微调实践：起草 chrF 从 19.5 到 51.0，4 比特量化把显存压到 18.5GB。 |
+| 2 | `law-workbench` · 法律事项工作台 | 内参 | 微调到底解决什么问题：从法律合同的起草与审查说起 | `/zh/research/briefings/2026-10-15-finetuning-explained/` | 先厘清微调改变的是格式、口径与输出稳定性——这正是合同起草与审查最需要稳定的部分。 |
+| 2 | `law-workbench` · 法律事项工作台 | 研究 | 法律领域的 LoRA 微调：从「答得像」到「对得齐」——方法与部署工程 | `/zh/research/articles/legal-lora-finetuning/` | 27B 级开源底座加 LoRA 的法律领域微调实践：起草 chrF 从 19.5 到 51.0，4 比特量化把显存压到 18.5GB。 |
 | 3 | `data-ontology` · 数据本体（ontology / legal KG） | 研究 | 一套内核，三张生产面：本体发布链的机器纪律 | `/zh/research/articles/ontology-kernel-and-publication-chain/` | 本体发布链如何把领域知识变成按版本发布、可审计的资产：共享内核的四条不变量与一致性闸。 |
 | 3 | `data-ontology` · 数据本体（ontology / legal KG） | 学院课程 | 本体建设团队：让一支五岗舰队把你的数据表读成业务本体 | `/zh/research/academy/ontology-fleet-data-to-ontology/` | 跟着五岗舰队把数据表读成业务本体，走完一次「提案—确认—落库」闭环。 |
 | 4 | `serious-social` · 严肃社交（智语） | 学院课程 | AI 分身：把你的知识变成一个可以直接聊的人 | `/zh/research/academy/ai-twin-your-knowledge-to-chat/` | 装一个能力包、聊几句，做出替你接待访客、答不了自动转给你的 AI 分身。 |
