@@ -2,14 +2,14 @@
 
 **简体中文** | [English](README.md)
 
-本仓库是 **[www.finddatatech.cloud](https://www.finddatatech.cloud/)** 的源码——寻数科技（FindData Technology）的中英双语官网。站点展示寻数科技 → 千面 FACET → 潮汐 Tide 的产品体系：壹座 Base、千面 FACET、万星 Constellation，以及跑在千面 FACET 之上的核心 Coding 旗舰 潮汐 Tide（Multi-Harness × BDD Coding 方案，不是 FACET 的全部）；同时呈现按业务问题组织的 AI-native 领域解决方案与星研（学院 / 内参 / 研究）内容。
+本仓库是 **[www.finddatatech.cloud](https://www.finddatatech.cloud/)** 的源码——寻数科技（FindData Technology）的中英双语官网。站点展示寻数科技 → 千面 FACET → 潮汐 Tide 的产品体系：壹座 Base、千面 FACET、万星 Constellation，以及跑在千面 FACET 之上的核心 Coding 旗舰 潮汐 Tide（Multi-Harness 规范驱动开发（NDD）方案，不是 FACET 的全部）；同时呈现按业务问题组织的 AI-native 领域解决方案与星研（学院 / 内参 / 研究）内容。
 
 > 本仓库是官网本身，不是它所展示的产品。开源项目（例如 `fd-open-data-mcp`、`fd-open-data-protocol`）各自在自己的仓库维护，见 [FindDataTechnology](https://github.com/FindDataTechnology)。
 
 ## 定位：为什么有这个仓库
 
 - **整个产品体系的统一门面。** 首页介绍三层平台支柱（壹座 Base、千面 FACET、万星 Constellation）、潮汐 Tide 核心 Coding 旗舰与领域解决方案；`/domains` 按业务问题而不是按内部产品线组织领域方案。
-- **内容与代码同仓。** 产品条目、文档、路线图三阶段（蝉蜕 → 卧龙 → 九天）、双语发布说明、星研内容与项目动态，都是 `src/content/` 下的 Markdown 内容集合或从 CMS 拉取的内容；每次修改都能在 Pull Request 里被审阅。
+- **内容与代码同仓。** 产品条目、文档、双语发布说明、星研内容与项目动态，都是 `src/content/` 下的 Markdown 内容集合或从 CMS 拉取的内容；每次修改都能在 Pull Request 里被审阅。
 - **数字来自构建期，不手写。** 站点上的数字（指标概念数、开源仓数、看板取数、方案总量等）来自构建期导出或 `src/data/` 下的随仓快照；`content:check`、`data-modules:check` 等门禁会在数字与页面失真时让构建失败。
 - **天然双语。** `astro:i18n` 以 `en` 为默认语言挂在 `/`，中文在 `/zh/…`；成对的内容集合在加载期做双语成对校验（`src/lib/xingyan.ts`、`src/lib/releases.ts`）。
 - **静态优先，编辑内容 CMS 直出。** 除 CMS 驱动的路由（`/updates`、`/research/*`）外全部预渲染；CMS 路由通过 Node 适配器按需渲染——在 Strapi 发布后刷新即可见、无需整站重建，CMS 不可用时回退到构建期快照而不是空白页。

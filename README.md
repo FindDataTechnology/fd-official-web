@@ -2,14 +2,14 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-This repository is the source of **[www.finddatatech.cloud](https://www.finddatatech.cloud/)** — the official bilingual (EN / 简体中文) website of FindData Technology (寻数科技). It presents the FindData → FACET → Tide product system — 壹座 Base, 千面 FACET, 万星 Constellation, and 潮汐 Tide (the Multi-Harness × BDD Coding flagship on FACET) — together with AI-native domain solutions and the 星研 (Xingyan) research line: 学院 (academy), 内参 (briefings) and 研究 (research).
+This repository is the source of **[www.finddatatech.cloud](https://www.finddatatech.cloud/)** — the official bilingual (EN / 简体中文) website of FindData Technology (寻数科技). It presents the FindData → FACET → Tide product system — 壹座 Base, 千面 FACET, 万星 Constellation, and 潮汐 Tide (the Multi-Harness Norm-Driven Development (NDD) flagship on FACET) — together with AI-native domain solutions and the 星研 (Xingyan) research line: 学院 (academy), 内参 (briefings) and 研究 (research).
 
 > This repo is the website, not the products it presents. The open-source projects themselves (for example `fd-open-data-mcp` and `fd-open-data-protocol`) live in their own repositories under [FindDataTechnology](https://github.com/FindDataTechnology).
 
 ## Why this repository exists
 
 - **One public face for the whole product system.** The homepage introduces the three platform pillars (Base, FACET, Constellation), the Tide Coding flagship and domain solutions; `/domains` organizes solutions by business problem instead of by internal product line.
-- **Content lives with the code.** Product entries, docs, roadmap phases (蝉蜕 → 卧龙 → 九天), bilingual release notes, research entries and project updates are Markdown content collections in `src/content/` or pulled from the CMS. Every edit is reviewable in a pull request.
+- **Content lives with the code.** Product entries, docs, bilingual release notes, research entries and project updates are Markdown content collections in `src/content/` or pulled from the CMS. Every edit is reviewable in a pull request.
 - **Figures are build-sourced, never hand-written.** Numbers on the site (indicator concepts, repos, dashboard captures, solution totals) come from build-time exports or committed snapshots under `src/data/`; gates such as `content:check` and `data-modules:check` fail when copies drift apart.
 - **Bilingual by construction.** `astro:i18n` with `en` as the default locale at `/` and `zh` under `/zh/…`; paired content collections are checked for locale twins at load time (`src/lib/xingyan.ts`, `src/lib/releases.ts`).
 - **Static-first with CMS-live editorial pages.** Pages are prerendered except the CMS-driven routes (`/updates`, `/research/*`), which render on demand through the Node adapter: publishing in Strapi is live on refresh without a full rebuild, and a CMS outage falls back to the build snapshot instead of a blank page.
