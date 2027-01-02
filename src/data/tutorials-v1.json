@@ -1,0 +1,1573 @@
+{
+  "schema": "finddata-tutorials/1",
+  "updated": "2027-01-02",
+  "releaseNote": {
+    "zh": "本页是长片教程的权威入口：完整文稿、章节、证据边界与各平台观看入口，以本页与 /tutorials.json 为准。平台版本只做格式与合规适配，不改核心判断、事实与证据边界。",
+    "en": "This page is the canonical home for the long-form tutorials: full transcripts, chapters, evidence boundaries and viewing links. Platform versions adapt format and compliance only — never the core claims, facts or evidence boundaries."
+  },
+  "repository": "https://github.com/FindDataTechnology/facet-tide",
+  "items": [
+    {
+      "id": "TUT-02",
+      "slug": "blueprint-mode-real-web-product",
+      "order": 1,
+      "series": "core",
+      "status": "published",
+      "publishedAt": "2027-01-02",
+      "title": {
+        "zh": "蓝图模式：用一个真实 Web 产品走完规范驱动开发",
+        "en": "Blueprint Mode: Ship a Real Web Product Through Spec-Driven Development"
+      },
+      "summary": {
+        "zh": "从用户故事与 Given/When/Then 验收条件出发，走完蓝图、派发、四项检查、证据验收与改蓝图重验的一整轮闭环——用一个真实 Web 产品讲清蓝图模式。",
+        "en": "A complete iteration loop for Blueprint Mode on a real web product: user stories and Given/When/Then acceptance criteria, dispatch, four checks, evidence-based acceptance, and re-verification after the blueprint changes."
+      },
+      "durationSec": 596,
+      "duration": "9:56",
+      "badge": {
+        "zh": "示意分镜 · 含真实证据片段",
+        "en": "Illustrated storyboard · includes real evidence captures"
+      },
+      "evidenceBoundary": {
+        "zh": "3 条真实终端证据行 + 其余示意；演示项目浏览器实录未采集。",
+        "en": "Three real terminal evidence lines; the rest is illustrated. The demo project's browser session was not captured."
+      },
+      "platforms": {
+        "bilibili": {
+          "url": "https://www.bilibili.com/video/BV13PmuzEEGS",
+          "bvid": "BV13PmuzEEGS"
+        },
+        "weibo": {
+          "url": "https://weibo.com/u/9082228273",
+          "account": "寻数科技"
+        }
+      },
+      "chapters": [
+        {
+          "id": "00",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "开场钩子与路线",
+            "en": "Opening hook and roadmap"
+          },
+          "paragraphs": [
+            "想做一个自己的网页，最怕的不是不会写代码，是做完发现——根本不是你要的。",
+            "这集用九分多钟，跟着一个真实的小项目『读书会报名页』，看蓝图模式怎么把需求写清楚、把『怎么算做对』定下来，再让 AI 做完之后，自己拿出证据来验收。",
+            "路线就四步：写蓝图、拆任务、看证据、再迭代。"
+          ]
+        },
+        {
+          "id": "01",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "蓝图模式是什么、不是什么",
+            "en": "What Blueprint Mode is — and what it is not"
+          },
+          "paragraphs": [
+            "先说清楚一件事：蓝图模式，是潮汐 Tide 的规范驱动开发，也就是 NDD 里的一种开发模式，特别适合做网页这类产品。",
+            "它和你可能听过的 BDD、SDD 不是一回事。我们不把蓝图模式叫 BDD，也不用 SDD 当缩写。",
+            "Given、When、Then，只是写验收条件的三个格子：给定什么前提、做了什么动作、看到什么结果。方法的名字，就叫蓝图模式，Blueprint Mode。",
+            "除了蓝图模式，Tide 还有 Fast Mode，用测试先行的方式快速迭代；两种模式，共用同一份规范。",
+            "而潮汐 Tide 本身，是千面 FACET 上的开发解决方案，不是 FACET 的全部。"
+          ]
+        },
+        {
+          "id": "02",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "写蓝图：为什么做、给谁用、不做什么",
+            "en": "Writing the blueprint: why, for whom, and what not to do"
+          },
+          "paragraphs": [
+            "蓝图模式的第一步，不是写代码，是写一份蓝图。它可以和 AI 一起共创，也可以直接改文件；但最后拍板写进去的人，必须是你。",
+            "先写五件事：一句话愿景、要解决的真问题、期望结果、给谁用；还有一件事最容易漏——明确不做什么。",
+            "看我们的演示项目，读书会报名页：一场三十人以内的小读书会，访客不用登录，打开就能看到名额、直接报名；组织者不用再在群里数人头。",
+            "不做什么也写清楚：不做在线支付，不做短信、邮件通知，不做登录，一个页面只服务一场活动。",
+            "写到文件里，就是一份人和机器都能读的蓝图。跑一遍严格检查——缺了『不做什么』，当场报错。"
+          ]
+        },
+        {
+          "id": "03",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "用户故事与 Given/When/Then 验收条件",
+            "en": "User stories and Given/When/Then acceptance criteria"
+          },
+          "paragraphs": [
+            "蓝图有了骨架，接下来写用户故事。每条故事就回答三个问题：作为谁、我想要什么、为了什么价值。",
+            "光有故事还不够，得说清楚『怎么算做对』。我们用 Given、When、Then 三段式来写验收条件。",
+            "看第一条：作为访客，我想要打开页面就看到活动时间、地点和剩余名额，这样不用问人，就知道还有没有位置。",
+            "它的验收条件是：给定活动名额三人、当前零人报名；当访客打开首页；那么页面要显示活动标题、时间、地点，还有『剩余名额 3』。",
+            "第二条，报名。给定名额三人、还没人报名；当访客填上姓名『林晓』和联系信息，点击『提交报名』；那么页面提示『报名成功』，名单里出现林晓，剩余名额变成二。",
+            "注意，验收条件不能写『页面工作正常』这种话，得能被人或者机器逐条判对错。写完，同样跑一遍严格检查。"
+          ]
+        },
+        {
+          "id": "04",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "从故事到变更：把规范接上执行",
+            "en": "From stories to changes: connecting the spec to execution"
+          },
+          "paragraphs": [
+            "蓝图和故事定好了，怎么交给 AI 去做？一条故事可以拆成变更，每个变更就是一个可以独立完成、独立验收的任务包。",
+            "变更目录里有提案、设计、任务清单和规范；还有一份验收声明，写清楚这条变更覆盖哪条故事的哪个验收场景，比如报名故事的 ac-1。",
+            "派发的时候，平台会为每个变更生成一张任务卡：能改哪些文件、要做哪些检查、对应哪些验收条件，全都写在卡上。",
+            "AI 在独立的工作区里干活，只动白名单里的文件；做完之后，不是它说完成，而是机器来检查。"
+          ]
+        },
+        {
+          "id": "05",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "第 1 轮：执行、四项检查与证据验收",
+            "en": "Round 1: execution, four checks and evidence-based acceptance"
+          },
+          "paragraphs": [
+            "现在开始第一轮。派发之后，AI 在独立工作区里，把展示页和报名功能做出来。",
+            "做完了，等着的不是一句『搞定』，而是四项机器检查：文件白名单——有没有改到不该改的；CI——测试过没过；验收判据——故事里的 Given、When、Then 有没有真的跑通；还有规范校验——变更本身合不合规。",
+            "比如这条报名验收，会真的打开浏览器：把演示数据恢复到『还没人报名』，填上姓名和联系信息，点提交，然后看页面有没有出现『报名成功』和『剩余名额 2』，再截一张图留证。",
+            "四项检查全部同意，才算通过。只要有一项判不出来——比如浏览器环境连不上——就算『未判』；未判，永远不算过。",
+            "通过之后，故事会自动变成『已验证』。看这条命令：它把每条验收条件和证据一一对上；再看板子，两个故事，全部已验证。"
+          ]
+        },
+        {
+          "id": "06",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "第 2 轮：改蓝图，旧证据失效，再验证",
+            "en": "Round 2: change the blueprint, old evidence expires, verify again"
+          },
+          "paragraphs": [
+            "真实产品不会一次做完。活动发出去两天，组织者提了两个新要求：名额满了不能只提示失败，要能排队，有人取消就自动补上；还有，同一个联系信息别重复占位。",
+            "我们先不改代码，先改蓝图：加一条新故事『满员进候补，有人取消自动递补』，再加一条『同一个联系信息不会重复占名额』；同时把原来报名的验收条件改严一点——刷新页面后，名单和剩余名额还得在。",
+            "注意这里发生了什么：验收条件一改，它对应的旧证据就对不上了，这条故事自动回到『待验证』。上一次做过，不等于这一次还作数。",
+            "然后重新派发：新故事有新变更，改严的那个场景，也要重新验证。",
+            "第二轮跑完，再看板子：四个故事，全部已验证。从写蓝图、到派发、到验收、再到改蓝图重验——这一圈，就是迭代闭环。"
+          ]
+        },
+        {
+          "id": "07",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "看板与 PostgreSQL 台账",
+            "en": "The board and the PostgreSQL ledger"
+          },
+          "paragraphs": [
+            "你可能会问：这些状态谁说了算？答案不是你，也不是 AI，而是数据算出来的。",
+            "故事是不是已验证，由聚合器根据变更的检查结果和场景证据推导，手改状态不算数；每一步派发、检查、状态变化，都记在 PostgreSQL 台账里，只增不改。",
+            "哪一步过了、哪一步卡住、证据在哪，随时查得到。"
+          ]
+        },
+        {
+          "id": "08",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "收束与行动",
+            "en": "Wrap-up and next steps"
+          },
+          "paragraphs": [
+            "记住这条闭环：写清用户故事和验收条件，交给潮汐 Tide 执行，用四项检查拿证据验收；改了蓝图，就让旧证据失效、重新验证。",
+            "这套方法不只用来做网页。千面 FACET 的电商、ERP、交易、内容、客服、数据等六个重点样板领域——你都能用自然语言说清目标，让多个 AI 分工交付。",
+            "潮汐 Tide，是千面 FACET 上的规范驱动开发解决方案。完全开源，许可证 MIT；更多资料关注后续更新。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TUT-03",
+      "slug": "fast-mode-tdd-same-spec",
+      "order": 2,
+      "series": "core",
+      "status": "published",
+      "publishedAt": "2027-01-02",
+      "title": {
+        "zh": "Fast Mode：TDD 的节奏，同一套规范",
+        "en": "Fast Mode: TDD Cadence, the Same Spec"
+      },
+      "summary": {
+        "zh": "Fast Mode 用 TDD 的五拍——red → green → refactor → verify → land——快速交付小改动；它和蓝图模式共用同一份规范、蓝图与验收条件，换的是节奏，不是底线。",
+        "en": "Fast Mode delivers small changes through the five TDD beats — red → green → refactor → verify → land. It shares the same spec, blueprint and acceptance criteria with Blueprint Mode: the cadence changes, not the floor."
+      },
+      "durationSec": 618,
+      "duration": "10:18",
+      "badge": {
+        "zh": "示意分镜 · 非真实录屏",
+        "en": "Illustrated storyboard · not a screen recording"
+      },
+      "evidenceBoundary": {
+        "zh": "终端证据行为真实命令/psql/CI 回放（非 IDE 录屏）；其余分镜为示意。",
+        "en": "Terminal evidence lines are replays of real commands, psql and CI output — not an IDE screen recording. The rest is illustrated."
+      },
+      "platforms": {
+        "bilibili": {
+          "url": "https://www.bilibili.com/video/BV1awmuzSEZE",
+          "bvid": "BV1awmuzSEZE"
+        },
+        "weibo": {
+          "url": "https://weibo.com/u/9082228273",
+          "account": "寻数科技"
+        }
+      },
+      "chapters": [
+        {
+          "id": "00",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "开场",
+            "en": "Opening"
+          },
+          "paragraphs": [
+            "上一集，我们用蓝图模式，给读书会报名页写清故事和验收条件，再派发、检查、验收。",
+            "这一集换一种节奏：同一份蓝图，同一组验收条件，只加一个小改动，联络信息格式校验，用 Fast Mode 的 TDD 节奏跑完。",
+            "先说结论：快，不是省掉规范；是同一份规范，换一种更快的心跳。"
+          ]
+        },
+        {
+          "id": "01",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "两种节奏，一套规范",
+            "en": "Two cadences, one spec"
+          },
+          "paragraphs": [
+            "先对齐一个认知。在潮汐 Tide 里，规范驱动开发 NDD 是总纲：一份可持续演进的规范，是所有开发模式共用的事实源。",
+            "蓝图模式适合把一个产品想清楚、持续迭代：用户故事、验收条件、变更、派发、检查，上一集走的就是它。",
+            "Fast Mode 是快节奏的那条路。它干的是同一件事：从同一份蓝图里领故事，读同一组验收条件；只是把一个改动收成一个测试闭环，按红、绿、重构、验证、交付五拍，一项一项往前推。",
+            "在 Tide 的开发模式插件里，Fast Mode 的代表就是 TDD 测试驱动模式；默认的批量快速模式叫 fast-sprint。模式可以换，规范和蓝图不用重写。"
+          ]
+        },
+        {
+          "id": "02",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "开工前：同一份蓝图，加一条小故事",
+            "en": "Before starting: the same blueprint plus one small story"
+          },
+          "paragraphs": [
+            "演示继续用上一集的读书会报名页。蓝图里已经有四条已验证的故事：展示、报名、候补、防重复。",
+            "今天只加一条：联络信息格式不对时，不占用名额。写法一模一样，作为访客，我希望填错联络信息时立刻被提示；验收条件还是两条 Given / When / Then：非法格式提示『请填写有效的邮箱或电话号码』、已报名人数不变；十一位电话号码能正常报上名、剩余名额变 2。",
+            "改完蓝图，先跑同一道机器检查：strict 通过。规范没走样，才谈得上快。",
+            "接着开一个 TDD 工作流。两个参数最关键：蓝图限定 bookclub-signup，验证命令绑定 npm test。这一绑，后面每一步都跑在同一套事实和同一个命令上。"
+          ]
+        },
+        {
+          "id": "03",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "TDD 五拍：red → green → refactor → verify → land",
+            "en": "TDD in five beats: red → green → refactor → verify → land"
+          },
+          "paragraphs": [
+            "工作流建好，先别急着写代码。TDD 模式起跑前有一道前置核对：这个工作项必须引用蓝图里的 story、蓝图文档非空、必须带验收标准，工作树是干净基线。",
+            "缺任何一项，直接 blocked，连模型轮次都不消耗。",
+            "第一拍，红灯。先写能复现缺口的失败测试：测试在实现之前就失败，而且失败原因要对，不是找不到文件，是断言说『这个行为还没实现』。",
+            "这一拍要求交出一份测试计划对象：每条用例有编号、被锁定的行为、预期结果和运行命令；红灯的真实命令和结果写进红绿记录。",
+            "第二拍，绿灯。写最小实现让测试通过：不夹带无关改动，不删测试，不跳过用例。",
+            "server.mjs 在写入报名前调用校验：格式不对，返回提示『请填写有效的邮箱或电话号码』，不落库。",
+            "第三拍，重构。行为不变，把实现收拾干净：抽常量、去重复；测试还得全绿。",
+            "后两拍交给门禁。verify 阶段，运行记录里模型写的 DONE 只是信号；acceptance 与 verify-command 两道门禁过了才算数，npm test 得真的通过。",
+            "land 阶段，delivery-docs 要变更摘要对象，integration 做串行集成；五道门禁全绿，才进入等待集成。"
+          ]
+        },
+        {
+          "id": "04",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "门禁怎么判：证据说了算",
+            "en": "How gates decide: evidence rules"
+          },
+          "paragraphs": [
+            "如果验证没过呢？我们演示一次真实的失败：故意把验证命令指到一个不存在的脚本，再跑一遍。",
+            "verify-command 门禁变红，工作项停在 verify_failed，不会进入等待集成，更不会自动落地。阶段结果、门禁明细、失败原因，原样留在运行记录里。",
+            "改回正确的验证命令之后，不用从头再来。facet sprint recover 做的是阶段级恢复：已经通过的 red、green、refactor 三拍证据复用，只从失败的 verify 这一拍接着跑。",
+            "这就是 Fast Mode 的底线：模型输出里的 SPRINT_RESULT: DONE 只是建议信号；能不能过，由运行时状态机、阶段证据和门禁判定。判不出，就不算过。",
+            "顺便说清账本：蓝图模式那条车道的波次、任务、租约、事件写在 PostgreSQL 台账；TDD 这条车道的运行时记录在 facet sprint show 能回看的运行记录里，测试计划和变更摘要作为对象实例跟着代码进版本库。账本位置不同，规矩一样，凭证据说话。"
+          ]
+        },
+        {
+          "id": "05",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "同一个发布出口：CI 回执 + 显式审批",
+            "en": "One release exit: CI receipt + explicit approval"
+          },
+          "paragraphs": [
+            "最后一步，不管用哪种节奏，要落地 main，走的是同一个出口。",
+            "先跑 facet sprint release --check true：它会直说还缺什么，缺少跟集成 SHA 精确绑定的 CI 回执，缺少显式审批。",
+            "facet sprint ci 在集成批次上跑测试、把回执绑到集成 SHA；再由人执行 --approve --by 显式审批，才能 --land。TDD 模式的治理模板只认 GitHub Actions 的 CI 回执，没有回执不放行。",
+            "上一集蓝图模式的检查，和这里，是同一条底线：门禁、证据、显式审批，一个都不能省。"
+          ]
+        },
+        {
+          "id": "06",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "适用边界：什么时候用 Fast Mode，什么时候回到蓝图模式",
+            "en": "When to use Fast Mode — and when to return to Blueprint Mode"
+          },
+          "paragraphs": [
+            "Fast Mode 好用，但不是万能钥匙。它最擅长的是：逻辑清晰、能靠自动化测试快速反馈的小改动，像这次的联络信息格式校验、解析器、规则判断。",
+            "三种情况别硬上：第一，要做什么还说不清、验收条件写不出来，先把蓝图补清楚；第二，行为要和业务方对齐、最后得看页面上的真实操作，用蓝图模式加变更场景；第三，跨模块、动数据结构、要跟多个故事一起交付，回到批量或蓝图模式，整批验收。",
+            "模式不是阵营。规范的深度，决定你能跑多快。"
+          ]
+        },
+        {
+          "id": "07",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "收束与行动",
+            "en": "Wrap-up and next steps"
+          },
+          "paragraphs": [
+            "记住 Fast Mode 的五拍：红灯、绿灯、重构、验证、交付。",
+            "它和蓝图模式共用同一份蓝图、同一组验收条件、同一套门禁纪律、同一个发布出口，换的是节奏，不是底线。",
+            "潮汐 Tide，是千面 FACET 上的规范驱动开发解决方案。完全开源，GitHub 搜 facet-tide 就能找到。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TUT-04",
+      "slug": "multi-harness-context-permissions-orchestration",
+      "order": 3,
+      "series": "core",
+      "status": "published",
+      "publishedAt": "2027-01-02",
+      "title": {
+        "zh": "多 Harness 分工：上下文、权限与编排",
+        "en": "Multi-Harness Division of Labor: Context, Permissions and Orchestration"
+      },
+      "summary": {
+        "zh": "一个 Harness 什么都要会，为什么越干越乱？讲清多 Harness 分工、上下文边界、四层权限、任务账本与租约，以及验收如何收敛。",
+        "en": "Why does a single do-everything Harness get messier as it works? Covers multi-Harness division of labor, context boundaries, four permission layers, the task ledger and leases, and how acceptance converges."
+      },
+      "durationSec": 780,
+      "duration": "13:00",
+      "badge": {
+        "zh": "示意分镜 · 非真实录屏",
+        "en": "Illustrated storyboard · not a screen recording"
+      },
+      "evidenceBoundary": {
+        "zh": "含真实终端证据行，其余为示意；完整演示项目实录未采集。",
+        "en": "Includes real terminal evidence lines; the rest is illustrated. A full capture of the demo project was not recorded."
+      },
+      "platforms": {
+        "bilibili": {
+          "url": "https://www.bilibili.com/video/BV1DTmuzLEp1",
+          "bvid": "BV1DTmuzLEp1"
+        },
+        "weibo": {
+          "url": "https://weibo.com/u/9082228273",
+          "account": "寻数科技"
+        }
+      },
+      "chapters": [
+        {
+          "id": "00",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "开场钩子与路线",
+            "en": "Opening hook and roadmap"
+          },
+          "paragraphs": [
+            "一个 AI 什么都干，为什么越干越乱？",
+            "一个 Harness 什么都要会：规则越堆越厚，工具越挂越多，权限越来越模糊，擅长的活儿反而被挤没了。",
+            "这集十三分钟，讲清潮汐 Tide 的多 Harness 分工：不同 Harness 各自擅长什么、怎么分工、上下文和权限怎么管，以及任务账本、租约和验收怎么把它们接起来。",
+            "路线四步：谁擅长什么，怎么分工，划清上下文与权限，最后看账本和验收怎么收口。"
+          ]
+        },
+        {
+          "id": "01",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "为什么一个 Harness 不够",
+            "en": "Why one Harness is not enough"
+          },
+          "paragraphs": [
+            "先说为什么。一个 Harness 什么都要会，会发生三件事。",
+            "第一，上下文膨胀。通用规矩、每个项目的细节、各种技能和工具说明，全塞进同一份 AGENTS.md 和同一个会话里；越堆越厚，真正和当前任务有关的那几页，反而被淹没了。",
+            "第二，权限模糊。同一个执行者既能改文档、又能动代码、还能跑部署；它该看什么、该改什么，边界说不清。",
+            "第三，专长错配。有的任务要读长规范、慢慢拆；有的要手快、按清单改代码；有的要挑剔、对照验收条件找反例。让一个 Harness 全都干，哪一项都只能将就。",
+            "Tide 的答案不是找一个更聪明的超级 Harness，而是分工：多个 Harness 各用所长，每个只拿需要的上下文，守自己的权限边界，由平台统一编排和收口。"
+          ]
+        },
+        {
+          "id": "02",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "术语先讲清：九个词",
+            "en": "Nine terms to get straight first"
+          },
+          "paragraphs": [
+            "后面会一直用到九个词，先用大白话对齐。",
+            "Harness：真正动手干活的那个执行端。它有自己的会话、工具调用习惯和工作方式；Tide 可以按任务选不同的 Harness 来跑。",
+            "上下文：这次任务交给 Harness 的全部材料，提示词、任务卡、要读的文件。上下文越干净，它越不容易跑偏。",
+            "工作区：每张卡干活的地方，通常是一个独立的 git worktree；沙箱是执行层的隔离边界，让失败可控、互不污染。",
+            "波次：一次派发出来的一批任务卡，加上它们的先后依赖。一个波次里，卡和卡之间用『需要先完成谁』串起来。",
+            "任务卡：写明这轮能改哪些文件，叫文件白名单；要做哪些检查，叫验收判据；以及要不要交付。它是 Harness 干活的全部授权范围。",
+            "岗位，就是规划、执行、审查、验证、收口、调度这些角色；岗位偏好，是给每个岗位预先配好偏好的 Harness。",
+            "租约和心跳：一张卡被领取后，会拿到一张有时限的租约，并定期打心跳续约；失联过期，卡就被收回，重新可派发。",
+            "最后是账本和门禁：波次、任务、领取、事件都写进同一份 PostgreSQL 台账；四道机器门禁在真实证据上判定，全部同意才算通过。"
+          ]
+        },
+        {
+          "id": "03",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "不同 Harness 各自擅长什么",
+            "en": "What different Harnesses are good at"
+          },
+          "paragraphs": [
+            "那不同 Harness 各自擅长什么？先说结论：没有天生全能的，也没有对所有人都成立的排名。",
+            "看一个 Harness 适不适合某个岗位，我们看四样：读不读得懂规范，写得稳不稳、工具调用顺不顺，审得细不细、会不会挑自己的错，守不守规矩、越不越权。",
+            "按这四样，常见岗位可以分五类。规划岗，要读长规范、拆变更、写清验收条件，需要读得深、结构化强的 Harness。",
+            "执行岗，要按白名单改代码、跑测试、交出可观察的产物，需要工具调用稳、能按清单收口的 Harness。",
+            "审查岗，要对照规范和设计挑毛病，最好换一家 Harness 来做，视角不同，避免自己写自己审。验证岗，要严格按验收判据跑命令、看输出、留证据，要的是不跳步；收口岗 steward 管合并与归档，要的是守规矩、不越权。",
+            "注意，这是按任务类型配天性，不是给品牌排座次。Tide 不规定哪家必须干哪个岗位；它把选择权做成配置：岗位偏好可以改，单张卡也能自己声明 Harness；好不好用，看你自己的台账证据。",
+            "怎么校准？看四个信号：同一张卡要续跑几轮才收敛；门禁是不是一次过；有没有因为反复没产出被换人；有没有超时或租约过期。跑上几轮，哪家适配哪岗，数据会说话。"
+          ]
+        },
+        {
+          "id": "04",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "分工落地：三层偏好与岗位表",
+            "en": "Putting division of labor to work: three preference layers and a role table"
+          },
+          "paragraphs": [
+            "分工怎么落地？Tide 的解析顺序是三层：卡级声明优先，其次是岗位偏好，最后才落到默认。",
+            "先看岗位表。tide role list 会列出七个岗位：规划、提议、执行、审查、验证、收口、调度；每一行显示它当前偏好的 Harness，以及这个岗位 pack 声明的工具面。",
+            "我们这台演示机这样配：执行岗和验证岗偏好 doubao，审查岗和收口岗偏好 claude。这只是配置，你可以按自己机器上装好的 Harness 改。",
+            "再看这次要做的变更 add-shift-rotation：给周末值班表加一个轮转排班功能。它的 tasks.yaml 计划拆了三张卡。",
+            "1.1 是实现卡，岗位 implementer，白名单里三个路径：新建 src/rotation.mjs、修改 src/cli.mjs、新建测试 test/rotation.test.mjs；验收判据是三条机器检查：跑测试、查导出函数名、查命令行输出。",
+            "1.2 是审查卡，岗位 reviewer，不写代码文件；1.3 是验证卡，岗位 verifier，也不写代码文件。注意 1.3 自己写了一行 harness: claude，这叫卡级声明，它压过岗位偏好，这张卡就按声明的 Harness 跑。",
+            "还有第四张卡：合并占位卡，岗位 steward，排在所有卡后面，等收口回合才用。这就是一个波次的完整分工。"
+          ]
+        },
+        {
+          "id": "05",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "上下文怎么管：一卡一会话一工作区",
+            "en": "Managing context: one card, one session, one workspace"
+          },
+          "paragraphs": [
+            "分工之后，上下文怎么管？一句话：一张卡，一个会话，一个工作区，只拿自己那份材料。",
+            "先看派发预览。tide dispatch --dry-run 不真正干活，只把计划打出来：这一批有哪些卡、各自什么类型、谁依赖谁，还有一张合并占位卡。",
+            "真正派发时，Tide 会给每张卡绑定仓库、基线提交、分支、文件白名单和验收判据，以及它最终跑在哪个 Harness、依据哪一层，下一章会看到日志逐卡打出来。",
+            "执行的时候，每张卡自己开一个独立会话，只带着自己的任务卡和要读的文件；它看不到上一张卡的聊天历史，也不会背别的岗位的提示词。下一张卡要接活，靠的是仓库里的产物、规范文件和任务卡。",
+            "需要追问某张卡，用 tide ask 续接的是那张卡自己的会话；台账里的 task.session 事件记下了会话标识，事后查得到谁在哪个会话里干的。"
+          ]
+        },
+        {
+          "id": "06",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "权限怎么管：白名单、工具面与工作区",
+            "en": "Managing permissions: allow-lists, tool surfaces and workspaces"
+          },
+          "paragraphs": [
+            "权限怎么管？Tide 把权限拆成四层边界，每一层都能检查。",
+            "第一层，文件白名单。实现卡只能改 src/rotation.mjs、src/cli.mjs、test/rotation.test.mjs 三个路径；改到清单外，门禁的 file-whitelist 不会放行。审查卡和验证卡不在计划里声明代码文件，派发时白名单只落到变更目录的派生范围，它们改不到业务代码。",
+            "第二层，岗位工具面。每个岗位 pack 声明自己能用哪些工具，tide role list 的工具列就能看到；不同岗位拿到的工具面不一样，不该它动的能力就不给。",
+            "第三层，工作区。每张卡在指定的隔离工作区里跑，通常是一个独立的 git worktree；派发前 Tide 会检查工作区：同时有超过 10 个未提交改动，或者最近两小时有提交又带着未提交改动，或者分支不符合预期，就拒绝派发、退出码 3，除非你显式加 --allow-in-flight。不同车道用 --fleet 分开，同一条车道同时只允许一个进行中的波次。",
+            "第四层，并发上限。harness.json 可以给每个 Harness、给总量配并发上限；派发时还能用 --limit 限制每轮最多派几张卡。额度打满就排队，不会把机器和账号一起冲垮。",
+            "再往下是沙箱：执行层把上下文、环境和权限隔开，这一层在 TUT-06 展开，这里不夸大它的边界。"
+          ]
+        },
+        {
+          "id": "07",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "任务账本与租约：谁在干、干到哪、失联怎么办",
+            "en": "Task ledger and leases: who is working, how far, and what if a node disappears"
+          },
+          "paragraphs": [
+            "分工要转起来，靠的是任务账本和租约。",
+            "正式派发。tide dispatch 会把这一批卡注册进同一个波次，写进 PostgreSQL 台账：task_ledger 记每张卡的状态、尝试次数、文件白名单和验收判据；task_claims 记每一次领取；task_events 记每一次事件，只增不改。",
+            "看日志：三张卡分别跑在哪个 Harness、依据是哪一层，一行一行打出来，实现卡是岗位偏好，审查卡是岗位偏好，验证卡是卡级声明，和计划一致。",
+            "一张卡的生命周期是这样：先排队 queued，再被放出来 offered；执行者领取时拿到一张租约，状态变成 leased，开始跑变成 running。租约有两个时间戳：最近一次心跳，和租约到期时间；干活期间每隔固定间隔打一次心跳，把租约往后续。",
+            "当前版本默认：心跳 30 秒一次，租约是 3 个心跳周期，也就是 90 秒；可以用环境变量调整，以你录制环境的配置为准。",
+            "如果执行者失联了、心跳停了，租约一到期，下一次派发会把它回收：关掉这条领取，记一条 lease.expired 事件，卡回到可以重新派发的状态。租约过期不是失败，是让任务重新有人接。",
+            "要停一张卡，用 tide cancel，那是明确的取消意图，走 cancelled；和租约过期的回收不是一回事。看状态用 tide list 或 tide pool list，看单卡用 tide show，看原始事件用 tide events；也可以直接用只读账号查这三张表。"
+          ]
+        },
+        {
+          "id": "08",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "验收怎么衔接：收敛、四道门禁与准入",
+            "en": "How acceptance connects: convergence, four gates and admission"
+          },
+          "paragraphs": [
+            "最后一个问题：多个 Harness 各干各的，怎么算干完？",
+            "第一关是收敛判定：回合结束了，但工作区没有可观察的交付物，不算完成。Tide 只看三样，停止原因、工作区 git 观测、交付声明，不看模型自述。没收敛就在同一尝试里续跑，默认 3 轮、最高 10 轮；耗尽收口为 incomplete，可重跑，不算失败。",
+            "第二关是四道机器门禁：文件白名单、CI、验收判据、规范校验。四项全同意才是 pass；明确不同意是 blocked；判不出来是 unknown，永远不算过。",
+            "三张卡各过各的门，口头背书不算数。要合并还得过准入：实现 pass、审查 pass、验证 pass 或环境门尾巴待办，缺哪样，tide admit 就写缺哪样。",
+            "但这不是无人值守：blocked、判不出、环境门尾巴待验证、合并与发布放行，都得人来处理或按流程拍板。分工省掉的是盯每一步，不是人的判断。"
+          ]
+        },
+        {
+          "id": "09",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "收束：分工全景、边界与行动",
+            "en": "Wrap-up: division-of-labor map, boundaries and next steps"
+          },
+          "paragraphs": [
+            "记住全景：按岗位配 Harness，卡级声明优先、岗位偏好其次；一卡一会话一工作区；派发进波次，领取有租约，失联会回收；验收过门禁，过程进 PostgreSQL 台账。",
+            "多 Harness 分工不是无人值守，人定规则、看证据、处理例外。",
+            "千面 FACET 的电商、ERP、交易（仅供研究与模拟，不构成投资建议）、内容、客服、数据等六个重点样板领域，都能这样组队。潮汐 Tide，千面 FACET 上的 Multi-Harness 规范驱动开发方案；GitHub 搜 facet-tide 就能找到。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TUT-05",
+      "slug": "four-gates-postgresql-ledger",
+      "order": 4,
+      "series": "core",
+      "status": "published",
+      "publishedAt": "2027-01-02",
+      "title": {
+        "zh": "四道门禁与 PostgreSQL 台账",
+        "en": "Four Gates and the PostgreSQL Ledger"
+      },
+      "summary": {
+        "zh": "完成不是谁说了算，而是判定出来的。逐一拆开 file-whitelist、ci、acceptance、openspec 四道门禁，以及 PostgreSQL 台账为什么是唯一事实源、如何回查。",
+        "en": "Completion is not declared; it is judged. Walks through the four gates — file-whitelist, ci, acceptance and openspec — and why the PostgreSQL ledger is the single source of truth and how to inspect it."
+      },
+      "durationSec": 611,
+      "duration": "10:11",
+      "badge": {
+        "zh": "示意分镜 · 非真实录屏",
+        "en": "Illustrated storyboard · not a screen recording"
+      },
+      "evidenceBoundary": {
+        "zh": "含真实终端证据行，其余为示意；完整演示项目实录未采集。",
+        "en": "Includes real terminal evidence lines; the rest is illustrated. A full capture of the demo project was not recorded."
+      },
+      "platforms": {
+        "bilibili": {
+          "url": "https://www.bilibili.com/video/BV1gTmuzjEq3",
+          "bvid": "BV1gTmuzjEq3"
+        },
+        "weibo": {
+          "url": "https://weibo.com/u/9082228273",
+          "account": "寻数科技"
+        }
+      },
+      "chapters": [
+        {
+          "id": "00",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "开场钩子与路线",
+            "en": "Opening hook and roadmap"
+          },
+          "paragraphs": [
+            "AI 说『做完了』，你敢信吗？",
+            "会自称完成的 Agent 太多了。可打开工作区一看：改了哪些文件、测试过没过、到底算不算完成，说不清。",
+            "这集十一分钟，讲透潮汐 Tide 的四道确定性门禁和 PostgreSQL 台账：每道门禁拦什么，判不出为什么永远不算过，失败怎么被显式保留，以及怎么回查。",
+            "路线四步：认识门禁，看懂判定，理解 PostgreSQL，亲手回查。"
+          ]
+        },
+        {
+          "id": "01",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "完成是判定出来的：四道门禁总览",
+            "en": "Completion is judged: overview of the four gates"
+          },
+          "paragraphs": [
+            "先说结论：在 Tide 里，『完成』不是谁说了算，而是判定出来的。每个任务收尾，都要过四道机器判据，不是大模型打分，是机器在真实证据上逐项判。",
+            "第一道，file-whitelist，文件白名单：看这轮实际改了哪些文件，和任务卡授权的清单对不对得上。",
+            "第二道，ci：看这次提交的 CI 判定，测试到底过没过。",
+            "第三道，acceptance，验收判据：按任务卡上的验收判据，对真实文件、退出码、产物或浏览器步骤逐条求值。",
+            "第四道，openspec，规范校验：用 openspec validate --strict 检查这次变更自己的规范合不合规。",
+            "四项全部同意，才是 pass，任务才能写成 done。只要有一项判不出来，CI 还没接、探针连不上，就叫 unknown。unknown，永远不算通过。"
+          ]
+        },
+        {
+          "id": "02",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "门禁一 file-whitelist：拦「越界改文件」",
+            "en": "Gate 1, file-whitelist: blocking out-of-bounds file edits"
+          },
+          "paragraphs": [
+            "先看文件白名单。它读两样东西：这轮实际改动的文件列表，和任务卡上的 fileWhitelist。",
+            "实际改动对白名单，白名单之外，就是没被授权的改动，不放行。",
+            "诚实失败模式：拿不到改动清单，或者任务卡根本没有白名单，它不猜，直接判 unknown。",
+            "按仓库文档：绑定 OpenSpec change 的任务，范围外文件记 unknown，因为实现面没法事先穷举；不绑定 change 的普通任务卡，越界才判 fail。不管哪种，都不算过。",
+            "看这个受控样本：变更文档只声明改 gate-lab/copy.mjs，白名单里只有完成这次变更该动的两个文件。可准备好的工作区里，还多改了 public/style.css。门禁拿真实改动清单一比，有一处在白名单之外。因为这张卡绑定 OpenSpec change，范围外记 unknown；整张卡不算完成，任务留在 ready。它拦的不是代码好坏，是有没有越界改文件。"
+          ]
+        },
+        {
+          "id": "03",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "门禁二 ci：拦「没有 CI 判定」与「CI 明确失败」",
+            "en": "Gate 2, ci: blocking missing CI verdicts and explicit CI failures"
+          },
+          "paragraphs": [
+            "第二道，ci。它不认『我本地跑过了』，也不认『代码提交了』，只认 CI 的判定结论。",
+            "判定从哪来？一是 TIDE_CI_VERDICT_FILE，或任务卡里的 ciVerdictFile，读一份 CI 判定；二是仓库在 GitHub 上、任务带 base sha 时，用 gh run list 去问这次提交的 GitHub Actions。",
+            "没接探针、还没有 run、或者 CI 还在跑，都判 unknown，不当作通过。",
+            "看两个样本。第一个没接 CI 判定：判 unknown，整张卡不算完成，任务留在 ready。第二个，我们先真实跑挂一个测试，用它的退出码生成 CI 判定文件，接上再跑，ci 明确 fail，整张卡被判 block，任务落成 blocked。"
+          ]
+        },
+        {
+          "id": "04",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "门禁三 acceptance：拦「判据失败」与「根本判不了」",
+            "en": "Gate 3, acceptance: blocking failed criteria and unevaluable criteria"
+          },
+          "paragraphs": [
+            "第三道，acceptance，验收判据。它读任务卡上的验收条件，拿真实证据逐条求值。",
+            "能进这道门的都是机器判据：文件里有没有某段内容、输出里有没有某段文本、退出码对不对、产物在不在、命令跑不跑得通、真实浏览器里一步步走，都在判据词表里。",
+            "两层防线：判据跑了没过，acceptance 判 fail，整卡 block；判据根本判不了，比如 llm-judged 要模型打分，门禁车道没有 judge，恒为 unknown；browser-steps 没接浏览器 broker，也是 unknown。判不了，不是通过。",
+            "看两个样本。第一个，tasks.md 里的任务还没勾，Tide 派发给每个变更的默认验收判据，就是检查 tasks.md 里有没有勾选项；判据不过，acceptance 判 fail，任务 blocked。第二个，判据写的是 llm-judged，acceptance 判 unknown，任务留在未完成，谁也不能把它当通过。"
+          ]
+        },
+        {
+          "id": "05",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "门禁四 openspec：拦「变更本身的规范不合规」",
+            "en": "Gate 4, openspec: blocking non-compliant change specs"
+          },
+          "paragraphs": [
+            "第四道，openspec，规范校验。前面看的是『做出来的东西』，这一道看『这次变更本身合不合规范』。",
+            "命令是 openspec validate 加 changeId 和 --strict --json --no-interactive；只有解析到的 valid 字段，才给 pass 或 fail。",
+            "没装 OpenSpec CLI，或者输出不是 JSON，判 unknown。",
+            "看这个样本：规范文件故意写得不合 strict。先在它的工作区里看 openspec 真实报错，再让门禁判，openspec 这一项 fail，任务被判 block。"
+          ]
+        },
+        {
+          "id": "06",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "判定词表与失败如何显式保留",
+            "en": "Verdict vocabulary and keeping failures explicit"
+          },
+          "paragraphs": [
+            "把判定词表说全。pass：四项都在真实证据上同意，唯一算完成的状态。",
+            "block：有判据明确不同意，台账归一成 fail，任务落成 blocked，不消失，等人处理。",
+            "unknown：门禁判不出，CI 没接线、没装 OpenSpec CLI、探针不可达。任务保持 ready、可重跑，永远不当过。",
+            "env_gated_pending：能判的都过了，但环境门尾巴，真机、CI、独立仓、真事件，还没验证，不算完成，同样保持 ready。",
+            "一个回合结束了，工作区却没有可观察的交付物，不算收敛：同一 attempt 里续跑，默认最多 3 轮、上限 10 轮；轮次耗尽收口成 incomplete，可重跑，不算失败。",
+            "两条约定兜底：退出码如实汇报，0 全过、1 有未完成、2 用法错、3 被拒绝、4 是 env_gated_pending；每一次判定都追加进事件流，task.gate、task.gate_settled、task.gate_unknown、task.env_gated_pending、task.settled。失败不是被抹掉，是被原样保留。"
+          ]
+        },
+        {
+          "id": "07",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "为什么数据库统一写 PostgreSQL",
+            "en": "Why the ledger lives in PostgreSQL"
+          },
+          "paragraphs": [
+            "现在回答一个问题：这些东西记在哪？一份台账，波次、任务卡、领取、租约、事件，全部写进同一份 PostgreSQL 台账。",
+            "为什么统一写 PostgreSQL？第一，一份账本：调度看的任务状态，和验收看的证据，来自同一份台账，不是各记各的。",
+            "第二，它要扛得住同时写：多个 Harness、多台机器、多个成员围着同一个项目干活，领取、心跳、租约、事件同时写，这需要一个能控制并发、保证事务的数据库服务。",
+            "第三，它要留得住、查得到：进程退出之后记录还在；task_events 只追加，不改写、不覆盖，判错、判不出、重判，都是往上加新行，旧行原样保留。",
+            "所以对外口径只有一句：潮汐 Tide 的台账，统一写 PostgreSQL。"
+          ]
+        },
+        {
+          "id": "08",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "台账怎么回查：CLI + 只读 SQL",
+            "en": "Inspecting the ledger: CLI + read-only SQL"
+          },
+          "paragraphs": [
+            "最后一章，手把手回查。最轻的方式是命令行：tide status 看波次；tide list 看任务和 gate 判定；tide show 看单个任务的状态、尝试次数和交付物；tide events 直接拿原始事件数组；读命令都支持 --json，方便接脚本。",
+            "要看最原始的行，就上只读 SQL。先 \\d task_events 确认列名；再按任务 id 查事件：哪一次判不出、哪一项没 pass、detail 里写了什么原因，一行一行都在。",
+            "再验证『只增不改』：把环境修好、重判同一个任务之后，事件数只增不减，旧的 task.gate_unknown 还在，新追加的是 task.gate 和 task.gate_settled。历史没有被改写，只是多了一条重判的记录。",
+            "提醒一句：连接串用环境变量注入，只给只读权限；录屏和日常操作，都不要把密码、连接串和内网地址带进画面。"
+          ]
+        },
+        {
+          "id": "09",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "收束与行动",
+            "en": "Wrap-up and next steps"
+          },
+          "paragraphs": [
+            "记住三句话：四项全同意，才算 pass；判不出，永远不算过；失败留痕，台账只增不改、随时可查。",
+            "潮汐 Tide，是千面 FACET 上的多 Harness 规范驱动开发（NDD）解决方案，不是 FACET 的全部。千面 FACET 还有电商、ERP、交易、内容、客服、数据等六个重点样板领域。",
+            "千面 FACET 的电商、ERP、交易（仅供研究与模拟，不构成投资建议）、内容、客服、数据等六个重点样板领域，都能这样组队。潮汐 Tide，千面 FACET 上的多 Harness 规范驱动开发方案；GitHub 搜 facet-tide 就能找到。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TUT-07",
+      "slug": "constellation-multi-machine-collaboration",
+      "order": 5,
+      "series": "core",
+      "status": "published",
+      "publishedAt": "2027-01-02",
+      "title": {
+        "zh": "万星 Constellation：多机部署与多人协作",
+        "en": "Constellation: Multi-Machine Deployment and Multi-Person Collaboration"
+      },
+      "summary": {
+        "zh": "万星 Constellation 不是第二套调度：它在 FACET 内核之上让多台机器把进程跑起来、盯住、看清。讲清一份配置、三道准入、两节点实操、掉线留证与多人协作边界。",
+        "en": "Constellation is not a second scheduler: on top of the FACET kernel it starts, supervises and exposes processes across machines. Covers one config file, three admission checks, a two-node walkthrough, disconnect evidence, and collaboration boundaries."
+      },
+      "durationSec": 628,
+      "duration": "10:28",
+      "badge": {
+        "zh": "示意分镜 · 非真实录屏",
+        "en": "Illustrated storyboard · not a screen recording"
+      },
+      "evidenceBoundary": {
+        "zh": "仅 1 条 PostgreSQL 台账终端证据行；真实多机/两节点演示环境仍未搭建，其余为示意。",
+        "en": "Only one real PostgreSQL ledger terminal evidence line; the two-machine demo environment is still being built; the rest is illustrated."
+      },
+      "platforms": {
+        "bilibili": {
+          "url": "https://www.bilibili.com/video/BV1hTmuzjENM",
+          "bvid": "BV1hTmuzjENM"
+        },
+        "weibo": {
+          "url": "https://weibo.com/u/9082228273",
+          "account": "寻数科技"
+        }
+      },
+      "chapters": [
+        {
+          "id": "00",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "开场钩子与路线",
+            "en": "Opening hook and roadmap"
+          },
+          "paragraphs": [
+            "两台机器同时开工，同一个任务，会不会被做两遍？",
+            "这集用十三分钟，在一个控制面、两台工作节点、一本 PostgreSQL 台账的教学演示里，把万星 Constellation 的多机部署与多人协作讲清楚：谁在调度，谁在干活，谁在盯着进程，出了问题又算谁的。",
+            "路线七站：先破一个误解，再写一份配置、过三道准入，起控制面和节点，看共同调度与掉线清算，最后看进程监管、多人协作和边界。"
+          ]
+        },
+        {
+          "id": "01",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "先纠正一个误解：万星不是第二套调度",
+            "en": "First, correct a misconception: Constellation is not a second scheduler"
+          },
+          "paragraphs": [
+            "先纠正一个最容易误会的点：万星 Constellation 不是第二套调度系统。寻数科技的统一底座是千面 FACET，潮汐 Tide 是 FACET 上的多 Harness 规范驱动开发解决方案；万星是云服务器与多机运行解决方案，负责支撑 FACET 的多机部署。",
+            "万星复用的，始终是 FACET 这一套单一调度内核：Goal Loop 管目标和轮次；Work 台账记每一张任务卡；租约决定这一刻由哪个节点领走；交付验证闸门决定算不算过。机器从一台变成几台，还是这一套状态机、这一本账。",
+            "那万星做什么？三件事：把云服务器上的多机进程跑起来；盯住它，退出就退避重启，停止就干净收尾；再把状态读出来，运行器接口和控制台的『调度器』页。它不自己判任务成败，不另写一本任务账，也不在内部再长出一个调度器。",
+            "所以『多机协同』不是几套系统互相喊话，而是多个节点连到同一个 PostgreSQL 台账，用同一套规则一起干活。下面先看部署前要写对的东西。"
+          ]
+        },
+        {
+          "id": "02",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "部署前：一份配置与三道准入",
+            "en": "Before deploying: one config file and three admission checks"
+          },
+          "paragraphs": [
+            "部署从一份配置文件开始。运行 facet fleet init 会生成一个 facet-fleet/1 模板，分两段：controller 段写目标库、工作库、仓库路径和轮询间隔；node 段写节点编号、连接串、能力标签、项目工作区路径、用哪个 Harness，以及轮询和租约的时间。相对路径按配置文件所在目录解析，所以控制面和每个节点可以各存一份，复制到对应机器上就能用。",
+            "上线前先过三道准入。第一道是节点准入：节点必须连同一个 Work 台账，有唯一的节点编号，体检通过才能启动；facet fleet doctor 会检查配置、路径和 PostgreSQL 连通性，不健康就退出，输出里的密码会打码。",
+            "第二道是任务准入：任务卡上用 requires 声明能力、项目、指定节点或资源门槛，只派给心跳里满足条件的节点；够不着就留在队列里，不会先拿了再说。",
+            "第三道是验收准入：卡片带的验收条件由内核按证据判，执行节点自己说成功不算数；判不出来就是 unknown，不算过。",
+            "还有一条安全习惯：连接串、令牌这类东西放环境变量或密钥里，不要写进要分享的配置截图。"
+          ]
+        },
+        {
+          "id": "03",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "实操一：体检、起控制面（含主备）与两台节点",
+            "en": "Practice 1: doctor check, control plane (primary/standby) and two nodes"
+          },
+          "paragraphs": [
+            "来看演示环境：一台教学机，用四个独立进程模拟三台主机，两个控制面副本，一主一备；再加两个工作节点。它们共用本机一个 PostgreSQL 实例里的演示库，工作台账放在独立 schema 里。节点 A 只报 docs 能力，节点 B 只报 test 能力，各自挂自己的项目副本。真实部署时，把对应那份配置放到对应机器上就行。",
+            "先体检：控制面跑 facet fleet doctor --role controller，节点 A、节点 B 各跑 --role node，三项都返回 healthy。",
+            "然后起控制面，而且起两个副本：终端一跑 facet fleet up，终端二再跑一个。看 facet fleet status：controllers 里 leaderCount 是 1，一个是 leader，一个是 standby。主控制器靠 PostgreSQL 的咨询锁选出来，同一时刻只有一个在驱动目标；我们把 leader 停掉，两秒左右 standby 就接管，再查还是只有一个 leader。",
+            "接着起两台节点：facet fleet node up 分别加载 node-a 和 node-b 的配置。再看 status，nodes 里两台都是 online，各自带着自己的能力和项目。控制面、节点都齐了，下一章派活。"
+          ]
+        },
+        {
+          "id": "04",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "实操二：任务只被够格的节点领走，掉线不装成功",
+            "en": "Practice 2: only qualified nodes claim tasks; disconnects never count as success"
+          },
+          "paragraphs": [
+            "先派一张文档卡和一张测试卡。文档卡要求 docs 能力和 bookclub 项目；测试卡要求 test 能力和同一个项目。两张卡都进同一个 Work 台账，facet work list 里先是 pending。",
+            "几秒后，两个节点各自领走一张：facet work show 能看到状态是 working，leaseHolder 分别是 demo-node-a 和 demo-node-b，还有租约到期时间。这就是『共同调度』，不是谁通知谁，而是两个节点各自轮询同一本账，靠原子领取保证同一张卡同一时刻只有一个持有者；租约还带代次，掉线后晚到的写入会被内核拒绝，不会覆盖新结果。",
+            "现在模拟事故：测试卡正干到一半，把节点 B 直接杀掉。看 facet work show，卡还是 working，持有者还是 node-b，但心跳停了；过一会儿 facet work nodes 会把 node-b 标成 stale。节点 A 还在线，但它没报 test 能力，所以不会去碰这张测试卡。",
+            "等任务租约到期，内核来清算：这张卡不会悄悄变成成功，也不会被别的节点随便领走，而是记成一次带证据的失败，worker_lost，租约过期，失败可重试。我们重启节点 B，再派一张重试卡；这次节点 B 领走并跑完，验收通过，状态变成 committed。前面那张失败卡留在台账里，供人回看。",
+            "演示里为了节奏把租约调成三十秒；生产默认是 tick 租约 60 秒、任务租约 5 分钟。节点心跳超过 3 个 tick 周期没更新，就会被当成 stale。"
+          ]
+        },
+        {
+          "id": "05",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "进程监管与可见面：谁在跑、跑得健不健康",
+            "en": "Process supervision and visibility: what is running and whether it is healthy"
+          },
+          "paragraphs": [
+            "调度内核负责派活和记账，那谁负责让这些常驻进程一直活着？万星的 fleet-runner。它读同一份 facet-fleet/1 配置，先跑 doctor 体检，不通过就把状态记成 failed，一个子进程都不启动；通过后按角色拉起 facet fleet up 或 facet fleet node up。",
+            "子进程退了，它退避重启：从 1 秒开始，最长 30 秒一次；稳定运行 60 秒后，退避清零。收到停止信号，先给子进程 5 秒优雅退出，还不退再强制结束。它只做监管和转发，不碰任务状态机。",
+            "状态怎么看？运行器暴露 /healthz 和 /status，演示里状态接口用 Bearer 令牌保护；控制台的『调度器（FACET Fleet Runner）』页把调度账本总览和运行器卡片放在一起：活跃目标、在线节点、Work 待处理与已提交、状态分布，以及每个角色的状态、进程号、重启次数和最近一次 tick。",
+            "我们在演示里杀一次节点 B 的子进程，运行器一秒后把它拉起来，重启次数从 0 变成 1，fleet status 里节点也重新回到 online。"
+          ]
+        },
+        {
+          "id": "06",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "多人协作：同一规范、同一台账，边界在哪",
+            "en": "Multi-person collaboration: one spec, one ledger — and where the boundary is"
+          },
+          "paragraphs": [
+            "最后说多人协作。多机之后，人自然也会分散在不同机器上。协作靠的不是互相喊话，而是三样东西对齐：同一个仓库和同一套规范；同一个 PostgreSQL 台账；同一套验收闸门。",
+            "每个人在自己的机器上加节点或派任务，只要连的是同一个工作台账，看到的就是同一份状态：谁在领、领了多久、在哪个节点上跑、结果和证据在哪。卡片上还可以带 principal 和 actor 字段，写明派发方和代表谁执行，台账行里也会记录执行节点和证据。",
+            "边界也要说清。第一，工作区各自本地：每台节点只挂自己机器上的项目路径，交付走各自的分支，不共享一个文件夹；第二，凭据按角色给：能派任务的人要有工作库写权限，只查看的人用只读状态接口或控制台，不要把高权限连接串发给所有人；第三，执行节点不自判合格：验收还是内核按证据判，unknown 不算过，需要人确认的合并和上线，仍然由人来做。",
+            "所以多人协作不是把权限放到最大，而是同一份规范、同一本账，每个人在自己的边界内做事，结果都可追溯。"
+          ]
+        },
+        {
+          "id": "07",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "边界与失败降级：只用证据说话",
+            "en": "Boundaries and graceful degradation: evidence only"
+          },
+          "paragraphs": [
+            "最后把边界钉死：这套做法解决的是多台机器共用一套 FACET 调度内核、把进程守住、把状态看清；它不承诺自动扩缩容、跨区域容灾，也不替代 FACET 的账本和闸门。控制台是只读可见面，改状态仍然走内核命令。",
+            "演示里看到的失败，就是失败；unknown 就是 unknown。我们只按录到的证据说话。"
+          ]
+        },
+        {
+          "id": "08",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "收束与行动",
+            "en": "Wrap-up and next steps"
+          },
+          "paragraphs": [
+            "一句话记住：一台账、一份内核；节点先体检，领取看能力；掉线留证据，验收不松口。",
+            "潮汐 Tide，千面 FACET 上的多 Harness 规范驱动开发解决方案；需要云上多机，了解万星 Constellation。GitHub 搜 facet-tide。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TUT-08",
+      "slug": "multi-endpoint-globalization",
+      "order": 6,
+      "series": "core",
+      "status": "published",
+      "publishedAt": "2027-01-02",
+      "title": {
+        "zh": "多端与全球化：六端、多语言、多币种",
+        "en": "Multi-Endpoint and Globalization: Six Endpoints, Languages and Currencies"
+      },
+      "summary": {
+        "zh": "手机改一句、电脑接着干——六端如何接力；多语言为何用开放的 BCP-47 标签；多币种如何只认有出处的汇率、在必要时拒绝折算。",
+        "en": "Edit on a phone, continue on a desktop: how six endpoints hand off work; why languages use open BCP-47 tags; and how multi-currency only accepts sourced exchange rates and refuses conversion when it cannot."
+      },
+      "durationSec": 752,
+      "duration": "12:32",
+      "badge": {
+        "zh": "示意分镜 · 非真实录屏",
+        "en": "Illustrated storyboard · not a screen recording"
+      },
+      "evidenceBoundary": {
+        "zh": "6 条 CI mixed 证据（GitHub Actions 真实产出、夹具数据驱动）；其余为示意。",
+        "en": "Six CI-mixed evidence captures (real GitHub Actions output, driven by fixture data); the rest is illustrated."
+      },
+      "platforms": {
+        "bilibili": {
+          "url": "https://www.bilibili.com/video/BV1gNmuzmEiY",
+          "bvid": "BV1gNmuzmEiY"
+        },
+        "weibo": {
+          "url": "https://weibo.com/u/9082228273",
+          "account": "寻数科技"
+        }
+      },
+      "chapters": [
+        {
+          "id": "00",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "开场钩子与路线",
+            "en": "Opening hook and roadmap"
+          },
+          "paragraphs": [
+            "手机改一句，电脑接着干，凭什么不断？",
+            "这集用十三分钟，跟着一个跨境小读书会项目『环球读书会报名页』，把三件事看清楚：六端怎么接力，多语言的语言标签怎么开放、怎么回退，多币种到底能算到哪一步。",
+            "路线四站：六端与接力 到 语言标签 到 多币种边界 到 已实现与按计划的边界。"
+          ]
+        },
+        {
+          "id": "01",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "六端与多端接力：谁在场、谁执行",
+            "en": "Six endpoints and handoff: who is present, who executes"
+          },
+          "paragraphs": [
+            "先看多端。千面 FACET 的官方口径是六端覆盖：小程序、Android、iOS、macOS、Windows、Linux。注意，这是平台口径，具体某一个项目要做到哪几端，按需求确认，不是每个项目第一天六端都齐。",
+            "六端不是六个各自为政的版本，关键在『接力』：同一件事，人在哪一端都能接上。手机和小程序主要负责安排、查看、确认；真正耗算力的执行，落在电脑端，或者云端的机器上。",
+            "所以多端接力不是把同一个软件抄六份，而是同一份进度、同一份记录，在哪一端都能读、都能接着做。",
+            "设备之间怎么互相信任？拿手机客户端举例：电脑上登录后，生成一个短时有效、只能用一次的绑定码；手机扫描屏幕上的绑定码，或者输入六位数字，就完成配对。以后每次打开，手机用自己保存的设备密钥自动签到，不用反复登录；如果这台设备被停用，就需要重新配对。",
+            "下一章，我们用演示页把这条接力轨道走一遍。"
+          ]
+        },
+        {
+          "id": "02",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "多端接力实操：一次改动，四站走完",
+            "en": "Multi-endpoint handoff in practice: one change across four stops"
+          },
+          "paragraphs": [
+            "我们用一个可以复现的小项目，叫环球读书会报名页。就一个页面：读书会的时间地点、报名说明，还有一笔报名费。今天不写新功能，只做一次『改一句说明』的接力。",
+            "第一站，手机打开演示页的手机面。这里只有看内容、改说明、保存，没有派发按钮。我们把说明从『周六下午两点』改成『周六下午三点』，保存。",
+            "第二站，回到 macOS 电脑端，刷新一下，改动已经在了，还标着是手机端改的。现在按『派发检查』，让电脑端把这次改动跑一遍检查。",
+            "第三站，执行不在手机上跑，而是在电脑端或者云端。三项检查里，语言字段齐全、汇率有出处都通过；但『副轨同步』被拦下了，英文和日文里还写着两点。手机端拿到的，是同一份结果。",
+            "第四站是验收：手机能看到结果、退回修改，或者确认通过。整条链路，手机负责改、看、验收；执行交给算力更稳的一端。这就是官方口径里的场景：小程序改方案、电脑派发、电脑或云端执行、手机验收。",
+            "顺带说一条设计上的纪律：移动端只做指挥和轻量对话，不做完整执行环境；如果手机上要做的操作比较重，平台会给你一次性的链接，让你回电脑端接着做，不在手机上另起一套简化规则。"
+          ]
+        },
+        {
+          "id": "03",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "多语言：BCP-47 是开放标签，不是固定清单",
+            "en": "Multi-language: BCP-47 is an open tag system, not a fixed list"
+          },
+          "paragraphs": [
+            "再说多语言。多语言最怕两件事：语言写死成几种，加一种就得改结构；或者翻不到就露白、露代码。先认识语言标签：它用的是 BCP-47 写法，两个或三个小写字母做主语言，比如 zh 是中文、en 是英文、ja 是日文；后面还可以跟短横线的后缀细分地区，比如 en-us。",
+            "这个标签是开放的：它不是你背下来的一张固定清单，只要写法合规，就能挂一份翻译叠加块。平台不替你定上限，也不对外报支持多少种语言。",
+            "但结构有一条定死的规矩：中文是主轨，直接写在原来的字段里；其他语言是可选的叠加块，只覆盖显示字段。叠加块里不能再写 zh，中文就住在主字段里，双写算错。",
+            "用户请求来了，按固定顺序选语言：第一，看明确传进来的语言参数；第二，没有参数，看浏览器请求头里的第一个语言；第三，再没有，默认中文。",
+            "还有两个细节。第一，传 en-us，能找到 en 的叠加块；第二，翻不到的时候，只回退到中文主轨，没有『英文翻不到找法文』这种跨语言接力链。一份没写叠加块的旧展示清单，也照旧原样能用。",
+            "最后一条最容易被忽略：语言只改显示文字，不改运行标识。套装编号、技能的命令名、计费键，切到哪种语言都原样不动；技能正文、人设这类内容层，也不在翻译叠加块的范围内。"
+          ]
+        },
+        {
+          "id": "04",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "多语言实操：主轨 + 叠加块 + 回退 + 补翻",
+            "en": "Multi-language in practice: base track, overlays, fallback and backfill"
+          },
+          "paragraphs": [
+            "动手。打开演示清单：名称、说明、须知、三步指南，先写中文，这是主轨；旁边 i18n 叠加块里，放 en 和 ja 两份覆盖。",
+            "先跑校验：中文主轨在，叠加块键是小写 BCP-47 写法，通过。再跑三个反例：写成 zh-cn 的键，被直接拒绝，提示中文是主轨，不能做叠加块；写成大写的 EN，也被拒绝，提示必须是小写 BCP-47 标签；三步指南只翻了一步，同样被拒，整组翻，或者不翻。",
+            "看运行时怎么选语言。五条请求：带 locale=en，返回英文；只带浏览器语言 ja-jp，返回日文；带 locale=zh-cn，回到中文主轨；带 locale=en-us，找到 en 的块；带没写过的 locale=pt-br，不报错，安静回退中文，并标记是回退。",
+            "现在把刚才被拦下的功课补上：把英文覆盖里的时间改成 3:00 PM，日文覆盖改成午後3時，保存，再校验一次，通过。",
+            "回到电脑端，再派发一次检查：三项全部通过；手机端收到同一份结果，点确认通过。一次改动的接力，到这里闭环。",
+            "再切一下界面语言：中文、英文、日文，名称、说明、须知、指南都跟着变，页面语言标记也跟着变；但页面上的编号和命令名原地不动。这就是显示层翻译，运行层不动。还要如实说一句：在这个版本里，套装搜索仍然按中文建立索引，英文叠加块可以显示，但不改变检索语言。"
+          ]
+        },
+        {
+          "id": "05",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "多币种边界：原币、本位币、有出处的汇率",
+            "en": "Multi-currency boundaries: original currency, functional currency, sourced rates"
+          },
+          "paragraphs": [
+            "第三件事，多币种。先把对外口径放前面：平台说『多语言、多币种』，但不说支持多少种货币；它也不等于已经替你办好了收款、结算和税务合规。具体范围按需求确认，价格和商业方案以官方正式发布为准。",
+            "多币种在账本里有一条很清楚的边界：同一笔钱记两个口径。原币，是这笔交易本来用的钱；本位币，是账本统一汇总用的钱。折算只是呈现口径，不是自动换汇，更不是自动结算。",
+            "折算只有一个硬规矩：汇率必须带出处。一条能用的汇率，要同时写清汇率数值、哪一天的时点、从哪里来，三样缺一不可。没有出处的汇率，系统直接拒绝折算，还会把币种和时点点名报出来；它不会静默换算，也不会拿上一次的旧汇率顶上。",
+            "到了期末调汇，规矩一样：期末汇率由人登记，必须带出处；缺汇率就拒绝并点名币种，不回落历史汇率；存货、固定资产这类按历史成本计的科目，不做重述。",
+            "平台控制台也一样守界：控制台上的金额按美元计费口径显示；切换界面语言，只改变数字的千分位、小数点和货币符号的位置，不会把币种换掉；算不出来的金额就显示未知，不编一个零出来。"
+          ]
+        },
+        {
+          "id": "06",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "多币种实操：能折算与拒绝折算",
+            "en": "Multi-currency in practice: converting and refusing to convert"
+          },
+          "paragraphs": [
+            "回到演示页。报名费原币 128 元人民币。查美元折算：夹具里这条汇率，数值、时点、出处三样都齐，页面显示原币 128 元，本位币折算约 17.80 美元，并把汇率的时点和出处标在旁边。提醒一句，这是教学样例数据，不是实时行情。",
+            "再查一个只有数值、没有出处的币种。系统不折算，直接返回『无出处汇率』，点名是哪个币种、哪个时点，这就是拒绝。",
+            "这就是多币种的能和不能：有出处，能折算；没出处，明确拒绝。"
+          ]
+        },
+        {
+          "id": "07",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "已实现与按计划的边界：只用证据说话",
+            "en": "Shipped vs. planned: let evidence do the talking"
+          },
+          "paragraphs": [
+            "最后把边界说清楚。已经能看到的：语言叠加与回退的真实行为、控制台的双语切换、账本里有出处的多币种规则，还有演示页在几个端上的真实操作。",
+            "仍然按计划或按项目确认的：六端不是每个项目都齐，也不是每一端都能执行；控制台的非英文翻译还要过母语审校；具体项目的端、语言和币种范围，按需求确认。",
+            "我们只把录到的、跑通的说出来，没录到的不装。"
+          ]
+        },
+        {
+          "id": "08",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "收束与行动",
+            "en": "Wrap-up and next steps"
+          },
+          "paragraphs": [
+            "一句话记住这集：多端接力，手机改、电脑派、电脑或云端执行、手机验收；多语言，BCP-47 标签开放，中文主轨兜底；多币种，原币加本位币，汇率必须有出处。",
+            "潮汐 Tide，千面 FACET 上的规范驱动开发解决方案。GitHub 搜 facet-tide。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EP03",
+      "slug": "blueprint-mode-web-product-end-to-end",
+      "order": 7,
+      "series": "core",
+      "status": "published",
+      "publishedAt": "2027-01-02",
+      "title": {
+        "zh": "蓝图模式：从零做一个真实 Web 产品｜EP03 教程长片",
+        "en": "Blueprint Mode: Build a Real Web Product from Scratch — EP03"
+      },
+      "summary": {
+        "zh": "从零做一个真实 Web 产品：蓝图 → 变更 → 验收 → 交付，四步流水线里每一道门禁、失败处理、证据与台账，以及第二轮迭代如何改蓝图重验。",
+        "en": "Build a real web product from scratch: blueprint → change → acceptance → release, with every gate, failure path, evidence record and ledger entry along the pipeline — then a second round that changes the blueprint and re-verifies."
+      },
+      "durationSec": 1018,
+      "duration": "16:58",
+      "badge": {
+        "zh": "示意分镜 · 非真实录屏",
+        "en": "Illustrated storyboard · not a screen recording"
+      },
+      "evidenceBoundary": {
+        "zh": "3 条真实证据行，其余为示意；完整演示项目浏览器实录未采集。",
+        "en": "Three real evidence lines; the rest is illustrated. The full browser capture of the demo project was not recorded."
+      },
+      "platforms": {
+        "bilibili": {
+          "url": "https://www.bilibili.com/video/BV1kpmuzNEUb",
+          "bvid": "BV1kpmuzNEUb"
+        },
+        "weibo": {
+          "url": "https://weibo.com/u/9082228273",
+          "account": "寻数科技"
+        }
+      },
+      "chapters": [
+        {
+          "id": "00",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "开场钩子与路线",
+            "en": "Opening hook and roadmap"
+          },
+          "paragraphs": [
+            "做完，不等于做对；做对，不等于能交付。",
+            "让 AI 从零做个网页不难，难的是每一步都说得清：产出是什么、过没过关、没过怎么办、最后凭什么交付。",
+            "这集十七分钟，跟着一个真能跑起来的小项目，从空仓库开始走完蓝图、变更、验收、交付，再完整迭代一轮。",
+            "每一步盯着三样东西：产出、门禁、失败处理。"
+          ]
+        },
+        {
+          "id": "01",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "认识项目与四步流水线",
+            "en": "Meet the project and the four-step pipeline"
+          },
+          "paragraphs": [
+            "先看项目。演示仓库从 start 标签开始：一个零依赖的小服务、一个本地端口、几份演示数据；页面、报名、候补这些功能，现在都还没写。",
+            "目标写在蓝图里：一场 30 人以内的小读书会，用一张网页管好报名、候补和名额；后面所有工作都围着它转。",
+            "先记住四道门禁：文件白名单、CI、验收判据、规范校验。四项全同意才是 pass；有一项判不出来，就是 unknown，永远不算过。",
+            "明确没过叫 block，任务落成 blocked；能判的都过了、只是环境尾巴没验，叫 env_gated_pending，保持待办。三种非 pass，各有出路。",
+            "整支片子按四步走：蓝图、变更、验收、交付；每一步都回答三个问题，产出是什么、门禁拦什么、失败了怎么办。"
+          ]
+        },
+        {
+          "id": "02",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "第 1 步 · 蓝图：产出与门禁",
+            "en": "Step 1 · Blueprint: outputs and gates"
+          },
+          "paragraphs": [
+            "第一步，写蓝图。它不只是文档，是后面所有变更、验收和交付的事实源：product-blueprints/bookclub-signup.yaml。",
+            "开头先写四件事：愿景，一场 30 人以内的小读书会，用一张网页管好报名和名额；真问题，群接龙容易漏人、名单对不上；期望结果；给谁用。",
+            "还有最容易漏的第五件：不做什么。不做支付，不做短信、邮件通知，不做多活动后台，不做登录。",
+            "然后两条用户故事，每条回答：作为谁、想要什么、为了什么。每条故事下面用 Given、When、Then 写验收条件：给定什么前提、做了什么动作、看到什么可判的结果。",
+            "读一条：名额三人、当前零人报名，访客打开首页，页面就显示活动标题、时间、地点，和「剩余名额 3」。人和机器都能逐字判对错。",
+            "写完跑严格检查：必填字段、故事三元组、验收三段、版本号只增不减，缺一样就非零退出。"
+          ]
+        },
+        {
+          "id": "03",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "第 1 步 · 蓝图：失败处理与版本纪律",
+            "en": "Step 1 · Blueprint: handling failures and version discipline"
+          },
+          "paragraphs": [
+            "蓝图会怎么失败？最常见是缺字段。把「不做什么」整段删掉，再跑检查，",
+            "报错直接点名：缺 out_of_scope。补回来，通过。故事少 so_that、验收少一段，同样被拦。机器查字段和格式；条件判不判得了，还得人来把关。",
+            "第二个坑：改了蓝图不升版本。严格检查会对比仓库里上一版，版本号没往上走直接报错；升到 version 2、写清改了什么，才算合规修订。",
+            "还有一条规矩：蓝图可以跟 AI 共创、可以自己改、也可以让 AI 提议进提案箱，但最后确认写进去的人，必须是你。"
+          ]
+        },
+        {
+          "id": "04",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "第 2 步 · 变更：产出、审阅门与打回重来",
+            "en": "Step 2 · Change: outputs, review gate, and rejection/rework"
+          },
+          "paragraphs": [
+            "蓝图好了，怎么交给 AI？中间拆一层：变更。一条故事可以拆成一个能独立完成、独立验收的变更，一个变更就是一个任务包。",
+            "看目录：提案、设计、任务清单、规范，还有验收声明 acceptance.yaml，写清覆盖哪条故事的哪个场景，比如报名故事的 ac-1，再列出浏览器里要走的步骤。",
+            "两边还得对得上：蓝图里故事登记关联的变更，提案里登记服务的故事。故事里的每个场景，都得在验收声明里出现，少一条也报红；没挂故事的变更要写理由，还能被审计。",
+            "接着是方案审阅门：变更可以由人批准，也可以带备注打回。没放行的变更，派发器会具名跳过，等待审阅，或者已被打回。",
+            "演示里，报名变更一开始漏了「不填姓名要拦住」的场景。严格检查当场报红，审阅也把它打回；补上 ac-2，重新检查通过，再批准。打回不是失败，是问题在动工前就被拦下。",
+            "派发前先预览：加 --dry-run，只看计划不执行。每条变更生成一张任务卡：改动范围的白名单、要过哪些验收判据、对应哪个变更编号，开工前就写进卡里。"
+          ]
+        },
+        {
+          "id": "05",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "第 3 步 · 验收（上）：派发、收敛与四道机器门禁",
+            "en": "Step 3 · Acceptance (part 1): dispatch, convergence and four machine gates"
+          },
+          "paragraphs": [
+            "批准了，正式派发。去掉 --dry-run，两个变更进队列，AI 按任务卡开始做：先做展示页，再做报名。",
+            "一轮做完，先过收敛判定：只看三样，结束原因、一次 git 工作区观测、任务自己的交付声明。看不到交付物就不算收敛，同一轮里续跑；默认最多三轮，耗尽记为未完成，可重跑。",
+            "收敛之后，四道机器门禁逐项判：文件白名单看实际改动和授权清单对不对得上；CI 看这次提交的判定；验收判据把浏览器步骤真跑一遍；规范校验看变更本身合不合规。",
+            "看报名这条验收：数据恢复到还没人报名，打开首页，填上林晓和邮箱，点提交，逐字检查有没有「报名成功」、名额是不是剩 2 个，再截图留证。",
+            "四项全同意才是 pass，任务写成 done；任何一项判不出来，探针没接、CI 没接线，就是 unknown，留在待办，绝不当过。",
+            "看结果：两个变更四项全过。tide show 的摘要头写得很直白：四项检查全过，可以合。验收不是「我觉得行」，是四个机器判据都点了头。"
+          ]
+        },
+        {
+          "id": "06",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "第 3 步 · 验收（下）：失败处理、证据与台账",
+            "en": "Step 3 · Acceptance (part 2): failures, evidence and the ledger"
+          },
+          "paragraphs": [
+            "验收最常见的失败：浏览器探针没接上。第一次派发时没配探针，验收判据判不出，直接 unknown；任务回到待办，不算过。",
+            "接上探针重跑同一个变更：浏览器步骤真跑通，四项 pass，任务变成 done。事件轨迹把两次判定都记下来，判不出、补证据、重跑、收口，每一步都有据可查。",
+            "明确失败叫 block：任务落成 blocked，问清哪项没过，修不了就重派；原位复活用 tide requeue。环境尾巴没验，用 tide env-round 单独补。",
+            "故事状态更简单：不是手改的。你改成 verified，聚合器也会覆盖回去，还标一句「曾手改」。已验证只能由每个场景的真实证据推出来。",
+            "看：show 这条故事，verified，两个验收场景各跟着证据；board 两条故事，2/2 已验证。",
+            "再到 PostgreSQL 台账只读查询：创建、领取、收敛、门禁、判不出、重跑、收口，每一步都落成一行事件，可查可追。"
+          ]
+        },
+        {
+          "id": "07",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "第 4 步 · 交付：判定、准入与真正落地",
+            "en": "Step 4 · Release: verdict, admission and actually landing"
+          },
+          "paragraphs": [
+            "验收通过，就交付了吗？在 Tide 里，pass 只是拿到「能合」的资格。tide show 的下一步写得很清楚：对账产物、合 worker 分支、归档变更。",
+            "合并准入不靠一张卡说了算：平台要检查实现、审核、验证各阶段的证据，缺一段都不放行；审核还必须是独立的一轮，自己审自己不算。",
+            "落地也不靠手快。合并队列先预演：把改动在 main 最新代码上重放、切快照、交给判官，默认就跑这个变更自己声明的验收命令。全绿才落成 main 上一个带变更编号的提交；红了或超时，只退这一批。",
+            "没配判官，合并队列直接拒绝运行，不会假装绿灯：判不了，就不交付。",
+            "演示仓库走一遍真实落地：工作分支合进 main，打 v1.0 标签；从 main 重新起服务、跑测试、开浏览器再验一遍，分支上能用的报名页，main 上照样能用。",
+            "最后归档变更、把正式规范并进 specs，再跑一次对账核对落点；对账默认只报告，加 --apply 才写。蓝图、变更、验收、交付，这一圈闭合。"
+          ]
+        },
+        {
+          "id": "08",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "第 2 轮迭代：改蓝图 → 重验 → 再交付",
+            "en": "Round 2: change the blueprint → re-verify → deliver again"
+          },
+          "paragraphs": [
+            "真实产品不会一次做完。两天后组织者提了两个新要求：名额满了要能排队、有人取消自动补上；同一个联系号码别重复占位。同时把报名的验收条件改严：刷新页面后名单和名额还得在。",
+            "老规矩：先改蓝图，再改代码。蓝图升到第二版，加两条新故事，改严报名 ac-1，补上 version 2 的修改记录，严格检查照样要过。",
+            "改完先跑分档：tide blueprint triage 对比两版蓝图，把改动分成增补、修订、重写，再点名受影响的变更该做什么，修订要复判重验；重写必须显式三选一：重新挂接、豁免或退役，不能默认通过。",
+            "最关键的一幕：验收条件一改，旧证据就对不上了，报名这条故事自动回到待验证。上次做过，不等于这次还作数。",
+            "第二轮派发三个变更：候补递补、防重复、按收紧条件重验报名。浏览器里：满员后周舟进候补；林晓一取消，周舟自动递补；同一个联系号码再报，被拦下。看板：四条故事，4/4 已验证。",
+            "再交付：合并、打 v1.1 标签、从 main 再验。从蓝图、变更、验收、交付，再回到蓝图，这一圈，就是迭代闭环。"
+          ]
+        },
+        {
+          "id": "09",
+          "start": 0,
+          "time": "0:00",
+          "title": {
+            "zh": "收束与行动",
+            "en": "Wrap-up and next steps"
+          },
+          "paragraphs": [
+            "收成一张表：蓝图产出可机检的规范；变更产出可独立验收的任务包；验收靠四道机器门禁；交付过准入、真的落到 main。",
+            "同一份规范能切到 Fast Mode；同一套 PostgreSQL 台账撑得起多机、多人协作。",
+            "潮汐 Tide 是千面 FACET 上的规范驱动开发解决方案，不是 FACET 的全部；电商、ERP、交易、内容、客服、数据等六个重点样板领域，都能让多个 AI 分工交付。",
+            "完全开源，GitHub 搜 facet-tide。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TUT-01",
+      "slug": "first-workbench-entry-tutorial",
+      "order": 8,
+      "series": "core",
+      "status": "in-production",
+      "title": {
+        "zh": "入门教程：从一句话到第一个能用的 AI 工作台",
+        "en": "Entry Tutorial: From One Sentence to Your First Usable AI Workbench"
+      },
+      "summary": {
+        "zh": "说清目标、选现成方案、理解分工与边界。当前横版 v1 为示意样片（animatic），不是真实录屏；正式版需补录真实演示环境，并在发布前确认演示包获取方式。",
+        "en": "State the goal, choose an existing solution, and understand division of labor and boundaries. The current v1 film is an illustrated animatic, not a screen recording; a real demo capture and a confirmed demo-pack access path are required before release."
+      },
+      "durationSec": 497,
+      "duration": "8:17",
+      "badge": {
+        "zh": "待发布 · 完整样片已制作",
+        "en": "Unpublished · full draft produced"
+      },
+      "statusNote": {
+        "zh": "待补录真实演示（未发布）",
+        "en": "Pending real demo capture (unpublished)"
+      },
+      "evidenceBoundary": {
+        "zh": "6 条真实证据行（5 条本机 FACET workspace 真实页面 + 1 条终端回放）+ 其余示意；完整演示项目浏览器实录未采集。",
+        "en": "Six real evidence lines (five local FACET workspace pages and one terminal replay) plus illustrations; the full demo browser capture is not recorded. The current film is an illustrated animatic and not released."
+      },
+      "platforms": {},
+      "chapters": []
+    },
+    {
+      "id": "TUT-06",
+      "slug": "sandbox-permissions-parallel-work",
+      "order": 9,
+      "series": "core",
+      "status": "in-production",
+      "title": {
+        "zh": "沙箱与权限：并行不乱",
+        "en": "Sandboxes and Permissions: Parallel Work Without Chaos"
+      },
+      "summary": {
+        "zh": "三个 AI 任务同时改一个仓库，为什么不乱？讲清隔离、权限边界、越权留痕与高风险确认，也讲清这套机制不承诺绝对安全。",
+        "en": "Three AI tasks edit one repository at once — why doesn't it descend into chaos? Covers isolation, permission boundaries, out-of-bounds audit trails, and human confirmation for high-risk actions; also states plainly that the mechanism does not promise absolute safety."
+      },
+      "durationSec": 719,
+      "duration": "11:59",
+      "badge": {
+        "zh": "待发布 · 完整样片已制作",
+        "en": "Unpublished · full draft produced"
+      },
+      "statusNote": {
+        "zh": "待补录真实录屏或明确标注示意（未发布）",
+        "en": "Pending real capture or explicit illustrated-film labeling (unpublished)"
+      },
+      "evidenceBoundary": {
+        "zh": "无真实录屏，全片常驻“示意分镜 · 非真实录屏”，状态仍为 animatic_rendered_pending_real_capture。",
+        "en": "No real screen capture; the whole film carries the illustrated-storyboard mark. Held until real capture is added or it is explicitly released as an illustrated film."
+      },
+      "platforms": {},
+      "chapters": []
+    },
+    {
+      "id": "EP01-proof-film",
+      "slug": "proof-film-single-vs-multi-harness",
+      "order": 10,
+      "series": "core",
+      "status": "in-production",
+      "title": {
+        "zh": "实测片：同一真实任务，单 Harness 与潮汐 Tide 多 Harness 对比",
+        "en": "Proof Film: One Real Task — Single Harness vs. Tide Multi-Harness"
+      },
+      "summary": {
+        "zh": "60 秒证据片：用同一条真实任务对比单 Harness 与潮汐 Tide 多 Harness 的交付方式，以真实终端门禁证据为锚；发布前需先修正 S08 的旧标准版 CTA。",
+        "en": "A 60-second proof film comparing single-Harness and Tide multi-Harness delivery on the same real task, anchored by real terminal gate evidence. The old standard CTA in S08 must be corrected before release."
+      },
+      "durationSec": 60,
+      "duration": "1:00",
+      "badge": {
+        "zh": "待发布 · 完整样片已制作",
+        "en": "Unpublished · full draft produced"
+      },
+      "statusNote": {
+        "zh": "待修正 S08 CTA（未发布）",
+        "en": "Pending S08 CTA fix (unpublished)"
+      },
+      "evidenceBoundary": {
+        "zh": "S06 为真实终端门禁证据；其余为示意。",
+        "en": "S06 is real terminal gate evidence; the rest is illustrated. S08 still carries the old standard CTA and must be corrected or re-rendered before release."
+      },
+      "platforms": {},
+      "chapters": []
+    },
+    {
+      "id": "DOM-ERP",
+      "slug": "erp-domain-hands-on",
+      "order": 11,
+      "series": "domain",
+      "status": "in-production",
+      "title": {
+        "zh": "ERP 领域实操教程",
+        "en": "ERP Domain Hands-on Tutorial"
+      },
+      "summary": {
+        "zh": "从采购、审批、库存预警到复式账本内核：用流程蓝图让 ERP 跟着业务改，改完重验、每次留证。",
+        "en": "From purchase requests and approvals to stock alerts and a double-entry ledger kernel: write processes as blueprints so the ERP changes with the business, then re-verify and keep evidence."
+      },
+      "durationSec": 319,
+      "duration": "5:19",
+      "badge": {
+        "zh": "待发布 · 完整样片已制作",
+        "en": "Unpublished · full draft produced"
+      },
+      "statusNote": {
+        "zh": "示意分镜版（未发布）",
+        "en": "Illustrated storyboard (unpublished)"
+      },
+      "evidenceBoundary": {
+        "zh": "无真实录屏，全片标注“示意分镜 · 非真实录屏”；5–8 分钟实操教程目前是示意分镜版。",
+        "en": "No real screen capture; the full film is an illustrated storyboard. Pending real capture or explicit illustrated-film release labeling."
+      },
+      "platforms": {},
+      "chapters": []
+    },
+    {
+      "id": "DOM-CS",
+      "slug": "cs-domain-hands-on",
+      "order": 12,
+      "series": "domain",
+      "status": "in-production",
+      "title": {
+        "zh": "客服领域实操教程",
+        "en": "Customer Service Domain Hands-on Tutorial"
+      },
+      "summary": {
+        "zh": "客服不是回得快就行：知识库、接待辅助、带交接卡的人工转接、工单与质检复盘，关键动作由人确认。",
+        "en": "Customer service is more than fast replies: a source-backed knowledge base, reply drafting with citations, human handoff cards, tickets, and QA review — with people confirming high-risk actions."
+      },
+      "durationSec": 506,
+      "duration": "8:26",
+      "badge": {
+        "zh": "待发布 · 完整样片已制作",
+        "en": "Unpublished · full draft produced"
+      },
+      "statusNote": {
+        "zh": "示意分镜版（未发布）",
+        "en": "Illustrated storyboard (unpublished)"
+      },
+      "evidenceBoundary": {
+        "zh": "无真实录屏，全片标注“示意分镜 · 非真实录屏”；5–8 分钟实操教程目前是示意分镜版。",
+        "en": "No real screen capture; the full film is an illustrated storyboard. Pending real capture or explicit illustrated-film release labeling."
+      },
+      "platforms": {},
+      "chapters": []
+    },
+    {
+      "id": "DOM-TRADE",
+      "slug": "trade-domain-hands-on",
+      "order": 13,
+      "series": "domain",
+      "status": "in-production",
+      "title": {
+        "zh": "交易领域实操教程",
+        "en": "Trading & Research Domain Hands-on Tutorial"
+      },
+      "summary": {
+        "zh": "投研想法不该死在搬数据上：把研究材料、可追溯引用、复现实验与风险提示放进同一工作台。仅供研究与模拟，不构成投资建议。",
+        "en": "Research ideas should not die in data wrangling: research materials, traceable citations, reproducible experiments and risk notes in one workbench. Research and simulation only — not investment advice."
+      },
+      "durationSec": 355,
+      "duration": "5:55",
+      "badge": {
+        "zh": "待发布 · 完整样片已制作",
+        "en": "Unpublished · full draft produced"
+      },
+      "statusNote": {
+        "zh": "示意分镜版（未发布）",
+        "en": "Illustrated storyboard (unpublished)"
+      },
+      "evidenceBoundary": {
+        "zh": "无真实录屏，全片标注“示意分镜 · 非真实录屏”；5–8 分钟实操教程目前是示意分镜版。",
+        "en": "No real screen capture; the full film is an illustrated storyboard. Pending real capture or explicit illustrated-film release labeling."
+      },
+      "platforms": {},
+      "chapters": []
+    },
+    {
+      "id": "DOM-CONTENT",
+      "slug": "content-domain-hands-on",
+      "order": 14,
+      "series": "domain",
+      "status": "in-production",
+      "title": {
+        "zh": "内容领域实操教程",
+        "en": "Content Domain Hands-on Tutorial"
+      },
+      "summary": {
+        "zh": "内容团队不缺工具，缺的是一支能接活的 AI 团队：把文档、表格、幻灯片、视频拆成能力模块，按项目组队交付。",
+        "en": "Content teams do not lack tools; they lack an AI team that can take a brief. Documents, spreadsheets, slides and video become composable capabilities, staffed by roles per project."
+      },
+      "durationSec": 340,
+      "duration": "5:40",
+      "badge": {
+        "zh": "待发布 · 完整样片已制作",
+        "en": "Unpublished · full draft produced"
+      },
+      "statusNote": {
+        "zh": "示意分镜版（未发布）",
+        "en": "Illustrated storyboard (unpublished)"
+      },
+      "evidenceBoundary": {
+        "zh": "无真实录屏，全片标注“示意分镜 · 非真实录屏”；5–8 分钟实操教程目前是示意分镜版。",
+        "en": "No real screen capture; the full film is an illustrated storyboard. Pending real capture or explicit illustrated-film release labeling."
+      },
+      "platforms": {},
+      "chapters": []
+    },
+    {
+      "id": "DOM-DATA",
+      "slug": "data-domain-hands-on",
+      "order": 15,
+      "series": "domain",
+      "status": "in-production",
+      "title": {
+        "zh": "数据领域实操教程",
+        "en": "Data Domain Hands-on Tutorial"
+      },
+      "summary": {
+        "zh": "从公开数据地址到语义表、再到看板：把采集、清洗、建表连成一条有状态可查的链路，只采集公开或已授权数据。",
+        "en": "From a public data URL to semantic tables and dashboards: collection, cleaning and table building become one stateful, inspectable pipeline. Public or authorized data only."
+      },
+      "durationSec": 316,
+      "duration": "5:16",
+      "badge": {
+        "zh": "待发布 · 完整样片已制作",
+        "en": "Unpublished · full draft produced"
+      },
+      "statusNote": {
+        "zh": "示意分镜版（未发布）",
+        "en": "Illustrated storyboard (unpublished)"
+      },
+      "evidenceBoundary": {
+        "zh": "无真实录屏，全片标注“示意分镜 · 非真实录屏”；5–8 分钟实操教程目前是示意分镜版。",
+        "en": "No real screen capture; the full film is an illustrated storyboard. Pending real capture or explicit illustrated-film release labeling."
+      },
+      "platforms": {},
+      "chapters": []
+    },
+    {
+      "id": "DOM-ECOM",
+      "slug": "ecom-domain-hands-on",
+      "order": 16,
+      "series": "domain",
+      "status": "in-production",
+      "title": {
+        "zh": "电商领域实操教程",
+        "en": "E-commerce Domain Hands-on Tutorial"
+      },
+      "summary": {
+        "zh": "商品、内容、页面、客服、数据看板不再各用一套工具：把电商能力拆成可组合模块，按业务组队成自己的运营台。",
+        "en": "Products, content, pages, customer service and dashboards stop living in separate tools: e-commerce capabilities become composable modules staffed into your own operations desk."
+      },
+      "durationSec": 334,
+      "duration": "5:34",
+      "badge": {
+        "zh": "待发布 · 完整样片已制作",
+        "en": "Unpublished · full draft produced"
+      },
+      "statusNote": {
+        "zh": "示意分镜版（未发布）",
+        "en": "Illustrated storyboard (unpublished)"
+      },
+      "evidenceBoundary": {
+        "zh": "无真实录屏，全片标注“示意分镜 · 非真实录屏”；5–8 分钟实操教程目前是示意分镜版。",
+        "en": "No real screen capture; the full film is an illustrated storyboard. Pending real capture or explicit illustrated-film release labeling."
+      },
+      "platforms": {},
+      "chapters": []
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+---
+import {
+  tutorials,
+  tutorialItems,
+  baseFor,
+  type TutorialLocale,
+  type TutorialItem,
+} from '../lib/tutorials';
+
+interface Props {
+  locale: TutorialLocale;
+}
+
+const { locale } = Astro.props;
+const base = baseFor(locale);
+const all = tutorialItems();
+const published = all.filter((i) => i.status === 'published');
+const upcoming = all.filter((i) => i.status === 'in-production');
+const tx = (zh: string, en: string) => (locale === 'zh' ? zh : en);
+const label = (item: TutorialItem) => `${item.id.replace('-proof-film', '').replace('-long-tutorial', '')} · ${item.duration}`;
+const seriesLabel = (item: TutorialItem) =>
+  item.series === 'domain'
+    ? tx('领域实操', 'Domain tutorial')
+    : tx('核心教程', 'Core tutorial');
+---
+
+<a class="doc-back" href={base ? `${base}/research#academy` : '/research#academy'}>
+  ← {tx('星研', 'Xingyan')}
+</a>
+
+<h1 class="page">{tx('教程长片', 'Tutorial films')}</h1>
+<p class="page-sub">
+  {
+    tx(
+      '完整的长片教程，不是短视频切片：每一集都有章节、完整文稿、证据边界，以及可以观看和核对的公开入口。',
+      'Full-length tutorials, not short-video cuts: every episode ships with chapters, a complete transcript, an evidence boundary, and public places to watch and verify it.',
+    )
+  }
+</p>
+
+<p class="tut-note">
+  {tutorials.releaseNote[locale]}
+  <a href="/tutorials.json">{tx('机器可读索引', 'machine-readable index')} · /tutorials.json</a>
+</p>
+
+<p class="tut-stats">
+  <strong>{published.length}</strong> {tx('已发布', 'published')}
+  <span aria-hidden="true">·</span>
+  <strong>{upcoming.length}</strong> {tx('制作中 / 待发布', 'in production / unpublished')}
+  <span aria-hidden="true">·</span>
+  <span>{tx('更新于', 'updated')} <time datetime={tutorials.updated}>{tutorials.updated}</time></span>
+</p>
+
+<section class="tut-section" aria-labelledby="published-heading">
+  <h2 id="published-heading">{tx('已发布', 'Published')}</h2>
+  <p class="tut-section-sub">
+    {
+      tx(
+        '已在 B站 与微博发布；下列页面是权威入口，视频、文稿与证据边界以这里为准。',
+        'Published on Bilibili and Weibo. The pages below are the canonical home; the film, transcript and evidence boundary here are authoritative.',
+      )
+    }
+  </p>
+  <ol class="tut-list">
+    {
+      published.map((item) => (
+        <li class="tut-card">
+          <div class="tut-card-top">
+            <span class="tut-id">{label(item)}</span>
+            <span class="tut-badge">{seriesLabel(item)}</span>
+          </div>
+          <h3 class="tut-title">
+            <a href={`${base}/tutorials/${item.slug}`}>{item.title[locale]}</a>
+          </h3>
+          <p class="tut-sum">{item.summary[locale]}</p>
+          <p class="tut-boundary-line">
+            <strong>{tx('证据边界', 'Evidence boundary')}</strong>：{item.evidenceBoundary[locale]}
+          </p>
+          <div class="tut-actions">
+            <a class="tut-btn primary" href={`${base}/tutorials/${item.slug}`}>
+              {tx('阅读完整文稿', 'Read the full transcript')} →
+            </a>
+            {item.platforms.bilibili && (
+              <a class="tut-btn" href={item.platforms.bilibili.url} target="_blank" rel="noopener noreferrer">
+                {tx('在 B站 观看', 'Watch on Bilibili')} ↗
+              </a>
+            )}
+            {item.platforms.weibo && (
+              <a class="tut-btn" href={item.platforms.weibo.url} target="_blank" rel="noopener noreferrer">
+                {tx('微博', 'Weibo')} · {item.platforms.weibo.account} ↗
+              </a>
+            )}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<section class="tut-section" aria-labelledby="upcoming-heading">
+  <h2 id="upcoming-heading">{tx('制作中 / 待发布', 'In production / unpublished')}</h2>
+  <p class="tut-section-sub">
+    {
+      tx(
+        '这些长片已经制作了完整样片，但还没有公开：每一部都写明当前状态和发布前必须补上的东西。',
+        'Full drafts exist for these films but they are not public yet. Each one states exactly what is still missing before release.',
+      )
+    }
+  </p>
+  <ol class="tut-list tut-list-compact">
+    {
+      upcoming.map((item) => (
+        <li class="tut-card tut-card-pending">
+          <div class="tut-card-top">
+            <span class="tut-id">{label(item)}</span>
+            <span class="tut-badge pending">{item.statusNote?.[locale] ?? tx('未发布', 'Unpublished')}</span>
+          </div>
+          <h3 class="tut-title">{item.title[locale]}</h3>
+          <p class="tut-sum">{item.summary[locale]}</p>
+          <p class="tut-boundary-line">
+            <strong>{tx('证据边界', 'Evidence boundary')}</strong>：{item.evidenceBoundary[locale]}
+          </p>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<footer class="tut-footer">
+  <a href={tutorials.repository} target="_blank" rel="noopener noreferrer">
+    {tx('源码与蓝图', 'Source and blueprints')} · GitHub facet-tide ↗
+  </a>
+  <a href={`${base}/research`}>{tx('星研主页', 'Xingyan home')} →</a>
+</footer>
+
+<style>
+  .tut-note {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: var(--muted);
+    font-size: 0.92rem;
+    max-width: 78ch;
+  }
+  .tut-note a { margin-left: 6px; }
+  .tut-stats {
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 20px 0 8px;
+  }
+  .tut-stats strong { color: var(--accent); font-weight: 700; }
+  .tut-section { margin-top: 34px; }
+  .tut-section h2 { font-size: 1.25rem; margin: 0 0 4px; }
+  .tut-section-sub { color: var(--muted); font-size: 0.92rem; margin: 0 0 16px; max-width: 76ch; }
+  .tut-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; max-width: 900px; }
+  .tut-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+  }
+  .tut-card-pending { background: transparent; border-style: dashed; }
+  .tut-card-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 4px; }
+  .tut-id { font-family: var(--mono); font-size: 0.78rem; color: var(--accent); letter-spacing: 0.02em; }
+  .tut-badge {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px 8px;
+  }
+  .tut-badge.pending { border-color: var(--border-strong, #4a5ca8); color: var(--text); }
+  .tut-title { font-size: 1.12rem; line-height: 1.4; margin: 2px 0 8px; }
+  .tut-title a { color: var(--text); }
+  .tut-title a:hover { color: var(--accent); text-decoration: none; }
+  .tut-sum { color: var(--text); margin: 0 0 10px; line-height: 1.65; }
+  .tut-boundary-line { color: var(--muted); font-size: 0.86rem; line-height: 1.55; margin: 0 0 12px; }
+  .tut-boundary-line strong { color: var(--text); font-weight: 600; }
+  .tut-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tut-btn {
+    display: inline-block;
+    border: 1px solid var(--border-strong, #4a5ca8);
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 0.86rem;
+    color: var(--text);
+  }
+  .tut-btn:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+  .tut-btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .tut-btn.primary:hover { color: var(--accent-ink); filter: brightness(1.05); }
+  .tut-footer { margin: 36px 0 12px; display: flex; flex-wrap: wrap; gap: 18px; font-size: 0.92rem; }
+  .tut-list-compact { gap: 10px; }
+  .tut-list-compact .tut-card { padding: 14px 16px; }
+</style>

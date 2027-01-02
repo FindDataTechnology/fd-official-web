@@ -7,6 +7,7 @@ export const ui = {
     // Xingyan (星研) — the research line's placeholder Latin name is the pinyin
     // until an English brand name is settled (xingyan-research-line D7).
     'nav.research': 'Xingyan',
+    'nav.tutorials': 'Tutorial films',
     'nav.data': 'Data',
     'nav.repos': 'Repos',
     'nav.docs': 'Docs',
@@ -392,6 +393,7 @@ export const ui = {
     'nav.apps': '产品',
     'nav.legacyProducts': '产品档案',
     'nav.research': '星研',
+    'nav.tutorials': '教程长片',
     'nav.data': '数据',
     'nav.repos': '仓库',
     'nav.docs': '文档',

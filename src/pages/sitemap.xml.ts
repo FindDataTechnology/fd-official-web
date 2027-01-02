@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import { slugOf } from '../lib/xingyan';
 import domainsData from '../data/domains.json';
 import solutionCatalog from '../data/solution-catalog.json';
+import tutorialsData from '../data/tutorials-v1.json';
 
 // sitemap.xml — built from the same collections the pages render from, so a new
 // entry appears here in the same build it appears on the site. The Xingyan three
@@ -15,6 +16,7 @@ const STATIC = [
   'products',
   'domains',
   'research',
+  'tutorials',
   'updates',
   'demo',
   'data',
@@ -61,6 +63,13 @@ export const GET: APIRoute = async () => {
   for (const sol of (solutionCatalog as any).solutions ?? []) {
     if (sol.status === 'internal') continue;
     urls.push({ loc: `${SITE}/zh/lp/${sol.id}/` });
+  }
+
+  // Published long-form tutorial films exist in both locales under /tutorials.
+  for (const item of tutorialsData.items) {
+    if (item.status !== 'published') continue;
+    urls.push({ loc: `${SITE}/tutorials/${item.slug}`, lastmod: item.publishedAt });
+    urls.push({ loc: `${SITE}/zh/tutorials/${item.slug}`, lastmod: item.publishedAt });
   }
 
   const collections = ['briefings', 'academy', 'research'] as const;

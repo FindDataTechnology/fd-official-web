@@ -1,0 +1,15 @@
+---
+import TutorialDetail from '../../../components/TutorialDetail.astro';
+import { publishedTutorials } from '../../../lib/tutorials';
+
+export function getStaticPaths() {
+  return publishedTutorials().map((item) => ({
+    params: { slug: item.slug },
+    props: { item },
+  }));
+}
+
+const { item } = Astro.props;
+---
+
+<TutorialDetail locale="zh" item={item} />

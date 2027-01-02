@@ -27,8 +27,8 @@ const read = (p) => {
   return readFileSync(full, 'utf8');
 };
 
-// 1) 三个 feed + 发现文件必须在
-const feeds = ['briefings.json', 'academy.json', 'research.json'];
+// 1) 四个 feed + 发现文件必须在
+const feeds = ['briefings.json', 'academy.json', 'research.json', 'tutorials.json'];
 const FEED_SCHEMA_VERSION = '1';
 for (const f of feeds) {
   const body = read(f);
@@ -52,7 +52,7 @@ const llms = read('llms.txt');
 const robots = read('robots.txt');
 const sitemap = read('sitemap.xml');
 
-// 2) llms.txt 必须列出三个 feed，且其中每个站内 URL 在产物中可达
+// 2) llms.txt 必须列出四个 feed，且其中每个站内 URL 在产物中可达
 if (llms) {
   for (const f of feeds) {
     if (!llms.includes(`/${f}`)) problems.push(`llms.txt 未列出 ${f}`);
@@ -78,12 +78,14 @@ if (llms) {
 // 3) robots.txt 必须声明 sitemap
 if (robots && !robots.includes('Sitemap: ')) problems.push('robots.txt 缺 Sitemap 声明');
 
-// 4) sitemap 必须覆盖星研三区双语页面
+// 4) sitemap 必须覆盖星研三区双语页面 + 长片教程双语索引
 if (sitemap) {
   for (const zone of ['briefings', 'academy', 'articles']) {
     if (!sitemap.includes(`/research/${zone}/`)) problems.push(`sitemap 未覆盖 /research/${zone}/`);
     if (!sitemap.includes(`/zh/research/${zone}/`)) problems.push(`sitemap 未覆盖中文 /zh/research/${zone}/`);
   }
+  if (!sitemap.includes('/tutorials')) problems.push('sitemap 未覆盖 /tutorials');
+  if (!sitemap.includes('/zh/tutorials')) problems.push('sitemap 未覆盖 /zh/tutorials');
 }
 
 // 5) domain pages: exactly one canonical, en + zh alternates, no internal-only
@@ -126,4 +128,4 @@ if (problems.length) {
   for (const p of problems) console.error(`  - ${p}`);
   process.exit(1);
 }
-console.log('✓ 可发现面机检通过（robots / llms.txt / sitemap / 三个 feed 均在产物中且相互指认）');
+console.log('✓ 可发现面机检通过（robots / llms.txt / sitemap / 四个 feed 均在产物中且相互指认）');

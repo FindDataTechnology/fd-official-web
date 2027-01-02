@@ -35,6 +35,7 @@ const isActive = (href: string) => {
   return path === clean || path.startsWith(`${clean.replace(/\/$/, '')}/`);
 };
 const sunk = [
+  { href: getRelativeLocaleUrl(locale, 'tutorials'), key: 'nav.tutorials' },
   { href: getRelativeLocaleUrl(locale, 'data'), key: 'nav.data' },
   { href: getRelativeLocaleUrl(locale, 'indicators'), key: 'nav.indicators' },
   { href: getRelativeLocaleUrl(locale, 'showcase'), key: 'nav.showcase' },

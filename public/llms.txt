@@ -7,9 +7,10 @@
 - [内参 feed](https://www.finddatatech.cloud/briefings.json)：条目流，含双语标题/摘要/来源/claim 骨架/正文
 - [学院 feed](https://www.finddatatech.cloud/academy.json)：课程，含 level（use/build）、order、claim 骨架、正文
 - [研究 feed](https://www.finddatatech.cloud/research.json)：长文，含 kind（paper/casestudy/note）、日期、claim 骨架、正文
+- [教程长片 feed](https://www.finddatatech.cloud/tutorials.json)：长片教程的权威索引，含发布状态、时长、证据边界、B站/微博入口与完整章节文稿
 - [星研订阅源](https://www.finddatatech.cloud/research/feed.xml)：三栏合并 RSS 2.0
 
-三个 feed 一次构建产出，与页面同源——不会出现「页面更新了 feed 没更新」。每条记录含：
+四个 feed 一次构建产出，与页面同源——不会出现「页面更新了 feed 没更新」。星研三个 feed 的每条记录含：
 
 | 字段 | 含义 |
 | --- | --- |
@@ -26,6 +27,7 @@
 
 - [星研主页](https://www.finddatatech.cloud/research)：三栏总览
 - [中文](https://www.finddatatech.cloud/zh/research)：中文页面在 `/zh/` 前缀下；英文走无前缀根路径
+- [教程长片](https://www.finddatatech.cloud/tutorials)：长片教程权威入口；中文在 [`/zh/tutorials`](https://www.finddatatech.cloud/zh/tutorials)
 - [官网首页](https://www.finddatatech.cloud/)
 
 ## 关于内容

@@ -1,0 +1,23 @@
+---
+import Layout from '../../components/Layout.astro';
+import TutorialsIndex from '../../components/TutorialsIndex.astro';
+import { tutorials } from '../../lib/tutorials';
+
+const SITE = 'https://www.finddatatech.cloud';
+const title = 'Tutorial films — FindData Technology';
+const description =
+  'Full-length FindData tutorial films with chapters, complete transcripts, evidence boundaries and links to watch on Bilibili and Weibo.';
+---
+
+<Layout
+  locale="en"
+  title={title}
+  description={description}
+  canonical={`${SITE}/tutorials`}
+  alternates={[
+    { hreflang: 'en', href: `${SITE}/tutorials` },
+    { hreflang: 'zh', href: `${SITE}/zh/tutorials` },
+  ]}
+>
+  <TutorialsIndex locale="en" />
+</Layout>

@@ -1,0 +1,22 @@
+---
+import Layout from '../../../components/Layout.astro';
+import TutorialsIndex from '../../../components/TutorialsIndex.astro';
+
+const SITE = 'https://www.finddatatech.cloud';
+const title = '教程长片 — 寻数科技';
+const description =
+  '寻数科技长片教程的权威入口：完整章节、逐章文稿、证据边界，以及在 B站 与微博观看的公开链接。';
+---
+
+<Layout
+  locale="zh"
+  title={title}
+  description={description}
+  canonical={`${SITE}/zh/tutorials`}
+  alternates={[
+    { hreflang: 'en', href: `${SITE}/tutorials` },
+    { hreflang: 'zh', href: `${SITE}/zh/tutorials` },
+  ]}
+>
+  <TutorialsIndex locale="zh" />
+</Layout>
